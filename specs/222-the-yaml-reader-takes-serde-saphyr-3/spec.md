@@ -4,7 +4,7 @@ title: "The YAML reader takes serde-saphyr 3"
 status: draft
 kind: "tooling"
 created: "2026-12-14"
-implementation: in-progress
+implementation: complete
 owner: "The spec-spine Authors"
 risk: medium
 depends_on:
