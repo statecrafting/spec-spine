@@ -1,0 +1,95 @@
+{
+  "mapping": {
+    "amends": [
+      "213-the-cargo-group-moves-the-vet-records"
+    ],
+    "dependsOn": [
+      "213-the-cargo-group-moves-the-vet-records"
+    ],
+    "implementingPaths": [
+      {
+        "path": "crates/spec-spine-types/src/yaml.rs",
+        "source": "spec-edge"
+      },
+      {
+        "path": "crates/spec-spine-types/tests/yaml_parity.rs",
+        "source": "spec-edge"
+      },
+      {
+        "path": "supply-chain/config.toml",
+        "source": "spec-edge"
+      }
+    ],
+    "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-types/src/yaml.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/src/yaml.rs"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-types/tests/yaml_parity.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/tests/yaml_parity.rs"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "supply-chain/config.toml"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "supply-chain/config.toml"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "Cargo.lock"
+          }
+        ],
+        "ownership": false,
+        "sourceField": "references",
+        "unit": {
+          "kind": "file",
+          "path": "Cargo.lock"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "Cargo.toml"
+          }
+        ],
+        "ownership": false,
+        "sourceField": "references",
+        "unit": {
+          "kind": "file",
+          "path": "Cargo.toml"
+        }
+      }
+    ],
+    "specId": "222-the-yaml-reader-takes-serde-saphyr-3",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "a0686edd41912c16fdb7373de09f217c0750f12dd4c95506bc8f5025d8901c6e"
+}
