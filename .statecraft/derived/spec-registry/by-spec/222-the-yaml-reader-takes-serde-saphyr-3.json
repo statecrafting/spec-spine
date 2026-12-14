@@ -1,0 +1,94 @@
+{
+  "record": {
+    "amends": [
+      "213-the-cargo-group-moves-the-vet-records"
+    ],
+    "amendsSections": [
+      "3"
+    ],
+    "created": "2026-12-14",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "213-the-cargo-group-moves-the-vet-records"
+    ],
+    "extends": [
+      {
+        "nature": "corrective",
+        "spec": "196-yaml-parsing-moves-off-unsafe-libyaml",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/src/yaml.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "196-yaml-parsing-moves-off-unsafe-libyaml",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/tests/yaml_parity.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "200-the-dependency-policy-has-an-owner-and-records",
+        "unit": {
+          "kind": "file",
+          "path": "supply-chain/config.toml"
+        }
+      }
+    ],
+    "id": "222-the-yaml-reader-takes-serde-saphyr-3",
+    "implementation": "in-progress",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "references": [
+      {
+        "role": "the workspace dependency pin",
+        "unit": {
+          "kind": "file",
+          "path": "Cargo.toml"
+        }
+      },
+      {
+        "role": "the locked tree the pin resolves to",
+        "unit": {
+          "kind": "file",
+          "path": "Cargo.lock"
+        }
+      }
+    ],
+    "risk": "medium",
+    "sectionDigests": {
+      "1-purpose": "9a454468996a74cd7994265d0fba05feb5ce8c3bfc189d39fa28e4584a05767e",
+      "2-territory": "92664f2011a2ac6d73a8995b7d9bea5528aafa04b3052bfb65e018a6c28d5352",
+      "222-the-yaml-reader-takes-serde-saphyr-3": "68099e18e21644d162dcc603e6fecedb4c5cd103d7769b30e551269380350933",
+      "3-1-the-pin-is-3-0-0-amends-213-3-1": "1dcbe058889015d9471101a2c5202e680d1a5be18aeba18a063b190417ae92c1",
+      "3-2-a-radix-prefix-is-lowercase-only": "cdfc28818e679affd1a6c166e2ccd5a18e2ca01ff2cb6b46d3458e5e43988c2c",
+      "3-3-the-parity-table-pins-the-changelog-s-cases": "9d79761553c396a63662a941b203c6d64781c291626a6f9d02698b16f5160778",
+      "3-4-the-vet-exemptions-follow-the-version-amends-213-3-2": "1e79a82cb43865f7f751daf3fdc8619a047b4c673d4ecc2728ce0b71a3959b4a",
+      "3-behavior": "e07bc22a5230af3ed511c35246a878cdcd1e3ed1d21c1e81f949373967876171",
+      "4-out-of-scope": "d617638cc47bc0be6d9aa281b34b7dc1d91f6b1e10236bcc15c48d812460c862",
+      "5-resolved-decisions": "1d37321fb6b5c1e4e156ef8a5a768f8bb97460b249d7ec3b9b39cda0ebdd1075",
+      "verification": "50bf32e51b4245fc11356c3a5f69cbd2f2e36ee5c943ab2a98167d94ec89f714"
+    },
+    "sectionHeadings": [
+      "222: The YAML reader takes serde-saphyr 3",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The pin is 3.0.0 (amends 213 3.1)",
+      "3.2 A radix prefix is lowercase only",
+      "3.3 The parity table pins the changelog's cases",
+      "3.4 The vet exemptions follow the version (amends 213 3.2)",
+      "4. Out of scope",
+      "5. Resolved decisions",
+      "Verification"
+    ],
+    "specPath": "specs/222-the-yaml-reader-takes-serde-saphyr-3/spec.md",
+    "status": "draft",
+    "summary": "Dependabot's cargo group (#558) moves `serde-saphyr` to 3.0.0, a major release that changes how tags, quoted scalars and radix prefixes are read, with `granit-parser` 3.0.1 and `sha2` 0.11.3. Read through spec 196's reader, 3.0.0 departs from the `serde_yaml` 0.9 baseline in one place: an uppercase radix prefix (`0XFF`) becomes an integer. The reader sets the option that keeps it a string. In five other places 3.0.0 returns to the baseline 2.2.0 had silently left: an integer past 64 bits, the local tags `!int` and `!str`, and `!!null` on a value are refused again. Six parity rows pin both, and the three `cargo vet` exemptions follow the lock.\n",
+    "title": "The YAML reader takes serde-saphyr 3"
+  },
+  "shardHash": "a0686edd41912c16fdb7373de09f217c0750f12dd4c95506bc8f5025d8901c6e",
+  "specVersion": "1.11.0"
+}
