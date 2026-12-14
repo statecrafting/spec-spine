@@ -113,6 +113,29 @@ const ROWS: &[(&str, &str, &[&str], &str, &str)] = &[
         r#"{"x-n":1.8446744073709552e+19}"#,
         r#"{"x-n":1.8446744073709552e+19}"#,
     ),
+    // Spec 222: a radix prefix is lowercase only, as serde_yaml read it.
+    (
+        "uppercase radix prefixes",
+        "x-h: 0XFF\nx-o: 0O17\nx-b: 0B11\n",
+        &[],
+        r#"{"x-b":"0B11","x-h":"0XFF","x-o":"0O17"}"#,
+        r#"{"x-b":"0B11","x-h":"0XFF","x-o":"0O17"}"#,
+    ),
+    // Spec 222: an integer past u64 is refused, as serde_yaml refused it.
+    (
+        "past u64",
+        "x-n: 99999999999999999999\n",
+        &[],
+        "V-002",
+        "V-002",
+    ),
+    (
+        "past i64 negative",
+        "x-n: -99999999999999999999\n",
+        &[],
+        "V-002",
+        "V-002",
+    ),
     (
         "anchor and alias",
         "x-a: &v hello\nx-b: *v\n",
@@ -149,6 +172,16 @@ const ROWS: &[(&str, &str, &[&str], &str, &str)] = &[
         r#"{"x-s":"5"}"#,
     ),
     ("custom tag", "x-c: !custom x\n", &[], "V-002", "V-002"),
+    // Spec 222: `!int` and `!str` are local tags like any other.
+    ("local tag !int", "x-n: !int 16\n", &[], "V-002", "V-002"),
+    ("local tag !str", "x-s: !str x\n", &[], "V-002", "V-002"),
+    (
+        "a core null tag on a value",
+        "x-z: !!null foo\n",
+        &[],
+        "V-002",
+        "V-002",
+    ),
     // D-5: the parser refuses an unknown tag before the declared path reads it.
     (
         "declared custom tag",

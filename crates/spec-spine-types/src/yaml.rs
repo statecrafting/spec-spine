@@ -6,6 +6,8 @@
 //!
 //! - booleans are only `true`/`false` (YAML 1.2), so `yes`, `no`, `on` and
 //!   `off` stay strings, as a workflow's `on:` key needs;
+//! - a radix prefix is only lowercase (`0x`, `0o`, `0b`), so `0XFF` stays a
+//!   string (spec 222);
 //! - a merge key `<<` is an ordinary key, never expanded;
 //! - a duplicate mapping key, a second document, an unknown tag (`!custom`)
 //!   and a non-finite float are refused;
@@ -186,6 +188,7 @@ impl<'de> de::Deserialize<'de> for YamlValue {
 fn options() -> serde_saphyr::Options {
     let mut options = serde_saphyr::Options::default();
     options.strict_booleans = true;
+    options.lowercase_radix_prefixes_only = true;
     options.duplicate_keys = serde_saphyr::DuplicateKeyPolicy::Error;
     options.merge_keys = serde_saphyr::MergeKeyPolicy::AsOrdinary;
     options.reject_unsupported_tags = true;

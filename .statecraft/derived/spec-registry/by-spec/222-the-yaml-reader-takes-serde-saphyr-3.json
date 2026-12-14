@@ -38,7 +38,7 @@
       }
     ],
     "id": "222-the-yaml-reader-takes-serde-saphyr-3",
-    "implementation": "in-progress",
+    "implementation": "complete",
     "kind": "tooling",
     "owner": "The spec-spine Authors",
     "references": [
@@ -89,6 +89,6 @@
     "summary": "Dependabot's cargo group (#558) moves `serde-saphyr` to 3.0.0, a major release that changes how tags, quoted scalars and radix prefixes are read, with `granit-parser` 3.0.1 and `sha2` 0.11.3. Read through spec 196's reader, 3.0.0 departs from the `serde_yaml` 0.9 baseline in one place: an uppercase radix prefix (`0XFF`) becomes an integer. The reader sets the option that keeps it a string. In five other places 3.0.0 returns to the baseline 2.2.0 had silently left: an integer past 64 bits, the local tags `!int` and `!str`, and `!!null` on a value are refused again. Six parity rows pin both, and the three `cargo vet` exemptions follow the lock.\n",
     "title": "The YAML reader takes serde-saphyr 3"
   },
-  "shardHash": "a0686edd41912c16fdb7373de09f217c0750f12dd4c95506bc8f5025d8901c6e",
+  "shardHash": "dd37ae8819abddb63bea0c47afc79af8ab07cc498ef21be2a7b62916509e56b6",
   "specVersion": "1.11.0"
 }
