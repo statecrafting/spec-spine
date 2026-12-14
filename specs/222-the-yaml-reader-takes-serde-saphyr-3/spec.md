@@ -1,7 +1,7 @@
 ---
 id: "222-the-yaml-reader-takes-serde-saphyr-3"
 title: "The YAML reader takes serde-saphyr 3"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-14"
 implementation: complete
@@ -159,6 +159,13 @@ carries the pin, the lock, the exemptions and this spec at
 3.3 and flips the spec to `complete`. Between the two merges `main` reads
 an uppercase radix prefix as an integer. No release is cut in that window.
 The 3.2 option cannot land first, because 2.2.0 has no such option.
+
+**2026-12-14: ratification.** This pull request flips the spec from
+`draft` to `approved`. The flip takes effect only through the owner's
+approval of the `review-exception` environment on this pull request's run,
+which the gate enforces and which is the ratification of record.
+This entry records that mechanism; it is not itself evidence of the
+approval.
 
 ## Verification
 
