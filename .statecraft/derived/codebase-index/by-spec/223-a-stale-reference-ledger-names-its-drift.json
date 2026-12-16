@@ -77,8 +77,8 @@
       }
     ],
     "specId": "223-a-stale-reference-ledger-names-its-drift",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "145512dfee655aff198e6b9be72ff90fc374bb941f4b4718e493b2a9d89cbc84"
+  "shardHash": "04d6851305d3967a16b9cea59c8cb620ed012b74c7dc7b22d348b72c0761aa23"
 }

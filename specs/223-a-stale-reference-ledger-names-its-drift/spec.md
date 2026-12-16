@@ -1,7 +1,7 @@
 ---
 id: "223-a-stale-reference-ledger-names-its-drift"
 title: "A stale reference ledger names its drift and the remedy"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-16"
 implementation: complete
@@ -132,6 +132,13 @@ territory.
 carried from the freshness read to the refusal inside the module;
 `ReferenceInputs` is a public struct with public fields, and a new field would
 break a caller that builds it.
+
+**2026-12-16: ratification.** This pull request flips the spec from
+`draft` to `approved`. The flip takes effect only through the owner's
+approval of the `review-exception` environment on this pull request's run,
+which the gate enforces and which is the ratification of record.
+This entry records that mechanism; it is not itself evidence of the
+approval.
 
 ## Verification
 
