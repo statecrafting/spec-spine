@@ -1,7 +1,7 @@
 ---
 id: "219-writing-planned-territory-is-not-an-authority-change"
 title: "Writing planned territory is not an authority change"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-03"
 implementation: pending
@@ -439,6 +439,13 @@ readable.
 adds a resolved owner's successors. A planner with a successor at the base is
 rare, and when the transfer would matter the owner sets do not match and the
 path stays `authority`, which is the conservative answer.
+
+**2026-12-16: ratification.** This pull request flips the spec from
+`draft` to `approved`. The flip takes effect only through the owner's
+approval of the `review-exception` environment on this pull request's run,
+which the gate enforces and which is the ratification of record.
+This entry records that mechanism; it is not itself evidence of the
+approval.
 
 ## Verification
 
