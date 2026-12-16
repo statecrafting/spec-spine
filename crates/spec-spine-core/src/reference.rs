@@ -222,25 +222,37 @@ pub fn gather_reference_inputs(
     repo_root: &Path,
     request: &ReferenceRequest,
 ) -> Result<ReferenceInputs, Error> {
-    gather_if_fresh(cfg, repo_root, request)?.ok_or_else(|| Error::Stale {
-        expected: "a fresh committed registry and index".into(),
-        actual: "a stale ledger".into(),
-    })
+    gather_if_fresh(cfg, repo_root, request)?.map_err(stale_ledger)
 }
 
-/// [`gather_reference_inputs`], with a stale ledger as `None` rather than an
-/// error. The request is validated and the ledger's freshness read exactly
+/// The expected half of every stale-ledger refusal (spec 223 3.1).
+const LEDGER_EXPECTED: &str = "a committed spec registry and codebase index that match the corpus";
+
+/// The remedy every stale-ledger refusal and finding ends with (spec 223 3.1).
+pub const LEDGER_REMEDY: &str = "run `spec-spine compile`, then `spec-spine index`, and commit both \
+     (when outputDir sits under a hashed input, run `spec-spine index` again after \
+     `reference generate`)";
+
+fn stale_ledger(drift: String) -> Error {
+    Error::Stale {
+        expected: LEDGER_EXPECTED.into(),
+        actual: drift,
+    }
+}
+
+/// [`gather_reference_inputs`], with a stale ledger as the inner `Err`
+/// describing its drift (spec 223) rather than an error. The request is validated and the ledger's freshness read exactly
 /// once, so a caller that reports staleness as a finding cannot see a
 /// different answer from a second read.
 fn gather_if_fresh(
     cfg: &Config,
     repo_root: &Path,
     request: &ReferenceRequest,
-) -> Result<Option<ReferenceInputs>, Error> {
+) -> Result<Result<ReferenceInputs, String>, Error> {
     validate_reference_request(cfg, request)?;
     crate::pathutil::refuse_links_leaving(cfg, repo_root)?;
-    if !ledger_is_fresh(cfg, repo_root)? {
-        return Ok(None);
+    if let Some(drift) = ledger_drift(cfg, repo_root)? {
+        return Ok(Err(drift));
     }
     let registry = crate::compile::load_committed_registry(cfg, repo_root)?;
     let index = crate::index::load_committed_index(cfg, repo_root)?;
@@ -326,7 +338,7 @@ fn gather_if_fresh(
         }
     }
 
-    Ok(Some(ReferenceInputs {
+    Ok(Ok(ReferenceInputs {
         registry,
         index,
         registry_shard_hashes,
@@ -345,14 +357,31 @@ fn gather_if_fresh(
 /// compares them (spec 166 3.9). An unresolved claim is reported by the
 /// page's ownership rows, not as a stale ledger.
 pub fn ledger_is_fresh(cfg: &Config, repo_root: &Path) -> Result<bool, Error> {
-    let registry_fresh = matches!(
-        crate::compile::check_registry_freshness(cfg, repo_root)?,
-        crate::index::Freshness::Fresh
-    );
+    Ok(ledger_drift(cfg, repo_root)?.is_none())
+}
+
+/// What a stale ledger's refusal says (spec 223 3.1): each committed tree that
+/// drifted, by name, with the drifted shards as `check` lists them, then the
+/// remedy. `None` when both trees are fresh, by the comparison
+/// [`ledger_is_fresh`] has always made.
+fn ledger_drift(cfg: &Config, repo_root: &Path) -> Result<Option<String>, Error> {
+    use crate::index::Freshness;
+    let mut parts = Vec::new();
+    if let Freshness::Stale { actual, .. } =
+        crate::compile::check_registry_freshness(cfg, repo_root)?
+    {
+        parts.push(format!("a committed spec registry with {actual}"));
+    }
     // A claim that does not resolve is not staleness (spec 079): only a
-    // committed shard whose bytes moved is.
+    // committed shard whose bytes moved is, blocked or not.
     let index = crate::index::index_freshness_report(cfg, repo_root)?;
-    Ok(registry_fresh && index.stale.is_empty() && index.blocked_drift.is_empty())
+    if let Freshness::Stale { actual, .. } = index.drift_verdict() {
+        parts.push(format!("a committed codebase index with {actual}"));
+    }
+    if parts.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(format!("{}\n{LEDGER_REMEDY}", parts.join("\nand "))))
 }
 
 /// 3.2: `outputDir` must not cross a symbolic link.
@@ -1188,10 +1217,9 @@ pub fn reference_export(
     inputs: &ReferenceInputs,
 ) -> Result<ReferenceExport, Error> {
     if !inputs.ledger_fresh {
-        return Err(Error::Stale {
-            expected: "a fresh committed registry and index".into(),
-            actual: "a stale ledger".into(),
-        });
+        return Err(stale_ledger(format!(
+            "inputs gathered from a stale ledger\n{LEDGER_REMEDY}"
+        )));
     }
     let built = build(request, inputs, true)?;
     let mut remove = Vec::new();
@@ -1295,7 +1323,7 @@ pub fn reference_check_with(
             kind: ReferenceFindingKind::LedgerStale,
             path: None,
             regions: Vec::new(),
-            detail: "the committed registry or index is not fresh".into(),
+            detail: format!("the committed registry or index is not fresh\n{LEDGER_REMEDY}"),
         });
     } else {
         let built = build(request, inputs, false)?;
@@ -1454,17 +1482,20 @@ pub fn reference_check(
     repo_root: &Path,
     request: &ReferenceRequest,
 ) -> Result<ReferenceCheck, Error> {
-    let Some(inputs) = gather_if_fresh(cfg, repo_root, request)? else {
-        return Ok(ReferenceCheck {
-            schema_version: REFERENCE_PAGE_SCHEMA_VERSION.to_string(),
-            output_dir: request.output_dir.clone(),
-            findings: vec![ReferenceFinding {
-                kind: ReferenceFindingKind::LedgerStale,
-                path: None,
-                regions: Vec::new(),
-                detail: "the committed registry or index is not fresh".into(),
-            }],
-        });
+    let inputs = match gather_if_fresh(cfg, repo_root, request)? {
+        Ok(inputs) => inputs,
+        Err(drift) => {
+            return Ok(ReferenceCheck {
+                schema_version: REFERENCE_PAGE_SCHEMA_VERSION.to_string(),
+                output_dir: request.output_dir.clone(),
+                findings: vec![ReferenceFinding {
+                    kind: ReferenceFindingKind::LedgerStale,
+                    path: None,
+                    regions: Vec::new(),
+                    detail: drift,
+                }],
+            });
+        }
     };
     reference_check_with(request, &inputs)
 }

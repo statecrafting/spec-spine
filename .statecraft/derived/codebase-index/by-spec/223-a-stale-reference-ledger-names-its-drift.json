@@ -1,0 +1,84 @@
+{
+  "mapping": {
+    "dependsOn": [
+      "166-deterministic-reference-documentation"
+    ],
+    "implementingPaths": [
+      {
+        "path": "crates/spec-spine-cli/tests/reference_stale.rs",
+        "source": "multiple"
+      },
+      {
+        "path": "crates/spec-spine-core/src/reference.rs",
+        "source": "spec-edge"
+      },
+      {
+        "path": "docs/reference-documentation.md",
+        "source": "spec-edge"
+      }
+    ],
+    "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-cli/tests/reference_stale.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/reference_stale.rs"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-core/src/reference.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/reference.rs"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "docs/reference-documentation.md",
+            "span": {
+              "endLine": 135,
+              "startLine": 1
+            }
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "anchor": "reference-documentation",
+          "file": "docs/reference-documentation.md",
+          "kind": "section"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-types/src/error.rs"
+          }
+        ],
+        "ownership": false,
+        "sourceField": "references",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/src/error.rs"
+        }
+      }
+    ],
+    "specId": "223-a-stale-reference-ledger-names-its-drift",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "145512dfee655aff198e6b9be72ff90fc374bb941f4b4718e493b2a9d89cbc84"
+}
