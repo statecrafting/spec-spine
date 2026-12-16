@@ -83,10 +83,32 @@ byte-identical across platforms for equal inputs.
 ## Generating and checking
 
 `reference generate` needs a fresh ledger; a stale one is a finding (exit 1)
-and nothing is written. It builds every page and checks every limit before
-writing any. A page-pattern file whose spec is no longer exported is an
+and nothing is written. The refusal names each committed tree that drifted
+(the spec registry, the codebase index, or both), lists the drifted shards as
+`check` does, and ends with the remedy. It builds every page and checks every
+limit before writing any. A page-pattern file whose spec is no longer exported is an
 orphan: one with empty notes is removed, and one with notes refuses (exit 2)
 so human text is never deleted. A limit excess refuses the whole export.
+
+### Refresh order
+
+Pages are generated from the committed ledger, so the ledger is refreshed
+first:
+
+```sh
+spec-spine compile
+spec-spine index
+spec-spine reference generate --request <path>
+spec-spine index
+```
+
+The second `index` is needed when `outputDir`, or the request file, sits under
+a path `[index] extra_hashed_inputs` records (a `docs/**/*` pattern is
+common): writing pages changes a hashed input, which stales the index. It is
+not needed otherwise. `reference check` then confirms the pages are current;
+commit the registry, the index and the pages together. On a first adoption, committing the request file itself under
+such a path stales the index before the first `generate`, which then refuses
+until `index` runs.
 
 `reference check` never writes. It exits 0 when every page is current, and 1
 with these findings, ordered by path then kind:
