@@ -124,7 +124,7 @@
       }
     ],
     "id": "219-writing-planned-territory-is-not-an-authority-change",
-    "implementation": "pending",
+    "implementation": "in-progress",
     "intent": {
       "goal": "A spec that declared territory before it was written is implemented by a change whose delta report carries no class a consumer must judge under prior policy for that reason.",
       "nonGoals": [
@@ -239,6 +239,6 @@
     "summary": "A spec can already claim a path that does not exist: spec 063's `planned: true`, bounded at completion by spec 130. What it cannot do is be implemented without an authority change. `delta` classes every file written under the planned unit as `authority`, because the base index holds no owner for it, and classes the spec's own `spec.md` as `authority` when the flag is dropped, which `lint` requires once the unit resolves. A consumer that refuses to accept an authority change on a candidate's own suite therefore refuses every implementation of ratified, planned territory. This spec adds one `delta` class, `fulfilled`, for exactly those two changes, proven against the merge base's own declaration, and lets `scope evaluate` read a planned claim as a claim. The flag, its collisions, its lint codes and every gate verdict are unchanged.\n",
     "title": "Writing planned territory is not an authority change"
   },
-  "shardHash": "b92fd85c23f9076fae304f3427d9310eb4c2ed3f8277c834648b2922718cb504",
+  "shardHash": "9e1b80aa23e1eb6b2f65c2b21559058430388f2954cbf55d7c0e189cc5ad80ca",
   "specVersion": "1.11.0"
 }

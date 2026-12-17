@@ -4,7 +4,7 @@ title: "Writing planned territory is not an authority change"
 status: approved
 kind: "tooling"
 created: "2026-12-03"
-implementation: pending
+implementation: in-progress
 owner: "The spec-spine Authors"
 risk: high
 depends_on:
