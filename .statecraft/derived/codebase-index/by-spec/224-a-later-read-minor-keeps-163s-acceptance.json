@@ -1,0 +1,15 @@
+{
+  "mapping": {
+    "amends": [
+      "163-measured-resolver-expansion"
+    ],
+    "dependsOn": [
+      "163-measured-resolver-expansion"
+    ],
+    "implementingPaths": [],
+    "specId": "224-a-later-read-minor-keeps-163s-acceptance",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "c4662a62023ee30e7fb91dbc257fc54eb7f835470a32e72c57c35aceebf14f95"
+}
