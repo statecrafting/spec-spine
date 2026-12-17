@@ -263,8 +263,8 @@
       }
     ],
     "specId": "219-writing-planned-territory-is-not-an-authority-change",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "55e8426dd5b736ed4b93150e949981b384a71e951a2ac9c69f753c57d14be75d"
+  "shardHash": "b92fd85c23f9076fae304f3427d9310eb4c2ed3f8277c834648b2922718cb504"
 }
