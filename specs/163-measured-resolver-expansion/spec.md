@@ -604,6 +604,11 @@ binary built from it. D-9's condition is met, so `implementation` is
 
 ## Verification
 
+> **Superseded acceptance (2026-12-17).** This block no longer runs.
+> `224-a-later-read-minor-keeps-163s-acceptance` declares this spec in `amends_verification` and carries the
+> complete block with the read-axis line admitting a later MINOR (spec 224 3.2).
+> The commands below remain unchanged.
+
 Every line but the last fails before the build: the test targets do not exist and the
 constants read `1.2.0` and `0.11.0`.
 
