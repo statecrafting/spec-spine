@@ -47,13 +47,13 @@
     "sectionDigests": {
       "1-purpose": "70796a9c14e90dd2e9678c3982e44945f4294e61b264e3c087eb85b0fea70571",
       "2-territory": "e2b8e62ab95b191abec2f5b296774858f4ddda2fb76f067b0c39dc61d9da88d9",
-      "223-a-stale-reference-ledger-names-its-drift-and-the-remedy": "549f4e0dad5dfbf710dcaa10aec04d05621c214806526c8d63ac4769107cec30",
+      "223-a-stale-reference-ledger-names-its-drift-and-the-remedy": "b10954dd1555a89188e90dd7a07081292839f22b3120db372a957ac78b74ec72",
       "3-1-the-refusal-names-the-drift-and-the-remedy": "1437d22e74750b6723f699890995e07eb0be719a84214618aa247077c038d307",
       "3-2-the-refresh-order-is-documented": "80a6e25913a48aac68455865f8767de121edd8e79e3e6f1de2bb145ec63babaa",
       "3-behavior": "b82d1f2496b330582ee9bf2dac37fe866b3227ba238a8e8fa382e8d9c2c26483",
       "4-acceptance-criteria": "adbd02d5d10700a66d2f924645c6ddd5b6c0b198a5ed2b69870ca836cd12199f",
       "5-out-of-scope": "0b26f27441ac8c6d6bb502d0d0df48d4ee0ce551a9b4864ff6748ad579e12769",
-      "6-resolved-decisions": "ee29dc95562e472550544afeb7058fd6a7471d50c5a92cb9b7b0189d5b238944",
+      "6-resolved-decisions": "10ed6a6d7e42671aa4066eb9d93ab8548abca3ba0f9c37e01f9f6b28e4660958",
       "verification": "357400d2ad8fc59facd8089e2765b7499befa512ebad9baa64bf951ee24da63d"
     },
     "sectionHeadings": [
@@ -69,10 +69,10 @@
       "Verification"
     ],
     "specPath": "specs/223-a-stale-reference-ledger-names-its-drift/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "`reference generate` and `reference model` refuse a stale ledger with `index is stale: expected content-hash a fresh committed registry and index, got a stale ledger`, and `reference check` reports `ledger-stale` with \"the committed registry or index is not fresh\". Neither says which tree drifted, which shards, or what to run. An adopter (#532, items 3 and 4) hit this on first adoption, where committing the request under a hashed `docs/` path stales the index. This spec makes the refusal and the finding name each drifted tree with its shards, as `check` lists them, and end with the remedy, and documents the refresh order compile, index, reference generate, index. Exit codes, finding kinds and every freshness decision are unchanged.\n",
     "title": "A stale reference ledger names its drift and the remedy"
   },
-  "shardHash": "04a6808313e709153b954263d1170128d457c4802938854c236a2921bca00020",
+  "shardHash": "454b8c5baac69d9230dfa1a7a00b82c534883eabbf4f1d5f47a4c2bf28d38b48",
   "specVersion": "1.11.0"
 }
