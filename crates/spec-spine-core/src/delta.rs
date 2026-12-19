@@ -23,19 +23,19 @@ use std::fs;
 use std::path::{Component, Path};
 
 use sha2::{Digest, Sha256};
-use spec_spine_types::delta::CLASSIFIED_UNDER_BASE;
+use spec_spine_types::delta::{CLASSIFIED_UNDER_BASE, FulfilledDelta};
 use spec_spine_types::yaml::YamlValue;
 use spec_spine_types::{
     AuthorityDelta, ChangeKind, CodebaseIndex, Config, DELTA_SCHEMA_VERSION, DeltaChange,
-    DeltaClass, DeltaCommits, DeltaReport, Error, Frontmatter, PriorPolicy, RelocationCheck,
-    ToolStamp, ValueChange, VerificationDelta, load_config, parse_frontmatter_with,
-    split_frontmatter,
+    DeltaClass, DeltaCommits, DeltaReport, Error, Frontmatter, Implementation, PriorPolicy,
+    Registry, RelocationCheck, SpecRecord, Status, SupersedeItem, ToolStamp, Unit, ValueChange,
+    VerificationDelta, load_config, parse_frontmatter_with, split_frontmatter,
 };
 
 use crate::canonical_json;
 use crate::compile::compile;
 use crate::couple::{
-    build_superseders, is_bypassed_path, owners_for_path, spec_id_for_spec_md_path,
+    build_superseders, claim_matches, is_bypassed_path, owners_for_path, spec_id_for_spec_md_path,
 };
 use crate::index::{index, load_committed_index};
 use crate::pathutil::rel_posix;
@@ -82,6 +82,72 @@ pub fn tree_config(root: &Path) -> Result<Config, Error> {
     }
 }
 
+/// One `file` or `directory` unit a live, incomplete spec plans at the merge
+/// base (spec 219 §3.2 conditions 1 to 3): the planning spec and the path.
+pub(crate) struct PlannedClaim {
+    pub(crate) spec: String,
+    pub(crate) path: String,
+    /// The unit as declared, for a reader that reports its identity.
+    pub(crate) unit: Unit,
+}
+
+/// Whether a spec's lifecycle leaves its planned units live (spec 219 §3.2
+/// conditions 1 and 2): `draft` or `approved`, and not `complete`.
+pub(crate) fn plans_live(spec: &SpecRecord) -> bool {
+    matches!(spec.status, Status::Draft | Status::Approved)
+        && spec.implementation != Some(Implementation::Complete)
+}
+
+/// Every unit a spec declares on an owning edge, in declaration order: the
+/// edges spec 063 lets a unit be planned on. `references` is non-owning and
+/// `amends`, `depends_on` carry no unit.
+pub(crate) fn owning_units(spec: &SpecRecord) -> Vec<&Unit> {
+    let mut out: Vec<&Unit> = spec.establishes.iter().collect();
+    out.extend(spec.extends.iter().filter_map(|i| i.unit.as_ref()));
+    out.extend(spec.refines.iter().filter_map(|i| i.unit.as_ref()));
+    out.extend(spec.supersedes.iter().filter_map(|i| match i {
+        SupersedeItem::Scoped(sc) => sc.unit.as_ref(),
+        _ => None,
+    }));
+    out.extend(spec.co_authority.iter().map(|i| &i.unit));
+    out.extend(spec.constrains.iter().filter_map(|i| i.unit.as_ref()));
+    out
+}
+
+/// Spec 219 §3.2 conditions 1 to 3 over a registry: every planned `file` or
+/// `directory` unit of a live, incomplete spec. A `symbol`, `section`, `crate`
+/// or `module` names no path, so it plans nothing a path rule can read.
+pub(crate) fn planned_path_claims(registry: &Registry) -> Vec<PlannedClaim> {
+    let mut out = Vec::new();
+    for spec in registry.specs.iter().filter(|s| plans_live(s)) {
+        for unit in owning_units(spec) {
+            if !unit.is_planned() {
+                continue;
+            }
+            let path = match unit {
+                Unit::File { path, .. } | Unit::Directory { path, .. } => path.clone(),
+                _ => continue,
+            };
+            out.push(PlannedClaim {
+                spec: spec.id.clone(),
+                path,
+                unit: unit.clone(),
+            });
+        }
+    }
+    out
+}
+
+/// The planners of one path: the specs whose planned claim covers it by the
+/// rule a resolved claim uses (spec 219 §3.2 condition 4). Sorted, unique.
+fn planners_of(planned: &[PlannedClaim], path: &str) -> BTreeSet<String> {
+    planned
+        .iter()
+        .filter(|c| claim_matches(&c.path, path))
+        .map(|c| c.spec.clone())
+        .collect()
+}
+
 /// One side of the change: its root, and the ownership it resolves to.
 struct Side<'a> {
     root: &'a Path,
@@ -123,7 +189,10 @@ pub fn delta(
     }
     let base_index = load_committed_index(cfg, base_root)?;
     let head_index = index(cfg, head_root)?.index;
-    let base_superseders = build_superseders(&compile(cfg, base_root)?.registry);
+    let base_registry = compile(cfg, base_root)?.registry;
+    let base_superseders = build_superseders(&base_registry);
+    // Spec 219 §3.2: what the merge base's corpus declared planned.
+    let planned = planned_path_claims(&base_registry);
     let head_registry = compile(cfg, head_root)?.registry;
     let head_superseders = build_superseders(&head_registry);
     let base = Side {
@@ -158,6 +227,7 @@ pub fn delta(
             &head,
             &policy_inputs,
             &proven_from,
+            &planned,
             path,
         )?);
     }
@@ -285,6 +355,7 @@ fn classify_path(
     head: &Side<'_>,
     policy_inputs: &BTreeSet<String>,
     proven_from: &BTreeMap<String, BTreeSet<String>>,
+    planned: &[PlannedClaim],
     path: &str,
 ) -> Result<DeltaChange, Error> {
     let base_bytes = read_side(base.root, path)?;
@@ -302,12 +373,32 @@ fn classify_path(
     // resolved under the base's rules.
     let base_owners = owners_for_path(specs_dir, path, &[], base.index, base.superseders);
     let head_owners = owners_for_path(specs_dir, path, &[], head.index, head.superseders);
-    let mut authority = (base_owners != head_owners).then(|| AuthorityDelta {
-        base_owners: base_owners.iter().cloned().collect(),
-        head_owners: head_owners.iter().cloned().collect(),
-        edges_added: BTreeMap::new(),
-        edges_removed: BTreeMap::new(),
-    });
+
+    // Spec 219 §3.2: an added path the merge base planned, owned at head by
+    // exactly the base's owners and its planners, is `fulfilled` instead of
+    // carrying the owner-set clause of `authority`. No supersedes transfer is
+    // applied to a planner (D-7).
+    let mut fulfilled: Option<FulfilledDelta> = None;
+    if change == ChangeKind::Added {
+        let planners = planners_of(planned, path);
+        if !planners.is_empty() {
+            let expected: BTreeSet<String> = base_owners.union(&planners).cloned().collect();
+            if head_owners == expected {
+                fulfilled = Some(FulfilledDelta {
+                    planned_by: planners.into_iter().collect(),
+                    units: Vec::new(),
+                });
+            }
+        }
+    }
+
+    let mut authority =
+        (base_owners != head_owners && fulfilled.is_none()).then(|| AuthorityDelta {
+            base_owners: base_owners.iter().cloned().collect(),
+            head_owners: head_owners.iter().cloned().collect(),
+            edges_added: BTreeMap::new(),
+            edges_removed: BTreeMap::new(),
+        });
 
     let spec_id = spec_id_for_spec_md_path(specs_dir, path);
     let standards = under_root(&cfg.layout.standards_dir, path);
@@ -324,9 +415,16 @@ fn classify_path(
             cfg,
             id,
             proven,
+            head.index,
             base_bytes.as_deref(),
             head_bytes.as_deref(),
         )?;
+        if !spec.fulfilled_units.is_empty() {
+            fulfilled
+                .get_or_insert_with(FulfilledDelta::default)
+                .units
+                .clone_from(&spec.fulfilled_units);
+        }
         classes.extend(&spec.classes);
         verification = spec.verification;
         if !spec.lifecycle.is_empty() {
@@ -345,6 +443,9 @@ fn classify_path(
     }
     if authority.is_some() {
         classes.insert(DeltaClass::Authority);
+    }
+    if fulfilled.is_some() {
+        classes.insert(DeltaClass::Fulfilled);
     }
     if standards {
         classes.insert(DeltaClass::Constitutional);
@@ -390,6 +491,7 @@ fn classify_path(
         verification,
         authority,
         lifecycle,
+        fulfilled,
     })
 }
 
@@ -467,6 +569,9 @@ struct SpecDelta {
     lifecycle: BTreeMap<String, ValueChange>,
     edges_added: BTreeMap<String, Vec<serde_json::Value>>,
     edges_removed: BTreeMap<String, Vec<serde_json::Value>>,
+    /// Spec 219 §3.3: the identities of the units whose flag was dropped, when
+    /// that is the whole edge change. Empty otherwise.
+    fulfilled_units: Vec<String>,
 }
 
 /// One side of a `spec.md`, read three ways: the typed grammar, the raw YAML
@@ -509,6 +614,7 @@ fn classify_spec_md(
     cfg: &Config,
     id: &str,
     proven_relocated: &BTreeSet<String>,
+    head_index: &CodebaseIndex,
     base: Option<&[u8]>,
     head: Option<&[u8]>,
 ) -> Result<SpecDelta, Error> {
@@ -620,7 +726,6 @@ fn classify_spec_md(
     }
 
     if authority_moved {
-        out.classes.insert(DeltaClass::Authority);
         let base_edges = base_side
             .as_ref()
             .and_then(|s| s.typed.as_ref())
@@ -646,9 +751,127 @@ fn classify_spec_md(
                 out.edges_removed.insert((*key).to_string(), removed);
             }
         }
+        let both_sides = base_side.is_some() && head_side.is_some();
+        let dropped = if both_sides {
+            dropped_flags(
+                &base_edges,
+                &head_edges,
+                &out.edges_added,
+                &out.edges_removed,
+            )
+        } else {
+            None
+        };
+        match dropped.filter(|units| units.iter().all(|u| index_locates(head_index, id, u))) {
+            // Spec 219 §3.3: the edge change is exactly flags dropped from
+            // units the head writes, so the edge clause does not apply.
+            Some(units) => {
+                out.classes.insert(DeltaClass::Fulfilled);
+                let mut ids: Vec<String> = units.iter().map(crate::query::unit_identity).collect();
+                ids.sort();
+                ids.dedup();
+                out.fulfilled_units = ids;
+                out.edges_added.clear();
+                out.edges_removed.clear();
+            }
+            None => {
+                out.classes.insert(DeltaClass::Authority);
+            }
+        }
     }
 
     Ok(out)
+}
+
+/// Spec 219 §3.3: when the edges differ as parsed, are equal with `planned`
+/// cleared on every unit, and every differing unit carried the flag at the
+/// base and does not at head, the units whose flag was dropped. `None` in
+/// every other case, including edges that do not differ as parsed.
+fn dropped_flags(
+    base_edges: &BTreeMap<&'static str, Vec<serde_json::Value>>,
+    head_edges: &BTreeMap<&'static str, Vec<serde_json::Value>>,
+    added: &BTreeMap<String, Vec<serde_json::Value>>,
+    removed: &BTreeMap<String, Vec<serde_json::Value>>,
+) -> Option<Vec<Unit>> {
+    if added.is_empty() && removed.is_empty() {
+        return None;
+    }
+    for key in AUTHORITY_KEYS {
+        let empty = Vec::new();
+        let b: Vec<_> = base_edges
+            .get(*key)
+            .unwrap_or(&empty)
+            .iter()
+            .map(|i| cleared(key, i))
+            .collect();
+        let h: Vec<_> = head_edges
+            .get(*key)
+            .unwrap_or(&empty)
+            .iter()
+            .map(|i| cleared(key, i))
+            .collect();
+        if !items_only_in(&b, &h).is_empty() || !items_only_in(&h, &b).is_empty() {
+            return None;
+        }
+    }
+    let mut units = Vec::new();
+    for (key, items) in removed {
+        for item in items {
+            let unit = unit_of(key, item)?;
+            if !unit.is_planned() {
+                return None;
+            }
+            units.push(unit);
+        }
+    }
+    for (key, items) in added {
+        for item in items {
+            if unit_of(key, item)?.is_planned() {
+                return None;
+            }
+        }
+    }
+    Some(units)
+}
+
+/// The unit an edge item carries: the item itself for `establishes`, its
+/// `unit` member otherwise. `None` for an item with no unit.
+fn unit_of(key: &str, item: &serde_json::Value) -> Option<Unit> {
+    let value = if key == "establishes" {
+        item
+    } else {
+        item.get("unit")?
+    };
+    serde_json::from_value(value.clone()).ok()
+}
+
+/// An edge item with `planned` removed from the unit it carries: the item's
+/// subject (`Unit::subject`), compared rather than the item as parsed.
+fn cleared(key: &str, item: &serde_json::Value) -> serde_json::Value {
+    let mut out = item.clone();
+    let unit = if key == "establishes" {
+        Some(&mut out)
+    } else {
+        out.get_mut("unit")
+    };
+    if let Some(serde_json::Value::Object(map)) = unit {
+        map.remove("planned");
+    }
+    out
+}
+
+/// Whether `index` resolves `unit`, declared by `spec`, to at least one
+/// location: for `delta` the head tree (spec 219 §3.3), for `scope evaluate`
+/// the committed index (§3.5). The index stores subjects (spec 063 §3.4).
+pub(crate) fn index_locates(index: &CodebaseIndex, spec: &str, unit: &Unit) -> bool {
+    let subject = unit.subject();
+    index
+        .traceability
+        .mappings
+        .iter()
+        .filter(|m| m.spec_id == spec)
+        .flat_map(|m| &m.resolved_units)
+        .any(|ru| ru.unit.subject() == subject && !ru.locations.is_empty())
 }
 
 /// Decode a present side as UTF-8; an absent side is `Ok(None)`.

@@ -4,7 +4,7 @@ title: "Writing planned territory is not an authority change"
 status: approved
 kind: "tooling"
 created: "2026-12-03"
-implementation: in-progress
+implementation: complete
 owner: "The spec-spine Authors"
 risk: high
 depends_on:
@@ -38,6 +38,14 @@ extends:
   - { spec: "108-a-work-scope-is-declared", unit: "crates/spec-spine-cli/src/cmd_scope.rs", nature: additive }
   # 3.7 the scope cases.
   - { spec: "108-a-work-scope-is-declared", unit: "crates/spec-spine-core/tests/scope.rs", nature: additive }
+  # 3.5 the read axis moves: the existing pins of READ_SCHEMA_VERSION (D-9).
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-core/tests/read.rs", nature: additive }
+  - { spec: "108-a-work-scope-is-declared", unit: "crates/spec-spine-cli/tests/scope.rs", nature: additive }
+  - { spec: "155-selected-content-accessor", unit: "crates/spec-spine-core/tests/content.rs", nature: additive }
+  - { spec: "155-selected-content-accessor", unit: "crates/spec-spine-cli/tests/content.rs", nature: additive }
+  - { spec: "169-declared-obligation-traceability", unit: { kind: directory, path: "crates/spec-spine-core/tests/fixtures/traceability/" }, nature: additive }
+  # 3.4 the delta axis moves under a declared consumer (D-10).
+  - { spec: "170-a-consumer-is-served-answers-not-access", unit: { kind: directory, path: "crates/spec-spine-cli/tests/consumers/" }, nature: additive }
   # 3.6 the adopter guidance, the verb reference and the version history.
   - { spec: "057-the-docs-name-what-adopters-derived", unit: "docs/specify-first.md", nature: additive }
   - { spec: "057-the-docs-name-what-adopters-derived", unit: "docs/schema-versioning.md", nature: additive }
@@ -439,6 +447,43 @@ readable.
 adds a resolved owner's successors. A planner with a successor at the base is
 rare, and when the transfer would matter the owner sets do not match and the
 path stays `authority`, which is the conservative answer.
+
+**D-8 (2026-12-17): a planner `complete` at the merge base is a refusal, not
+a report.** 3.7 asks for the added path to be `authority` when the planning
+spec is `complete` at the base. It cannot be reached as a report: a complete
+spec's planned unit that does not resolve is `I-007` at the base (section 1's
+table, last row), and `delta` refuses a base whose index carries a blocking
+claim (spec 145) before it classifies anything. The case is asserted as that
+refusal, which is stricter than `authority`, and condition 1's exclusion is
+asserted with a planner `retired` at the base, which the base accepts and
+which keeps `authority`. The rejected alternative, relaxing the base guard for
+planned units, would change a gate verdict, which section 4 rules out.
+
+**D-9 (2026-12-17): the read axis's existing pins move with it.** 3.5 moves
+`READ_SCHEMA_VERSION`, and four test files outside section 2's list pin it
+by value: `crates/spec-spine-core/tests/read.rs` (074's),
+`crates/spec-spine-cli/tests/scope.rs` (108's) and both
+`tests/content.rs` (155's). Each takes the new value under an `extends` edge
+declared here; nothing else in them changes. The rejected alternative, reading
+the constant instead of a literal, would remove the pin those specs chose.
+
+**D-10 (2026-12-19): the consumer moved first.** The delta axis moving to
+`0.3.0` fails spec 170's consumer contract, which declared statecraft-cli as
+reading delta `0.1` and `0.2`. statecraft-cli now reads `0.3` and places
+`fulfilled` as no member (its spec 162, merged as e4ee5f4), so
+`consumers/statecraft-cli/contract.json` admits `0.3` with a dated entry citing
+that commit, under an `extends` edge on 170's directory. The rejected
+alternative, shipping the axis move before the consumer could read it, would
+leave statecraft-cli refusing every delta report this build writes.
+
+**D-11 (2026-12-19): the traceability fixtures carry the read stamp too.**
+D-9 named the test files that pin `READ_SCHEMA_VERSION` as a literal; the two
+committed traceability reports (169's
+`crates/spec-spine-core/tests/fixtures/traceability/report.json` and
+`report-no-symbols.json`) stamp it as well. Their `schemaVersion` line takes
+`0.13.0` under an `extends` edge on 169's directory; no other byte changes.
+The rejected alternative, re-blessing them wholesale, would hide any other
+difference in the report behind the version move.
 
 **2026-12-16: ratification.** This pull request flips the spec from
 `draft` to `approved`. The flip takes effect only through the owner's
