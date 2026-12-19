@@ -165,7 +165,13 @@ pub const VERDICT_SCHEMA_VERSION: &str = "1.1.0";
 /// spec's body that is exactly the removal of sections another spec proved it
 /// received unchanged; and a `relocations` list naming every declared
 /// relocation the diff touches and whether it was proven.
-pub const DELTA_SCHEMA_VERSION: &str = "0.2.0";
+///
+/// `0.3.0` (spec 219): additive. A new class, `fulfilled`, for a path written
+/// under a unit the merge base's corpus declared planned and for a `spec.md`
+/// whose only edge change is dropping `planned` from units the head resolves,
+/// with a `fulfilled` member naming the planners or the units. Neither change
+/// carries `authority` any longer; `fulfilled` is not under prior policy.
+pub const DELTA_SCHEMA_VERSION: &str = "0.3.0";
 
 /// `schemaVersion` carried by every read document (spec 074): the JSON a read
 /// verb, or the facade function behind it, emits when it answers a question
@@ -220,7 +226,12 @@ pub const DELTA_SCHEMA_VERSION: &str = "0.2.0";
 /// `0.12.0` (spec 163): additive. The selected-content omission reason gains
 /// `indeterminate-selector`, and `test` selectors resolve instead of always
 /// answering `unsupported-selector`. No member of an existing document moved.
-pub const READ_SCHEMA_VERSION: &str = "0.12.0";
+///
+/// `0.13.0` (spec 219): additive. A scope evaluation entry gains `planned`, the
+/// specs that plan the declared path, and its findings read owners and
+/// planners together. An evaluation over a corpus with no planned unit is
+/// unchanged.
+pub const READ_SCHEMA_VERSION: &str = "0.13.0";
 
 /// `schemaVersion` of an authority snapshot (spec 070): its own axis, defined
 /// beside the DTO it versions and re-exported here with the others.

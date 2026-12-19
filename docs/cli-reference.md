@@ -335,7 +335,7 @@ never in spec frontmatter; spec-spine only evaluates and compares one.
 
 | Subcommand | Answers |
 |---|---|
-| `scope evaluate --scope <FILE\|->` | Resolves each declared path's owners against the committed index and reports where the declaration and the ownership disagree: `S-001` unowned, `S-002` undeclared crossing (a `mutable` path another spec owns), `S-003` sharing mismatch (a `shared` path whose owners disagree with its declared `with`). `readOnly` paths are reported with no finding. Refuses a stale committed index with exit `1` (exit `2` before 0.26.0) before any path is resolved. A malformed document (unknown member, an absolute path or one carrying `..`, no path at all, one path under two roles) exits `3`; an unresolved `ownSpec` or `with` exits `1` naming every one. Otherwise exits `0` whether or not it found anything: a report, not a gate. |
+| `scope evaluate --scope <FILE\|->` | Resolves each declared path's owners against the committed index, and its `planned` specs (spec 219: a `draft` or `approved`, not `complete` spec whose planned `file` or `directory` unit overlaps the path and has no location in the index, reported beside `owners`, never among them), and reports where the declaration and the ownership disagree: `S-001` unowned, `S-002` undeclared crossing (a `mutable` path another spec owns), `S-003` sharing mismatch (a `shared` path whose owners disagree with its declared `with`); each finding reads owners and planners together. `readOnly` paths are reported with no finding. Refuses a stale committed index with exit `1` (exit `2` before 0.26.0) before any path is resolved. A malformed document (unknown member, an absolute path or one carrying `..`, no path at all, one path under two roles) exits `3`; an unresolved `ownSpec` or `with` exits `1` naming every one. Otherwise exits `0` whether or not it found anything: a report, not a gate. |
 | `scope compare <A> <B>` | Reports every overlapping declared path (equal, or one a subtree containing the other) whose roles conflict: `both-mutable`, `mutable-shared`, `changed-under-read`. Two `shared` or two `readOnly` entries never conflict. Reads no ledger and exits `0` whether or not a conflict is found; the same malformed-document refusal (exit `3`) applies to each document. |
 
 Either `--scope`, or one of `A` / `B`, may be `-` for stdin. Nothing here
@@ -439,8 +439,17 @@ spec-spine delta [--base BASE] [--head HEAD] [--json]
 
 Classifies every path a change touches under the **merge base's** rules (spec
 071): implementation, requirement, relocation, verification, authority,
-lifecycle, constitutional, policy, derived, bypassed, unowned or unknown. A path
+fulfilled, lifecycle, constitutional, policy, derived, bypassed, unowned or
+unknown. A path
 may carry several classes.
+
+`fulfilled` (spec 219) replaces `authority` for two changes, each proven
+against the merge base's own declaration: a path added under a `file` or
+`directory` unit that a `draft` or `approved`, not `complete` spec marked
+`planned: true`, owned at head by exactly the base's owners and those planners
+(`fulfilled.plannedBy`); and a `spec.md` whose only edge change is dropping
+`planned` from units the head resolves (`fulfilled.units`). It does not set
+`priorPolicy.required`.
 
 `relocation` (spec 142) replaces `requirement` for a `spec.md` whose body only
 lost sections that another spec declares it received (`relocates`) and that

@@ -16,8 +16,8 @@
 | per-spec attestation (`attestation/by-spec/<id>.json`) | `schemaVersion` | `0.1.0` | library |
 | authority snapshot (`attestation/snapshot.json`, spec 070) | `schemaVersion` | `0.1.0` | library |
 | verdict envelope (any `--json` verdict verb, and every `--json` read's failure) | `schemaVersion` | `1.1.0` | library |
-| change-classification report (`delta --json`, spec 071) | `schemaVersion` | `0.2.0` | library |
-| read documents (`--json` on the read verbs, and the facades behind them; spec 074) | `schemaVersion` | `0.12.0` | library |
+| change-classification report (`delta --json`, spec 071) | `schemaVersion` | `0.3.0` | library |
+| read documents (`--json` on the read verbs, and the facades behind them; spec 074) | `schemaVersion` | `0.13.0` | library |
 | traceability report (`registry traceability --json`, `traceability_json`; spec 169) | `traceabilityVersion` | `1.0.0` | library (beside the read stamp) |
 | capabilities document (`capabilities --json`, spec 170) | `schemaVersion` | `0.2.0` | library |
 | capability catalog (the document's `catalog`, `capability_catalog_json()`, spec 162) | `schemaVersion` | `1.1.0` | library |
@@ -137,6 +137,14 @@ MINOR history:
   and `relocations`, one entry per declared relocation the change touches with
   `proven` and a `reason` when not. A consumer that treats the class set as
   closed must add `relocation`.
+- delta report `0.3.0` (spec 219): additive. A thirteenth class, `fulfilled`,
+  for a path added under a `file` or `directory` unit the merge base planned
+  and for a `spec.md` whose only edge change is dropping `planned` from units
+  the head resolves; each carried instead of `authority` and not requiring
+  prior policy, with a `fulfilled` member naming `plannedBy` or `units`. A
+  report over a change that fulfils nothing differs only in this version and a
+  zero `counts` entry. A consumer that treats the class set as closed must add
+  `fulfilled`.
 - index `1.3.0` (spec 163): semantics-only, like `1.1.0`. The document shape
   is unchanged; the version records the resolver matrix that produced the
   bytes. Every index file restamps `schemaVersion` once; a unit that newly
@@ -433,6 +441,13 @@ reason token in `message`. A context packet records an indeterminate selector
 as `unresolved`, and the traceability report as `unsupported`; neither axis
 moves.
 No member of an existing document moved.
+
+**`0.13.0` (spec 219), additive.** A scope evaluation entry gains `planned`,
+the specs whose live, planned `file` or `directory` unit overlaps the declared
+path and has no location in the committed index, sorted and omitted when empty;
+`owners` keeps its meaning. `S-001`, `S-002` and `S-003` read owners and
+planners together. An evaluation over a corpus with no planned unit is
+unchanged.
 
 ## The context-packet axis: spec 159
 

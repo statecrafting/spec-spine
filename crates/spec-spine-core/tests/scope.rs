@@ -576,7 +576,7 @@ fn the_committed_ledger_answers_and_nothing_is_written() {
     .unwrap();
     assert_eq!(doc["ownSpec"], "100-a");
     assert_eq!(doc["schemaVersion"], spec_spine_types::READ_SCHEMA_VERSION);
-    assert_eq!(spec_spine_types::READ_SCHEMA_VERSION, "0.12.0");
+    assert_eq!(spec_spine_types::READ_SCHEMA_VERSION, "0.13.0");
     assert_eq!(doc["findings"].as_array().unwrap().len(), 0);
 
     // The compare facade also carries the read axis version.
@@ -641,3 +641,67 @@ fn assert_error_variant_reachable(_: Error) {}
 
 #[allow(dead_code)]
 fn assert_conflict_variant_reachable(_: Conflict) {}
+
+// ---- spec 219 3.5: a scope reads a planned claim as a claim ----------------
+
+/// `corpus()` plus `400-later`, approved and pending, planning the directory
+/// `crates/later/`, and `500-done`, complete, whose plan for `crates/done/` is
+/// no longer live. Neither has a location in the index.
+fn eval_planned(own_spec: &str, mutable: &[&str]) -> spec_spine_core::ScopeEvaluation {
+    let (_, index) = corpus();
+    let planner = |id: &str, implementation: &str, path: &str| {
+        let mut s = spec_stub(id);
+        s["implementation"] = json!(implementation);
+        s["establishes"] = json!([{ "kind": "directory", "path": path, "planned": true }]);
+        s
+    };
+    let registry = registry_from(json!([
+        spec_stub("100-a"),
+        spec_stub("200-b"),
+        spec_stub("300-c"),
+        planner("400-later", "pending", "crates/later/"),
+        planner("500-done", "complete", "crates/done/"),
+    ]));
+    evaluate_scope(
+        &Config::default(),
+        &registry,
+        &index,
+        &req(own_spec, mutable, &[], &[]),
+    )
+    .unwrap()
+}
+
+#[test]
+fn spec219_a_path_under_its_own_planned_directory_has_planned_and_no_finding() {
+    let e = eval_planned("400-later", &["crates/later/src/lib.rs"]);
+    assert!(e.findings.is_empty(), "{:?}", e.findings);
+    assert!(e.entries[0].owners.is_empty(), "owners stay the index's");
+    assert_eq!(e.entries[0].planned, vec!["400-later".to_string()]);
+    let doc = serde_json::to_value(&e).unwrap();
+    assert_eq!(doc["entries"][0]["planned"], json!(["400-later"]));
+}
+
+#[test]
+fn spec219_a_path_under_another_specs_planned_directory_is_s002() {
+    let e = eval_planned("100-a", &["crates/later/src/lib.rs"]);
+    assert_eq!(codes(&e.findings), vec!["S-002"]);
+    assert_eq!(e.findings[0].owners, vec!["400-later".to_string()]);
+    assert_eq!(e.entries[0].planned, vec!["400-later".to_string()]);
+}
+
+#[test]
+fn spec219_a_path_nobody_owns_or_plans_is_still_s001() {
+    let e = eval_planned("100-a", &["crates/done/x.rs", "crates/unowned/file.rs"]);
+    assert_eq!(
+        codes(&e.findings),
+        vec!["S-001", "S-001"],
+        "{:?}",
+        e.findings
+    );
+    assert!(e.entries.iter().all(|x| x.planned.is_empty()));
+    let doc = serde_json::to_value(&e).unwrap();
+    assert!(
+        doc["entries"][0].get("planned").is_none(),
+        "omitted when empty"
+    );
+}

@@ -100,6 +100,54 @@
       },
       {
         "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/read.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "108-a-work-scope-is-declared",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/scope.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "155-selected-content-accessor",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/content.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "155-selected-content-accessor",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/content.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "169-declared-obligation-traceability",
+        "unit": {
+          "kind": "directory",
+          "path": "crates/spec-spine-core/tests/fixtures/traceability/"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "170-a-consumer-is-served-answers-not-access",
+        "unit": {
+          "kind": "directory",
+          "path": "crates/spec-spine-cli/tests/consumers/"
+        }
+      },
+      {
+        "nature": "additive",
         "spec": "057-the-docs-name-what-adopters-derived",
         "unit": {
           "kind": "file",
@@ -124,7 +172,7 @@
       }
     ],
     "id": "219-writing-planned-territory-is-not-an-authority-change",
-    "implementation": "pending",
+    "implementation": "complete",
     "intent": {
       "goal": "A spec that declared territory before it was written is implemented by a change whose delta report carries no class a consumer must judge under prior policy for that reason.",
       "nonGoals": [
@@ -205,7 +253,7 @@
     "sectionDigests": {
       "1-purpose": "e45308b1852ea112cae2774e280ec872b8b104b3f86e37c4ca5a6f8fdb3ebacb",
       "2-territory": "162d9651ca51ae471607841847268641886851880f7221668bf365661a5b9cdd",
-      "219-writing-planned-territory-is-not-an-authority-change": "e69c1d90705555a4450cfa731acb13352469fb679cffc3f88283d9208f886c9a",
+      "219-writing-planned-territory-is-not-an-authority-change": "19b921e2b747b35a989dc78bf2ba9c29d2e320cc1051a247b9dd5df5b93b56e8",
       "3-1-the-authored-form-does-not-change": "ed2a329bcb0f6c11cd7579c8f8c9447de2b1addfd4da99b4df5b18f835bc1cf7",
       "3-2-a-path-written-under-a-planned-claim": "eba167c43bd17664aa3694bb508abace09019103d0f78aaf6e36524c5ccadb17",
       "3-3-a-flag-dropped-from-a-unit-that-is-written": "f594b8ed679449cb5e263b7ad2367341536aefde383902b5f64b0c19b6d87d64",
@@ -215,7 +263,7 @@
       "3-7-tests": "9be9deadddba9726348e8d1682afac3f72328733e4675e5b32168e874b537004",
       "3-behavior": "eb19e44061444bf89f3add926262fc1d4554dee18964c83ac4b8855de055449e",
       "4-out-of-scope": "b3a572c0c77d0965527d977ed8c9dd4fc4a0865b87078e455aa2bf712557b4b0",
-      "5-resolved-decisions": "a9bcf798274c2e13546032034124be80b01d21e37bd3652bc046e11bf1213486",
+      "5-resolved-decisions": "451cae85b9731a2606be9293618ee04659dbcab98833e36ec6d513e0dc75ba36",
       "verification": "312dfb1b2d3dcd5f129dcf393362ada66958349749cf0e7a8db3dfc5b806cdb8"
     },
     "sectionHeadings": [
@@ -239,6 +287,6 @@
     "summary": "A spec can already claim a path that does not exist: spec 063's `planned: true`, bounded at completion by spec 130. What it cannot do is be implemented without an authority change. `delta` classes every file written under the planned unit as `authority`, because the base index holds no owner for it, and classes the spec's own `spec.md` as `authority` when the flag is dropped, which `lint` requires once the unit resolves. A consumer that refuses to accept an authority change on a candidate's own suite therefore refuses every implementation of ratified, planned territory. This spec adds one `delta` class, `fulfilled`, for exactly those two changes, proven against the merge base's own declaration, and lets `scope evaluate` read a planned claim as a claim. The flag, its collisions, its lint codes and every gate verdict are unchanged.\n",
     "title": "Writing planned territory is not an authority change"
   },
-  "shardHash": "b92fd85c23f9076fae304f3427d9310eb4c2ed3f8277c834648b2922718cb504",
+  "shardHash": "48642084faf1f0977b7685e71839667d61efe40bbf877728356851df3388fc08",
   "specVersion": "1.11.0"
 }

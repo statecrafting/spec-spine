@@ -103,8 +103,31 @@ fn schema_versions_are_pinned() {
     // it was derived from.
     assert_eq!(SPEC_ATTESTATION_SCHEMA_VERSION, "0.1.0");
     // Spec 071: the change-classification report, on its own axis for the same
-    // reason.
-    assert_eq!(DELTA_SCHEMA_VERSION, "0.2.0");
+    // reason. 0.2.0: spec 142's `relocation`; 0.3.0: spec 219's `fulfilled`.
+    assert_eq!(DELTA_SCHEMA_VERSION, "0.3.0");
+}
+
+/// Spec 219 §3.4, §3.5: the delta axis and the read axis each moved one MINOR,
+/// and `fulfilled` is a class token that does not call for prior policy.
+#[test]
+fn spec219_fulfilled_token_and_both_version_moves_are_pinned() {
+    assert_eq!(DELTA_SCHEMA_VERSION, "0.3.0");
+    assert_eq!(spec_spine_types::READ_SCHEMA_VERSION, "0.13.0");
+    assert_eq!(
+        serde_json::to_value(DeltaClass::Fulfilled).unwrap(),
+        serde_json::json!("fulfilled")
+    );
+    assert!(!DeltaClass::Fulfilled.requires_prior_policy());
+    assert!(DeltaClass::ALL.contains(&DeltaClass::Fulfilled));
+    let detail = spec_spine_types::delta::FulfilledDelta {
+        planned_by: vec!["002-later".into()],
+        units: Vec::new(),
+    };
+    assert_eq!(
+        serde_json::to_value(&detail).unwrap(),
+        serde_json::json!({ "plannedBy": ["002-later"] }),
+        "an empty member is omitted"
+    );
 }
 
 /// Spec 071 §3.3 and §3.6: the class tokens and the verb token are the external
@@ -130,6 +153,7 @@ fn delta_class_tokens_and_prior_policy_set_are_pinned() {
             "bypassed",
             "constitutional",
             "derived",
+            "fulfilled",
             "implementation",
             "lifecycle",
             "policy",

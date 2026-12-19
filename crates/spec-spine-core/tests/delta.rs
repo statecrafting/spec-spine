@@ -510,3 +510,217 @@ fn the_facade_matches_the_typed_call() {
         Err(Error::Usage(_))
     ));
 }
+
+// ---- spec 219: writing planned territory is not an authority change -------
+
+/// A second spec, `002-later`, whose `establishes` is the YAML list `units`.
+fn later_spec(units: &str, implementation: &str, status: &str) -> String {
+    format!(
+        "---\nid: \"002-later\"\ntitle: \"later\"\nstatus: {status}\ncreated: \"2026-12-03\"\nimplementation: {implementation}\nsummary: \"s\"\nestablishes:\n{units}---\n\n# later\n\nThe body.\n"
+    )
+}
+
+const LATER_MD: &str = "specs/002-later/spec.md";
+const LATER_LIB: &str = "crates/later/src/lib.rs";
+const PLANNED_DIR: &str = "  - { kind: directory, path: \"crates/later/\", planned: true }\n";
+const WRITTEN_DIR: &str = "  - { kind: directory, path: \"crates/later/\" }\n";
+
+/// A base whose `002-later` declares `units`, with nothing written under them.
+fn later_fixture(units: &str, implementation: &str, status: &str) -> Fixture {
+    let md = later_spec(units, implementation, status);
+    Fixture::with(move |base| write(base, LATER_MD, &md))
+}
+
+/// Spec 219 §3.2, §3.4: a path added under a planned `directory`, and under a
+/// planned `file` subtree, is `fulfilled, implementation` and names its
+/// planner, and nothing in the report calls for prior policy.
+#[test]
+fn spec219_a_path_written_under_a_planned_claim_is_fulfilled() {
+    for units in [
+        PLANNED_DIR,
+        "  - { kind: file, path: \"crates/later/\", planned: true }\n",
+    ] {
+        let f = later_fixture(units, "pending", "approved");
+        write(&f.head, LATER_LIB, "pub fn later() {}\n");
+        let r = f.run(&[LATER_LIB]);
+
+        let c = change(&r, LATER_LIB);
+        assert_eq!(c.change, ChangeKind::Added);
+        assert_eq!(
+            c.classes,
+            vec![Fulfilled, Implementation],
+            "{units}: {c:#?}"
+        );
+        let detail = c.fulfilled.as_ref().expect("the fulfilled member");
+        assert_eq!(detail.planned_by, ["002-later"]);
+        assert!(detail.units.is_empty());
+        assert!(c.authority.is_none(), "{c:#?}");
+        assert!(!r.prior_policy.required, "{:?}", r.prior_policy);
+        assert_eq!(r.counts[&Fulfilled], 1);
+        assert!(!Fulfilled.requires_prior_policy());
+    }
+}
+
+/// Spec 219 §3.2's near cases: the same added path stays `authority` when the
+/// base claim was unmarked, when the planner is past its plan at the base, when
+/// a second spec owns the path at head, and when the base plans only a
+/// `crate`. A planner whose spec is `complete` at the base is refused before
+/// any class is computed, because its missing unit is `I-007` there (§1's
+/// table, D-8).
+#[test]
+fn spec219_near_cases_of_a_written_path_keep_authority() {
+    let authority_only = |f: &Fixture, case: &str| {
+        let r = f.run(&[LATER_LIB]);
+        let c = change(&r, LATER_LIB).clone();
+        assert!(c.classes.contains(&Authority), "{case}: {c:#?}");
+        assert!(!c.classes.contains(&Fulfilled), "{c:#?}");
+        assert!(c.fulfilled.is_none());
+        assert!(r.prior_policy.required);
+        c
+    };
+
+    // An unmarked claim on a missing path: a W-001 at the base, not a plan.
+    let f = later_fixture(WRITTEN_DIR, "pending", "approved");
+    write(&f.head, LATER_LIB, "pub fn later() {}\n");
+    let c = authority_only(&f, "unmarked");
+    let a = c.authority.unwrap();
+    assert!(a.base_owners.is_empty());
+    assert_eq!(a.head_owners, ["002-later"]);
+
+    // A planner that is `complete` at the base: the base refuses.
+    let f = later_fixture(PLANNED_DIR, "complete", "approved");
+    write(&f.head, LATER_LIB, "pub fn later() {}\n");
+    assert!(
+        matches!(f.try_run(&[LATER_LIB]), Err(Error::Validation(_))),
+        "a complete spec's missing planned unit is refused at the base"
+    );
+
+    // A planner that is `retired` at the base plans nothing (condition 1).
+    let f = later_fixture(PLANNED_DIR, "pending", "retired");
+    write(&f.head, LATER_LIB, "pub fn later() {}\n");
+    authority_only(&f, "retired");
+
+    // A second spec owns the written path at head.
+    let f = later_fixture(PLANNED_DIR, "pending", "approved");
+    write(&f.head, LATER_LIB, "pub fn later() {}\n");
+    write(
+        &f.head,
+        "specs/003-other/spec.md",
+        "---\nid: \"003-other\"\ntitle: \"other\"\nstatus: draft\ncreated: \"2026-12-03\"\nimplementation: pending\nsummary: \"s\"\nestablishes:\n  - \"crates/later/src/lib.rs\"\n---\n\n# other\n",
+    );
+    let c = authority_only(&f, "second owner");
+    assert_eq!(c.authority.unwrap().head_owners, ["002-later", "003-other"]);
+
+    // Only a `crate` unit is planned: it names no path at the base.
+    let f = later_fixture(
+        "  - { kind: crate, id: \"later\", planned: true }\n",
+        "pending",
+        "approved",
+    );
+    write(
+        &f.head,
+        "Cargo.toml",
+        "[workspace]\nmembers = [\"crates/later\"]\nresolver = \"3\"\n",
+    );
+    write(
+        &f.head,
+        "crates/later/Cargo.toml",
+        "[package]\nname = \"later\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+    );
+    write(&f.head, LATER_LIB, "pub fn later() {}\n");
+    let c = authority_only(&f, "crate");
+    assert_eq!(c.authority.unwrap().head_owners, ["002-later"]);
+}
+
+/// Spec 219 §3.3, §3.4: the `spec.md` that drops the flag from a unit the head
+/// writes is `fulfilled` with `units`, and with a lifecycle flip in the same
+/// change is `fulfilled, lifecycle`. The written file beside it is
+/// `fulfilled, implementation`, and the report needs prior policy only for the
+/// flip.
+#[test]
+fn spec219_a_flag_dropped_from_a_written_unit_is_fulfilled() {
+    let f = later_fixture(PLANNED_DIR, "pending", "approved");
+    write(&f.head, LATER_LIB, "pub fn later() {}\n");
+    write(
+        &f.head,
+        LATER_MD,
+        &later_spec(WRITTEN_DIR, "pending", "approved"),
+    );
+    let r = f.run(&[LATER_LIB, LATER_MD]);
+    let c = change(&r, LATER_MD);
+    assert_eq!(c.classes, vec![Fulfilled], "{c:#?}");
+    let detail = c.fulfilled.as_ref().unwrap();
+    assert_eq!(detail.units, ["directory:crates/later/"]);
+    assert!(detail.planned_by.is_empty());
+    assert!(c.authority.is_none());
+    assert_eq!(
+        change(&r, LATER_LIB).classes,
+        vec![Fulfilled, Implementation]
+    );
+    assert!(!r.prior_policy.required, "{:?}", r.prior_policy);
+    assert_eq!(r.counts[&Fulfilled], 2);
+
+    write(
+        &f.head,
+        LATER_MD,
+        &later_spec(WRITTEN_DIR, "complete", "approved"),
+    );
+    let r = f.run(&[LATER_LIB, LATER_MD]);
+    let c = change(&r, LATER_MD);
+    assert_eq!(c.classes, vec![Fulfilled, Lifecycle], "{c:#?}");
+    assert_eq!(
+        c.fulfilled.as_ref().unwrap().units,
+        ["directory:crates/later/"]
+    );
+    assert_eq!(r.prior_policy.classes, vec![Lifecycle]);
+}
+
+/// Spec 219 §3.3's near cases, each `authority` with the edges as parsed: a
+/// flag added, a flag dropped from a unit the head does not resolve, and a
+/// flag dropped beside another edge change.
+#[test]
+fn spec219_near_cases_of_a_dropped_flag_keep_authority() {
+    let authority_md = |f: &Fixture, changed: &[&str]| {
+        let r = f.run(changed);
+        let c = change(&r, LATER_MD).clone();
+        assert!(c.classes.contains(&Authority), "{c:#?}");
+        assert!(!c.classes.contains(&Fulfilled), "{c:#?}");
+        assert!(c.fulfilled.is_none());
+        c
+    };
+
+    // The flag added to an unmarked, unresolved claim.
+    let f = later_fixture(WRITTEN_DIR, "pending", "approved");
+    write(
+        &f.head,
+        LATER_MD,
+        &later_spec(PLANNED_DIR, "pending", "approved"),
+    );
+    let a = authority_md(&f, &[LATER_MD]).authority.unwrap();
+    assert_eq!(a.edges_added["establishes"].len(), 1);
+    assert_eq!(a.edges_removed["establishes"].len(), 1);
+
+    // The flag dropped from a unit the head does not write.
+    let f = later_fixture(PLANNED_DIR, "pending", "approved");
+    write(
+        &f.head,
+        LATER_MD,
+        &later_spec(WRITTEN_DIR, "pending", "approved"),
+    );
+    authority_md(&f, &[LATER_MD]);
+
+    // The flag dropped, and another edge added in the same change.
+    let f = later_fixture(PLANNED_DIR, "pending", "approved");
+    write(&f.head, LATER_LIB, "pub fn later() {}\n");
+    write(
+        &f.head,
+        LATER_MD,
+        &later_spec(
+            &format!("{WRITTEN_DIR}  - \"src/a.rs\"\n"),
+            "pending",
+            "approved",
+        ),
+    );
+    let a = authority_md(&f, &[LATER_LIB, LATER_MD]).authority.unwrap();
+    assert_eq!(a.edges_added["establishes"].len(), 2, "{a:#?}");
+}

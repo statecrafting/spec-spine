@@ -79,10 +79,26 @@ fn render(report: &DeltaReport) {
         .unwrap_or(0);
     for change in &report.changes {
         let classes: Vec<String> = change.classes.iter().map(|c| class_token(*c)).collect();
+        // Spec 219 §3.4: what a `fulfilled` change fulfilled, after its classes.
+        let fulfilled = change
+            .fulfilled
+            .as_ref()
+            .map(|f| {
+                let mut parts = Vec::new();
+                if !f.planned_by.is_empty() {
+                    parts.push(format!("planned by {}", f.planned_by.join(", ")));
+                }
+                if !f.units.is_empty() {
+                    parts.push(format!("flag dropped from {}", f.units.join(", ")));
+                }
+                format!("  ({})", parts.join("; "))
+            })
+            .unwrap_or_default();
         outln!(
-            "  {:<width$}  {}",
+            "  {:<width$}  {}{}",
             change.path,
             classes.join(", "),
+            fulfilled,
             width = width
         );
     }
