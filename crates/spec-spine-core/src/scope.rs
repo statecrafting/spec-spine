@@ -186,6 +186,12 @@ pub struct EvaluatedEntry {
     /// The specs the committed index says own this path, sorted. Empty means
     /// nothing owns it.
     pub owners: Vec<String>,
+    /// The specs that plan this path (spec 219 §3.5): a live, incomplete spec
+    /// whose planned `file` or `directory` unit overlaps it and has no location
+    /// in the committed index. Sorted; omitted when empty. Reported beside
+    /// `owners`, never among them (D-6).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub planned: Vec<String>,
     /// Resolved `with` ids, only for a `shared` entry.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub with: Option<Vec<String>>,
@@ -319,21 +325,38 @@ pub fn evaluate_scope(
     let own_spec = own_spec.expect("collected above when absent");
 
     let superseders = crate::couple::build_superseders(registry);
+    // Spec 219 §3.5: the planned claims the committed index holds no location
+    // for, read as claims beside the index's owners.
+    let planned: Vec<crate::delta::PlannedClaim> = crate::delta::planned_path_claims(registry)
+        .into_iter()
+        .filter(|c| !crate::delta::index_locates(index, &c.spec, &c.unit))
+        .collect();
     let mut entries: Vec<EvaluatedEntry> = Vec::with_capacity(parsed.len());
     let mut findings: Vec<Finding> = Vec::new();
 
     for entry in &parsed {
         let owners = resolve_entry_owners(cfg, index, &superseders, &entry.path);
+        let planners: BTreeSet<String> = planned
+            .iter()
+            .filter(|c| paths_overlap(&entry.path, &c.path))
+            .map(|c| c.spec.clone())
+            .collect();
+        // The three findings read owners and planners together (spec 219 §3.5).
+        let claimants: BTreeSet<String> = owners.union(&planners).cloned().collect();
         let with_ids: BTreeSet<String> = entry
             .with
             .iter()
             .map(|raw| with_resolved[raw].clone())
             .collect();
-        let others: BTreeSet<String> = owners.iter().filter(|o| **o != own_spec).cloned().collect();
+        let others: BTreeSet<String> = claimants
+            .iter()
+            .filter(|o| **o != own_spec)
+            .cloned()
+            .collect();
 
         match entry.role {
             Role::Mutable => {
-                if owners.is_empty() {
+                if claimants.is_empty() {
                     findings.push(Finding {
                         code: "S-001".into(),
                         path: entry.path.clone(),
@@ -352,7 +375,7 @@ pub fn evaluate_scope(
                 }
             }
             Role::Shared => {
-                if owners.is_empty() {
+                if claimants.is_empty() {
                     findings.push(Finding {
                         code: "S-001".into(),
                         path: entry.path.clone(),
@@ -377,6 +400,7 @@ pub fn evaluate_scope(
             path: entry.path.clone(),
             role: entry.role,
             owners: owners.into_iter().collect(),
+            planned: planners.into_iter().collect(),
             with: if entry.role == Role::Shared {
                 Some(with_ids.into_iter().collect())
             } else {

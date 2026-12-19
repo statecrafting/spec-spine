@@ -7,6 +7,11 @@
       "date": "2026-09-29",
       "spec": "170-a-consumer-is-served-answers-not-access",
       "text": "First declaration, measured from statecraft-cli ee9f385."
+    },
+    {
+      "date": "2026-12-19",
+      "spec": "219-writing-planned-territory-is-not-an-authority-change",
+      "text": "The delta axis admits 0.3: statecraft-cli e4ee5f4 (its spec 162) reads delta report 0.3 and places the new fulfilled class as no member."
     }
   ],
   "fixture": "fixture",
@@ -116,7 +121,7 @@
       "args": ["delta", "--base", "{base}", "--head", "{head}", "--json"],
       "exit": [0],
       "format": "json",
-      "schema": { "axis": "delta", "pointer": "/report/schemaVersion", "versions": ["0.1", "0.2"] },
+      "schema": { "axis": "delta", "pointer": "/report/schemaVersion", "versions": ["0.1", "0.2", "0.3"] },
       "members": [
         { "pointer": "/verb", "type": "string", "equals": "delta" },
         { "pointer": "/exitCode", "type": "number", "equals": 0 },

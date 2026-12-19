@@ -69,14 +69,15 @@ fn a_stamped_document_carries_the_read_axis_version() {
     // flattened move list, spec 155 the selected-content response, spec 158
     // the affected-acceptance selection, spec 169 the traceability report, and
     // spec 163 the `indeterminate-selector` omission and resolving `test`
-    // selectors. Pinned, so the next move is a decision someone
-    // writes down rather than a constant that drifts.
+    // selectors, and spec 219 the `planned` member of a scope evaluation entry.
+    // Pinned, so the next move is a decision someone writes down rather than a
+    // constant that drifts.
     assert_eq!(
-        READ_SCHEMA_VERSION, "0.12.0",
+        READ_SCHEMA_VERSION, "0.13.0",
         "0.1.0 at spec 074, 0.2.0 at spec 102, 0.3.0 at spec 106, 0.4.0 at spec 107, \
          0.5.0 at spec 109, 0.6.0 at spec 110, 0.7.0 at spec 108, 0.8.0 at spec 111, \
          0.9.0 at spec 155, 0.10.0 at spec 158, 0.11.0 at spec 169, \
-         0.12.0 at spec 163"
+         0.12.0 at spec 163, 0.13.0 at spec 219"
     );
 }
 

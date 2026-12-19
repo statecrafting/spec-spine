@@ -4510,3 +4510,103 @@ fn spec130_a_planned_claim_is_refused_once_complete() {
         assert!(stderr(&out).contains("I-004"), "{args:?}: {}", stderr(&out));
     }
 }
+
+/// Spec 219 §1 and §3.7: the three candidates that write a planned directory,
+/// at the verb. Each branches from a `main` whose `001-later` is approved,
+/// pending and plans `crates/later/`. Every written file is
+/// `fulfilled, implementation`, and the candidate the gate accepts (code,
+/// `implementation: complete`, flag dropped) reports no `authority` at all.
+#[test]
+fn spec219_the_three_candidates_that_write_a_planned_directory() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("repo");
+    let exports = tmp.path().join("tmp");
+    fs::create_dir_all(&exports).unwrap();
+    let w = |rel: &str, content: &str| {
+        let p = root.join(rel);
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        fs::write(p, content).unwrap();
+    };
+    let spec = |implementation: &str, planned: &str| {
+        format!(
+            "---\nid: \"001-later\"\ntitle: \"later\"\nstatus: approved\ncreated: \"2026-12-03\"\nimplementation: {implementation}\nsummary: \"s\"\nestablishes:\n  - {{ kind: directory, path: \"crates/later/\"{planned} }}\n---\n\n# later\n"
+        )
+    };
+    let md = "specs/001-later/spec.md";
+    w(md, &spec("pending", ", planned: true"));
+    w(".gitignore", ".derived/**/build-meta.json\n");
+    for verb in ["compile", "index"] {
+        assert_eq!(code(&run_in(&root, &[verb])), 0, "fixture {verb}");
+    }
+    git088(&root, &["init", "-q", "-b", "main"]);
+    git088(&root, &["add", "-A"]);
+    git088(&root, &["commit", "-q", "-m", "base"]);
+
+    let files = ["crates/later/Cargo.toml", "crates/later/src/lib.rs"];
+    for (branch, spec_md) in [
+        ("code-only", None),
+        (
+            "complete-flag-kept",
+            Some(spec("complete", ", planned: true")),
+        ),
+        ("complete-flag-dropped", Some(spec("complete", ""))),
+    ] {
+        git088(&root, &["switch", "-qc", branch, "main"]);
+        w(
+            files[0],
+            "[package]\nname = \"later\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+        );
+        w(files[1], "pub fn later() {}\n");
+        if let Some(text) = &spec_md {
+            w(md, text);
+        }
+        git088(&root, &["add", "-A"]);
+        git088(&root, &["commit", "-q", "-m", branch]);
+
+        let out = delta_json_in(&root, "HEAD", &exports);
+        assert_eq!(
+            code(&out),
+            0,
+            "{branch}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let report = &envelope(&out)["report"];
+        for file in files {
+            assert_eq!(
+                change_classes(report, file),
+                ["fulfilled", "implementation"],
+                "{branch}: {file}"
+            );
+        }
+        let file = report["changes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["path"] == files[1])
+            .unwrap();
+        assert_eq!(
+            file["fulfilled"]["plannedBy"],
+            serde_json::json!(["001-later"])
+        );
+        match branch {
+            "code-only" => assert_eq!(report["priorPolicy"]["required"], false, "{report:#}"),
+            "complete-flag-kept" => assert_eq!(change_classes(report, md), ["lifecycle"]),
+            _ => {
+                assert_eq!(change_classes(report, md), ["fulfilled", "lifecycle"]);
+                assert_eq!(report["counts"]["authority"], 0, "{report:#}");
+                assert_eq!(
+                    report["priorPolicy"]["classes"],
+                    serde_json::json!(["lifecycle"])
+                );
+                let prose = run_in(&root, &["delta", "--base", "main", "--head", "HEAD"]);
+                let text = String::from_utf8_lossy(&prose.stdout);
+                assert!(
+                    text.contains(
+                        "fulfilled, lifecycle  (flag dropped from directory:crates/later/)"
+                    ),
+                    "{text}"
+                );
+            }
+        }
+    }
+}

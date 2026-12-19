@@ -47,6 +47,11 @@ pub enum DeltaClass {
     Constitutional,
     /// A path under the base's `derived_dir`.
     Derived,
+    /// A path written under a unit the merge base's corpus declared planned,
+    /// or a `spec.md` whose only edge change is dropping `planned` from units
+    /// the head resolves (spec 219 §3.2, §3.3). Carried instead of
+    /// `authority` for exactly those two changes.
+    Fulfilled,
     /// A path with an owner at base or head that is none of the special kinds.
     Implementation,
     /// `status`, `implementation`, `superseded_by` or `retirement_rationale`
@@ -74,11 +79,12 @@ pub enum DeltaClass {
 
 impl DeltaClass {
     /// Every class, in token order.
-    pub const ALL: [DeltaClass; 12] = [
+    pub const ALL: [DeltaClass; 13] = [
         DeltaClass::Authority,
         DeltaClass::Bypassed,
         DeltaClass::Constitutional,
         DeltaClass::Derived,
+        DeltaClass::Fulfilled,
         DeltaClass::Implementation,
         DeltaClass::Lifecycle,
         DeltaClass::Policy,
@@ -92,7 +98,9 @@ impl DeltaClass {
     /// Whether a consumer must judge this class under the base's policy
     /// (spec 071 §3.5).
     ///
-    /// `implementation`, `derived`, `bypassed` and `unowned` are not listed.
+    /// `implementation`, `derived`, `bypassed`, `unowned`, `relocation` and
+    /// `fulfilled` are not listed (spec 219 D-3: the declaration a `fulfilled`
+    /// change rests on is the merge base's own).
     /// That is a statement about structure only: a path carrying none of the
     /// listed classes changed nothing the corpus models as a rule, which is not
     /// a statement that the change is safe, correct or approved.
@@ -199,6 +207,24 @@ pub struct DeltaChange {
     /// its base and head value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lifecycle: Option<BTreeMap<String, ValueChange>>,
+    /// Present exactly when `classes` holds `fulfilled` (spec 219 §3.4).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fulfilled: Option<FulfilledDelta>,
+}
+
+/// What a `fulfilled` change fulfilled (spec 219 §3.4). A member that would
+/// be empty is omitted.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FulfilledDelta {
+    /// For a path written under a planned claim: the specs that planned it at
+    /// the merge base, sorted.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub planned_by: Vec<String>,
+    /// For a `spec.md` that dropped the flag: each unit's identity in the form
+    /// `registry plan` prints (`directory:crates/later/`), sorted.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub units: Vec<String>,
 }
 
 /// How a spec's declared acceptance moved (spec 071 §3.4).

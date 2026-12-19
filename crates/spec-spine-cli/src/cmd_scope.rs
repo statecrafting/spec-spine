@@ -119,12 +119,19 @@ fn print_evaluation(e: &ScopeEvaluation) {
             path,
             role,
             owners,
+            planned,
             with,
         } = entry;
         outln!(
-            "{}  {path}  owners=[{}]{}",
+            "{}  {path}  owners=[{}]{}{}",
             role_label(*role),
             owners.join(", "),
+            // Spec 219 §3.5: the planners, beside the owners and never among them.
+            if planned.is_empty() {
+                String::new()
+            } else {
+                format!("  planned=[{}]", planned.join(", "))
+            },
             with.as_ref()
                 .map(|w| format!("  with=[{}]", w.join(", ")))
                 .unwrap_or_default()

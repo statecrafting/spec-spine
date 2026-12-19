@@ -75,6 +75,24 @@ planned claims is not `L-001`: the edge exists. The build pull request writes
 the code and drops the flag in the same change, which is also the spec-side
 edit the coupling gate asks for.
 
+What `delta` reports for that pull request (spec 219):
+
+| The change | `delta` class | Detail |
+|---|---|---|
+| a file added under a planned `file` or `directory` unit, owned at head by exactly the merge base's owners and the planning spec | `fulfilled, implementation` | `fulfilled.plannedBy` names the planning spec |
+| the `spec.md` whose only edge change is dropping `planned` from units the head resolves | `fulfilled` (with `lifecycle` when `implementation` flips in the same change) | `fulfilled.units` names each unit, as `registry plan` prints it |
+
+Neither change is `authority`, and `fulfilled` does not set
+`priorPolicy.required`: the declaration it rests on is the merge base's own.
+The planning spec must be `draft` or `approved` and not `complete` at the merge
+base. An unmarked claim, a flag added, a flag dropped from a unit the head does
+not resolve, or a second owner at head all stay `authority`.
+
+Only a planned `file` or `directory` names a path the merge base can match. A
+planned `crate`, `module`, `symbol` or `section` resolves only once the
+candidate writes it, so plan a `file` or `directory` beside it, as in the
+example above, for the written paths to be `fulfilled`.
+
 ## The composite gate on a code-free tree
 
 A composite gate built for this mode guards its language targets on a
