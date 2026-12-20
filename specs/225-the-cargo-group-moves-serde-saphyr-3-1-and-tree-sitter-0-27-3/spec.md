@@ -74,7 +74,10 @@ unchanged. No reader code changes.
 **D-1 (2026-12-20): the exemptions move rather than audits being added.** A
 minor and two patch releases of crates already trusted by exemption at the
 same criteria; 205 section 3.3, 212 D-1, 213 D-1, 215 D-1 and 220 D-1 are the
-precedent.
+precedent. No audit of serde-saphyr 3.1.0, granit-parser 3.1.0 or
+tree-sitter 0.27.3 was made: the exemptions carry the trust the earlier
+versions held, and the changelogs and the parity probe (3.2) are the only
+review the new versions received.
 
 **D-2 (2026-12-20): a spec records the move, as 220 D-2 explains.** The
 pinned gate engine predates spec 214, so `couple` refuses an exemption move
