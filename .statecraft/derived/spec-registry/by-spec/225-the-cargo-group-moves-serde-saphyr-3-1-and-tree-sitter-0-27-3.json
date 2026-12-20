@@ -1,0 +1,65 @@
+{
+  "record": {
+    "created": "2026-12-20",
+    "declaresAcceptance": true,
+    "extends": [
+      {
+        "nature": "additive",
+        "spec": "200-the-dependency-policy-has-an-owner-and-records",
+        "unit": {
+          "kind": "file",
+          "path": "supply-chain/config.toml"
+        }
+      }
+    ],
+    "id": "225-the-cargo-group-moves-serde-saphyr-3-1-and-tree-sitter-0-27-3",
+    "implementation": "complete",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "references": [
+      {
+        "role": "the locked tree the records describe",
+        "unit": {
+          "kind": "file",
+          "path": "Cargo.lock"
+        }
+      },
+      {
+        "role": "the reader whose options the parity probe used",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/src/yaml.rs"
+        }
+      }
+    ],
+    "risk": "low",
+    "sectionDigests": {
+      "1-purpose": "8f8fd0ad1441871964abe81ea4b23ae3b004e44b72d3d8b12126625d68c05f32",
+      "2-territory": "6474045af80c118b0a6991e61e1f042507b0d353c229dd14c2fa4b11d13b5150",
+      "225-the-cargo-group-moves-serde-saphyr-to-3-1-0-and-tree-sitter-to-0-27-3": "506391300ea570888260e31fc0d14c7018b528749e2531f765eb2b3cf32b1652",
+      "3-1-the-exemptions-follow-the-version": "e33171af040566c925d9bf37591205417970db3f6a27d221af0108a0ae641082",
+      "3-2-the-yaml-reader-reads-the-same": "d99aac347735e29d637222c572e340aa36458f6f47c794a952ff30e6ab0f3033",
+      "3-behavior": "53902938a45629ea0bc1374cca952fbeb02fd56b317dcf606fc2b1bf63ae5558",
+      "4-out-of-scope": "da23c9d9245e7bbfd0d61b6c8e466bd59470ae138e80ffac8029f8cfa060c5dc",
+      "5-resolved-decisions": "fe97e7b52bd1ae8968fa14a880370041fd86d004b1d5adc1c4a9a3c44b2e42f4",
+      "verification": "0f01af204d8b2d029066fb891192775618118864d4bcf4b2d38bbdfd72227d43"
+    },
+    "sectionHeadings": [
+      "225: The cargo group moves serde-saphyr to 3.1.0 and tree-sitter to 0.27.3",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The exemptions follow the version",
+      "3.2 The YAML reader reads the same",
+      "4. Out of scope",
+      "5. Resolved decisions",
+      "Verification"
+    ],
+    "specPath": "specs/225-the-cargo-group-moves-serde-saphyr-3-1-and-tree-sitter-0-27-3/spec.md",
+    "status": "draft",
+    "summary": "Dependabot's cargo group (#566) moves `serde-saphyr` from 3.0.0 and `granit-parser` from 3.0.1 to 3.1.0, and `tree-sitter` from 0.27.2 to 0.27.3. `cargo vet --locked` refuses all three, because their exemptions name the old versions, so the required `supply-chain` job fails. This spec moves the three exemptions to the locked version at unchanged criteria, as specs 212, 213, 215 and 220 did, and records that the YAML reader reads the same under 3.1.0.\n",
+    "title": "The cargo group moves serde-saphyr to 3.1.0 and tree-sitter to 0.27.3"
+  },
+  "shardHash": "21fa565bd98d82fa273e4beaef7227f2b494b0b76e05ba81a1a6f97995eb0183",
+  "specVersion": "1.11.0"
+}
