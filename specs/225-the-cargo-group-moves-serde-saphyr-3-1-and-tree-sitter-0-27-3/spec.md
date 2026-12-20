@@ -18,6 +18,8 @@ summary: >
 extends:
   # 3.1: the three exemptions move to the locked version.
   - { spec: "200-the-dependency-policy-has-an-owner-and-records", unit: { kind: file, path: "supply-chain/config.toml" }, nature: additive }
+  # 3.1: the tree-sitter pin moves in the core crate's manifest (D-4).
+  - { spec: "001-compile-registry", unit: "crates/spec-spine-core/Cargo.toml", nature: additive }
 references:
   - { unit: { kind: file, path: "Cargo.lock" }, role: "the locked tree the records describe" }
   - { unit: { kind: file, path: "crates/spec-spine-types/src/yaml.rs" }, role: "the reader whose options the parity probe used" }
@@ -38,6 +40,8 @@ required `supply-chain` job failed. Every other check on #566 passed.
 ## 2. Territory
 
 - **`supply-chain/config.toml`** (200's): three exemption versions.
+- **`crates/spec-spine-core/Cargo.toml`** (001's): the exact `tree-sitter`
+  pin, as Dependabot's commit moved it.
 
 ## 3. Behavior
 
@@ -91,6 +95,14 @@ the tree can show: one lock entry and one exemption per crate, in agreement,
 at unchanged criteria. The rejected alternative, adding the 24 inputs as
 `yaml_parity.rs` rows, would pin today's identical answers as new
 requirements without a change to justify them.
+
+**D-4 (2026-12-20): the core manifest's pin is claimed here.** Alone,
+Dependabot's commit is a dependency-only diff, and `couple` waives it. With
+this spec in the same diff it is not, and `couple` refuses the `tree-sitter`
+pin in `crates/spec-spine-core/Cargo.toml` as `C-001`. An `extends` edge on
+001's manifest records the move, as 135 did for that file. The root
+`Cargo.toml`'s `serde-saphyr` pin needs no edge, because `couple` reports no
+crossing there.
 
 ## Verification
 
