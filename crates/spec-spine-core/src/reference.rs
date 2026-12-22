@@ -20,14 +20,15 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use spec_spine_types::{
     CapabilityCatalog, CodebaseIndex, Config, ContentProjection, ContentSelector, Error,
-    OwningEdge, REFERENCE_LIMITATION, REFERENCE_MAX_NOTES_BYTES, REFERENCE_MAX_PAGE_BYTES,
-    REFERENCE_MAX_PAGES, REFERENCE_MAX_SIGNATURES, REFERENCE_PAGE_SCHEMA_VERSION,
-    REFERENCE_REGIONS, ReferenceChanges, ReferenceCheck, ReferenceEvidence,
-    ReferenceEvidenceInputs, ReferenceFinding, ReferenceFindingKind, ReferenceHeader,
-    ReferenceInput, ReferenceLifecycle, ReferenceModel, ReferenceOperation, ReferenceOwnership,
-    ReferencePage, ReferenceRelation, ReferenceRequest, ReferenceSignature, ReferenceSpecs,
-    ReferenceUnit, Registry, SelectAll, SelectKeyword, SignatureLanguage, SpecRecord,
-    TraceabilityReport, TraceabilityRequest, Unit, UnitResolution, parse_semver,
+    OwningEdge, REFERENCE_INDEX_REGIONS, REFERENCE_LIMITATION, REFERENCE_MAX_NOTES_BYTES,
+    REFERENCE_MAX_PAGE_BYTES, REFERENCE_MAX_PAGES, REFERENCE_MAX_SIGNATURES,
+    REFERENCE_PAGE_SCHEMA_VERSION, REFERENCE_REGIONS, REFERENCE_SPEC_PAGE_VERSION,
+    ReferenceChanges, ReferenceCheck, ReferenceEvidence, ReferenceEvidenceInputs, ReferenceFinding,
+    ReferenceFindingKind, ReferenceHeader, ReferenceIndex, ReferenceIndexRow, ReferenceInput,
+    ReferenceLifecycle, ReferenceModel, ReferenceOperation, ReferenceOwnership, ReferencePage,
+    ReferenceRelation, ReferenceRequest, ReferenceSignature, ReferenceSpecs, ReferenceUnit,
+    Registry, SelectAll, SelectKeyword, SignatureLanguage, SpecRecord, TraceabilityReport,
+    TraceabilityRequest, Unit, UnitResolution, parse_semver,
 };
 
 use crate::content::{Resolution, item_digest, resolve_selectors_after_freshness};
@@ -53,6 +54,9 @@ pub struct ReferenceInputs {
     pub catalog_path: Option<String>,
     /// Every page-pattern file directly under `outputDir`, by file name.
     pub existing_pages: BTreeMap<String, Vec<u8>>,
+    /// The committed index page's bytes, when the request names one and it
+    /// exists (spec 227).
+    pub existing_index: Option<Vec<u8>>,
     /// Whether the committed registry and index are fresh.
     pub ledger_fresh: bool,
 }
@@ -61,7 +65,9 @@ pub struct ReferenceInputs {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReferenceExport {
     pub models: Vec<ReferencePage>,
-    /// `(path, bytes)` for every page, in spec order.
+    /// The index page's model, when the request names one (spec 227).
+    pub index: Option<ReferenceIndex>,
+    /// `(path, bytes)` for every page, in spec order, then the index page.
     pub pages: Vec<(String, String)>,
     /// Orphaned pages with an empty `notes` region, to remove.
     pub remove: Vec<String>,
@@ -133,6 +139,9 @@ pub fn validate_reference_request(cfg: &Config, request: &ReferenceRequest) -> R
             }
         }
     }
+    if let Some(name) = &request.index {
+        validate_index_name(name)?;
+    }
     let l = request.limits;
     if !(1..=REFERENCE_MAX_PAGES).contains(&l.max_pages)
         || !(1..=REFERENCE_MAX_PAGE_BYTES).contains(&l.max_page_bytes)
@@ -159,6 +168,31 @@ fn full_id(id: &str) -> bool {
                 && w.bytes()
                     .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
         })
+}
+
+/// An index page's file name (spec 227 3.1): one plain `.md` name that no
+/// spec page can have, so the two kinds never claim one path.
+fn validate_index_name(name: &str) -> Result<(), Error> {
+    let plain = name.strip_suffix(".md").is_some_and(|stem| {
+        stem.bytes()
+            .next()
+            .is_some_and(|b| b.is_ascii_alphanumeric())
+            && stem
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b))
+    });
+    if !plain {
+        return Err(Error::Usage(format!(
+            "index '{name}' is not a plain '.md' file name directly under outputDir"
+        )));
+    }
+    // Case-folded: on a case-insensitive filesystem `001-A.md` is `001-a.md`.
+    if page_spec_id(&name.to_ascii_lowercase()).is_some() {
+        return Err(Error::Usage(format!(
+            "index '{name}' has the name of a spec page"
+        )));
+    }
+    Ok(())
 }
 
 /// A file name in the page pattern: `<full-spec-id>.md`.
@@ -338,6 +372,11 @@ fn gather_if_fresh(
         }
     }
 
+    let existing_index = match &request.index {
+        None => None,
+        Some(name) => read_committed_index(request, &out.join(name), name)?,
+    };
+
     Ok(Ok(ReferenceInputs {
         registry,
         index,
@@ -349,6 +388,7 @@ fn gather_if_fresh(
         catalog,
         catalog_path: request.catalog.clone(),
         existing_pages,
+        existing_index,
         ledger_fresh: true,
     }))
 }
@@ -717,7 +757,7 @@ fn page_model(
     page_inputs.sort_by(|a, b| a.identity.as_bytes().cmp(b.identity.as_bytes()));
 
     ReferencePage {
-        schema_version: REFERENCE_PAGE_SCHEMA_VERSION.to_string(),
+        schema_version: REFERENCE_SPEC_PAGE_VERSION.to_string(),
         spec_id: r.id.clone(),
         path: format!("{}/{}.md", request.output_dir, r.id),
         header: ReferenceHeader {
@@ -1106,10 +1146,62 @@ pub fn render_reference_page(p: &ReferencePage) -> String {
     out
 }
 
+/// The canonical Markdown bytes of the index page (spec 227 3.2).
+pub fn render_reference_index(index: &ReferenceIndex) -> String {
+    let mut body = String::from("## Specs\n\n");
+    if index.rows.is_empty() {
+        body.push_str("None declared.\n");
+    } else {
+        body.push_str(
+            "| Spec | Title | Status | Implementation | Summary |\n| --- | --- | --- | --- | --- |\n",
+        );
+        for r in &index.rows {
+            body.push_str(&format!(
+                "| [{}]({}.md) | {} | {} | {} | {} |\n",
+                code(&r.id),
+                r.id,
+                esc(&r.title),
+                code(&wire(&r.status)),
+                opt_or_none(&r.implementation.as_ref().map(wire)),
+                esc(&r.summary)
+            ));
+        }
+    }
+    format!(
+        "{}\n{}{}\n\n{}\n{}{}\n",
+        delimiter(true, true, "intro"),
+        index.intro,
+        delimiter(false, true, "intro"),
+        delimiter(true, false, "specs"),
+        strip_trailing_whitespace(&body),
+        delimiter(false, false, "specs"),
+    )
+}
+
+/// Parse a spec page (3.6): its one authored region is `notes`, and it is
+/// last. `Err` names why the page is malformed.
+fn parse_page(bytes: &[u8]) -> Result<Vec<Region>, String> {
+    let regions = parse_regions(bytes, "notes")?;
+    if !regions.last().is_some_and(|r| r.authored) {
+        return Err("the authored notes region is not last".into());
+    }
+    Ok(regions)
+}
+
+/// Parse an index page (spec 227 3.2): its one authored region is `intro`,
+/// and it is first.
+fn parse_index(bytes: &[u8]) -> Result<Vec<Region>, String> {
+    let regions = parse_regions(bytes, "intro")?;
+    if !regions.first().is_some_and(|r| r.authored) {
+        return Err("the authored intro region is not first".into());
+    }
+    Ok(regions)
+}
+
 /// Parse a page into its regions (3.6): delimiters only as whole lines
 /// outside backtick fences, every byte in exactly one region, and exactly
-/// one authored `notes` region, last. `Err` names why it is malformed.
-fn parse_page(bytes: &[u8]) -> Result<Vec<Region>, String> {
+/// one authored region, named `authored_id`.
+fn parse_regions(bytes: &[u8], authored_id: &str) -> Result<Vec<Region>, String> {
     let text = std::str::from_utf8(bytes).map_err(|_| "the page is not valid UTF-8".to_string())?;
     let text = hash::normalize(text);
     let lines: Vec<&str> = text.split_inclusive('\n').collect();
@@ -1179,24 +1271,25 @@ fn parse_page(bytes: &[u8]) -> Result<Vec<Region>, String> {
     if open.is_some() {
         return Err("a region is not closed".into());
     }
-    let notes: Vec<&Region> = regions.iter().filter(|r| r.authored).collect();
-    if notes.len() != 1 || notes[0].id != "notes" {
-        return Err("the page has no single authored notes region".into());
-    }
-    if !regions.last().is_some_and(|r| r.authored) {
-        return Err("the authored notes region is not last".into());
-    }
-    let body = notes_text(notes[0]);
-    if body.len() > REFERENCE_MAX_NOTES_BYTES {
+    let authored: Vec<&Region> = regions.iter().filter(|r| r.authored).collect();
+    if authored.len() != 1 || authored[0].id != authored_id {
         return Err(format!(
-            "the notes region exceeds {REFERENCE_MAX_NOTES_BYTES} bytes"
+            "the page has no single authored {authored_id} region"
         ));
     }
-    if notes[0].body.iter().any(|l| {
+    let body = notes_text(authored[0]);
+    if body.len() > REFERENCE_MAX_NOTES_BYTES {
+        return Err(format!(
+            "the {authored_id} region exceeds {REFERENCE_MAX_NOTES_BYTES} bytes"
+        ));
+    }
+    if authored[0].body.iter().any(|l| {
         l.trim_start_matches([' ', '\t'])
             .starts_with("<!-- spec-spine:")
     }) {
-        return Err("the notes region holds a line that reads as a delimiter".into());
+        return Err(format!(
+            "the {authored_id} region holds a line that reads as a delimiter"
+        ));
     }
     Ok(regions)
 }
@@ -1248,11 +1341,17 @@ pub fn reference_export(
         }
         remove.push(format!("{}/{name}", request.output_dir));
     }
+    let index = build_index(request, inputs, true)?;
+    let mut pages: Vec<(String, String)> = built
+        .iter()
+        .map(|(m, text)| (m.path.clone(), text.clone()))
+        .collect();
+    if let Some((model, text)) = &index {
+        pages.push((model.path.clone(), text.clone()));
+    }
     Ok(ReferenceExport {
-        pages: built
-            .iter()
-            .map(|(m, text)| (m.path.clone(), text.clone()))
-            .collect(),
+        pages,
+        index: index.map(|(model, _)| model),
         models: built.into_iter().map(|(m, _)| m).collect(),
         remove,
     })
@@ -1311,6 +1410,100 @@ fn build(
     Ok(out)
 }
 
+/// The index page's model and bytes, carrying the committed `intro` forward,
+/// or `None` when the request names no index (spec 227). `strict` is
+/// [`build`]'s.
+fn build_index(
+    request: &ReferenceRequest,
+    inputs: &ReferenceInputs,
+    strict: bool,
+) -> Result<Option<(ReferenceIndex, String)>, Error> {
+    let Some(name) = &request.index else {
+        return Ok(None);
+    };
+    let path = format!("{}/{name}", request.output_dir);
+    let intro = match inputs.existing_index.as_deref().map(parse_index) {
+        None => String::new(),
+        Some(Ok(regions)) => regions
+            .iter()
+            .find(|r| r.authored)
+            .map(notes_text)
+            .unwrap_or_default(),
+        Some(Err(why)) if strict => {
+            return Err(Error::Refused(format!(
+                "page-malformed: {path}: {why}; to adopt an authored page, move its text out, \
+                 generate, then put the text in the intro region"
+            )));
+        }
+        Some(Err(_)) => String::new(),
+    };
+    let model = ReferenceIndex {
+        path,
+        intro,
+        rows: exported(&inputs.registry, &request.specs)?
+            .into_iter()
+            .map(|r| ReferenceIndexRow {
+                id: r.id.clone(),
+                title: r.title.clone(),
+                status: r.status,
+                implementation: r.implementation,
+                summary: r.summary.clone(),
+            })
+            .collect(),
+    };
+    let text = render_reference_index(&model);
+    if text.len() > request.limits.max_page_bytes {
+        return Err(Error::Refused(format!(
+            "limit-exceeded: the index page {} is {} bytes, above maxPageBytes {}",
+            model.path,
+            text.len(),
+            request.limits.max_page_bytes
+        )));
+    }
+    Ok(Some((model, text)))
+}
+
+/// Compare one committed page with its fresh bytes (3.10): missing,
+/// malformed, changed with its differing regions, or no finding.
+fn compare_page(
+    path: &str,
+    committed: Option<&[u8]>,
+    fresh: &str,
+    parse: fn(&[u8]) -> Result<Vec<Region>, String>,
+    region_ids: &[&str],
+) -> Option<ReferenceFinding> {
+    let Some(bytes) = committed else {
+        return Some(finding(
+            ReferenceFindingKind::PageMissing,
+            path,
+            Vec::new(),
+            "no committed page",
+        ));
+    };
+    match parse(bytes) {
+        Err(why) => Some(finding(
+            ReferenceFindingKind::PageMalformed,
+            path,
+            Vec::new(),
+            &why,
+        )),
+        Ok(_) if bytes == fresh.as_bytes() => None,
+        Ok(regions) => {
+            let generated = parse(fresh.as_bytes()).expect("generated pages parse");
+            Some(finding(
+                ReferenceFindingKind::PageChanged,
+                path,
+                differing_regions(&generated, &regions, region_ids),
+                &format!(
+                    "committed {}, generated {}",
+                    sha256(bytes),
+                    sha256(fresh.as_bytes())
+                ),
+            ))
+        }
+    }
+}
+
 /// The regeneration check (3.10), pure: generate in memory and compare with
 /// the committed pages. Never writes and never refuses on page content.
 pub fn reference_check_with(
@@ -1333,38 +1526,22 @@ pub fn reference_check_with(
             .collect();
         for (model, text) in &built {
             let name = format!("{}.md", model.spec_id);
-            match inputs.existing_pages.get(&name) {
-                None => findings.push(finding(
-                    ReferenceFindingKind::PageMissing,
-                    &model.path,
-                    Vec::new(),
-                    "no committed page",
-                )),
-                Some(bytes) => match parse_page(bytes) {
-                    Err(why) => findings.push(finding(
-                        ReferenceFindingKind::PageMalformed,
-                        &model.path,
-                        Vec::new(),
-                        &why,
-                    )),
-                    Ok(committed) => {
-                        if bytes != text.as_bytes() {
-                            let fresh = parse_page(text.as_bytes()).expect("generated pages parse");
-                            let regions = differing_regions(&fresh, &committed);
-                            findings.push(finding(
-                                ReferenceFindingKind::PageChanged,
-                                &model.path,
-                                regions,
-                                &format!(
-                                    "committed {}, generated {}",
-                                    sha256(bytes),
-                                    sha256(text.as_bytes())
-                                ),
-                            ));
-                        }
-                    }
-                },
-            }
+            findings.extend(compare_page(
+                &model.path,
+                inputs.existing_pages.get(&name).map(Vec::as_slice),
+                text,
+                parse_page,
+                &REFERENCE_REGIONS,
+            ));
+        }
+        if let Some((model, text)) = build_index(request, inputs, false)? {
+            findings.extend(compare_page(
+                &model.path,
+                inputs.existing_index.as_deref(),
+                &text,
+                parse_index,
+                &REFERENCE_INDEX_REGIONS,
+            ));
         }
         for name in inputs.existing_pages.keys() {
             if !exported.contains(name) {
@@ -1403,9 +1580,8 @@ fn finding(
 /// The region ids whose bytes differ, in page order, including any region
 /// present on one side only. A page whose only difference is outside the
 /// regions' bodies names no region.
-fn differing_regions(fresh: &[Region], committed: &[Region]) -> Vec<String> {
-    REFERENCE_REGIONS
-        .iter()
+fn differing_regions(fresh: &[Region], committed: &[Region], ids: &[&str]) -> Vec<String> {
+    ids.iter()
         .filter(|id| {
             let a = fresh.iter().find(|r| r.id == **id).map(|r| &r.body);
             let b = committed.iter().find(|r| r.id == **id).map(|r| &r.body);
@@ -1435,6 +1611,33 @@ fn read_committed_page(
         )));
     }
     Ok(bytes)
+}
+
+/// The committed index page, or `None` when it does not exist (spec 227 3.3).
+/// A link or anything else that is not a file refuses: `generate` would write
+/// through it or fail half-way.
+fn read_committed_index(
+    request: &ReferenceRequest,
+    path: &Path,
+    name: &str,
+) -> Result<Option<Vec<u8>>, Error> {
+    let display = format!("{}/{name}", request.output_dir);
+    let kind = match fs::symlink_metadata(path) {
+        Ok(m) => m.file_type(),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(Error::Io(format!("read {display}: {e}"))),
+    };
+    if kind.is_symlink() {
+        return Err(Error::Refused(format!(
+            "containment: page '{display}' is a symbolic link"
+        )));
+    }
+    if !kind.is_file() {
+        return Err(Error::Refused(format!(
+            "containment: page '{display}' is not a file"
+        )));
+    }
+    read_committed_page(path, &display, request.limits.max_page_bytes).map(Some)
 }
 
 /// Pair each symbol with its resolution, one to one and in order, checking
@@ -1511,6 +1714,7 @@ pub fn reference_model(
     Ok(ReferenceModel {
         schema_version: REFERENCE_PAGE_SCHEMA_VERSION.to_string(),
         pages: export.models,
+        index: export.index,
     })
 }
 

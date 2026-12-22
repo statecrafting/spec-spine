@@ -154,7 +154,7 @@
       "contentHash": "979d800094b5c4c92b4956aec83c08c621386f6d21882b1a92940975622ed8cc"
     },
     "crates/spec-spine-types/schemas/reference-page.schema.json": {
-      "contentHash": "adf08a3a77048d514856ad13b2765554eca676051d143301c4834977b257eabe"
+      "contentHash": "fa665907f4795b4d62d86d6c13116df2c30eed744ddce85c004e6dd16492c19f"
     },
     "crates/spec-spine-types/schemas/registry-spec-shard.schema.json": {
       "contentHash": "f6b4917a411e57c5e65c13c908826f8a8e8eb7bd15ddc21fba9b09df4c261c44"
@@ -175,7 +175,7 @@
       "contentHash": "9529eaebd687bed492660e37bb2958efb43c90194248fd78a8dcaf414cad8284"
     },
     "docs/api.md": {
-      "contentHash": "35dc30cfeba9ad3c77ca88d42ddda63b5069b887faff77673e2ec1a818bf64d0"
+      "contentHash": "4631e29990313acfe1225157cfdbabd5098b9dff4cd8f29488c13d7ef22cfa37"
     },
     "docs/bindings-plan.md": {
       "contentHash": "58aaef786b59662ab416f0ee5afe9c371a648449a81fc02afcd2d7a2b9f7b4e7"
@@ -193,7 +193,7 @@
       "contentHash": "916f8056f150946dccb03f86557cb82a2dc9757c2b8bc3ecc466f7219027bc5b"
     },
     "docs/schema-versioning.md": {
-      "contentHash": "71ca95d3049c8ea3b91fff2919c0d48cee23178e063eb86aaf3582917f10f6cc"
+      "contentHash": "6ef826b5f785e152e87037d9b1ecd6ee7b7cd6cbc6c24cca6c6150431b34d36d"
     },
     "docs/specify-first.md": {
       "contentHash": "5f09559547ea4bd9b1e326a397f5c57c410620284752aa936a077c05a875b520"

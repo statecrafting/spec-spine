@@ -265,7 +265,8 @@ authored `notes` region, and removes orphaned pages whose notes are empty. A
 stale ledger or an unknown spec exits `1`; a containment failure, an orphan
 with notes, a malformed committed page or a limit excess exits `2`, with
 nothing written. `generate --json` lists the `written`, `unchanged` and
-`removed` paths; a page already current is left untouched.
+`removed` paths; a page already current is left untouched. A request naming an
+`index` (spec 227) also gets one index page, listed after the spec pages.
 
 `check` never writes and exits `1` on any `page-missing`,
 `page-changed`, `page-orphaned`, `page-malformed` or `ledger-stale` finding.
