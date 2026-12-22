@@ -92,8 +92,8 @@
       }
     ],
     "specId": "226-the-nightly-sweep-runs-in-shards",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "4792f12ca39703b8b578099d9baa80f4981f8d2b480bbce0e1f4a991679957ef"
+  "shardHash": "c0814acab25691c8019b1604de9f92fb9b89b01b8d0ae018ba828dce13fc89ae"
 }

@@ -65,7 +65,7 @@
       "1-2-the-partition-exists-and-has-been-measured": "1947d52dbadac2446d6080fa91e29992757be1a13688af96aed15a110be0f292",
       "1-purpose": "71e579d950854dbc3c1a2a68cc88b6366da15d4f536686186afa0560ab164bd2",
       "2-territory": "20b819820a1d907741a774237bdca1616260708fa07589f06e2f302128b3583b",
-      "226-the-nightly-sweep-runs-in-shards": "31201c4c2dffb069f1787e1ad3b5ff811ee729bead883afeae8dd014aabd6956",
+      "226-the-nightly-sweep-runs-in-shards": "cdced7ffdf8ce6ac990388da7bff5e23b6a4cddc953e4af2fc7856a4bc1c0911",
       "3-1-the-whole-corpus-leg-is-four-shards": "397f5b9ddcda48b998857cb916a2360718ab59d882361af1d641ce9777d70714",
       "3-2-coverage-is-unchanged": "08304d805bd237cc36438fc6310043671d1ed4d87452d8c80d396c66a87a88bb",
       "3-3-a-join-job-proves-the-coverage": "cbe335e8223f123c98cc5c98dba3528a3aef6ed127e770319ef33ab5353ff3b4",
@@ -73,7 +73,7 @@
       "3-5-how-a-reader-checks-coverage": "a9f3202538199e5c755085c2fc34114096c82f2a09bfa6c2985d29e1e18451d2",
       "3-behavior": "066311aed9b4db682d140ec4f3823499dd0c4da5b51ea69536e0698b0ed8e2ed",
       "4-out-of-scope": "fd876456f7fe142f4f72cf4eb3dbee3afee2c6ee71871b0d98ab727841d0a9a9",
-      "5-resolved-decisions": "4789e99c82e99e285443adfd191ef0a7afa54438d4e9f4abf4342b9cf09c6527",
+      "5-resolved-decisions": "4943d9c23c1c6a2b82c6a19195e51538076ef4977a407ceba2736e8b5fb7ef3a",
       "verification": "4a86481ff8ef1475bea83a3c269af330d4b76b591d811035bd2035970a48ea23"
     },
     "sectionHeadings": [
@@ -93,10 +93,10 @@
       "Verification"
     ],
     "specPath": "specs/226-the-nightly-sweep-runs-in-shards/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "The scheduled whole-corpus acceptance sweep (spec 099 3.3) is one sequential job with a 120-minute limit. It finishes in 100 to 116 minutes on a fast runner and is cut off on a slower one: 20 of the 30 scheduled runs from 2026-11-21 to 2026-12-21 were cancelled, each leaving the end of the corpus unasked. This spec runs the whole-corpus sweep as four shards, with the `--shard` partition the merge queue already uses (spec 157), and adds a job that fails unless the four reports together cover every spec exactly once. What is swept does not change. The push leg is untouched.\n",
     "title": "The nightly sweep runs in shards"
   },
-  "shardHash": "4792f12ca39703b8b578099d9baa80f4981f8d2b480bbce0e1f4a991679957ef",
+  "shardHash": "c0814acab25691c8019b1604de9f92fb9b89b01b8d0ae018ba828dce13fc89ae",
   "specVersion": "1.11.0"
 }

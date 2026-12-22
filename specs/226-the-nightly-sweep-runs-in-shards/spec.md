@@ -1,7 +1,7 @@
 ---
 id: "226-the-nightly-sweep-runs-in-shards"
 title: "The nightly sweep runs in shards"
-status: draft
+status: approved
 kind: "process"
 created: "2026-12-22"
 implementation: pending
@@ -188,7 +188,7 @@ recipe found 225 ids asked, 225 spec directories and no difference.
 
 ## 5. Resolved decisions
 
-**D-1 (2026-12-22, proposed): four shards.** Applying the partition to the
+**D-1 (2026-12-22, the owner's decision of 2026-12-22): four shards.** Applying the partition to the
 2026-12-18 report gives these minutes inside `verify`:
 
 | Shards | Minutes per shard | Longest |
@@ -200,21 +200,30 @@ recipe found 225 ids asked, 225 spec directories and no difference.
 On this model three shards are as fast as four. The model omits what each shard
 pays again: its own builds, and the warm `target/` it no longer inherits from
 earlier specs. The queue's measured longest shard (1.2) is up to 62.3 minutes
-against the model's 34.2. Four is proposed because it is the count with
-measurements behind it, and because the two sweeps then split the same way.
-Three is the cheaper alternative, unmeasured.
+against the model's 34.2. The owner was offered four, which is the count with
+measurements behind it and splits the two sweeps the same way, or three, which
+is cheaper on the model and unmeasured, and chose four.
 
-**D-2 (2026-12-22, proposed): the cost is runner time.** The five queue runs in
+**D-2 (2026-12-22): the cost is runner time.** The five queue runs in
 1.2 total between 126 and 164 job minutes, against 100 to 116 for a sequential
 run that finishes. The extra is the repeated builds.
 
-**D-3 (2026-12-22, proposed): a join job rather than trust in the partition.**
+**D-3 (2026-12-22): a join job rather than trust in the partition.**
 `test_shards_partition_the_selection` already proves the arithmetic. It cannot
 see a shard that was cancelled, which is the failure this spec exists for.
 
 **D-4 (2026-12-22): filed without its build.** The change is to a workflow and
-to how acceptance is judged, which `AGENTS.md` reserves to the owner. This
-spec is filed as a draft for that decision, and no workflow changes with it.
+to how acceptance is judged, which `AGENTS.md` reserves to the owner. The
+owner's decision of 2026-12-22 is to build it with four shards. The build is
+its own pull request, and 3.3's join job lands in the same one as 3.1's
+shards, never after them: shards without the join would lose coverage silently
+when one is cancelled.
+
+**2026-12-22: ratification.** This pull request files the spec as `approved`
+with `implementation: pending`. The status takes effect only through the
+owner's approval of the `review-exception` environment on this pull request's
+run, which the gate enforces and which is the ratification of record. This
+entry records that mechanism; it is not itself evidence of the approval.
 
 ## Verification
 
