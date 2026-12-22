@@ -1,0 +1,102 @@
+{
+  "record": {
+    "created": "2026-12-22",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "099-a-merged-acceptance-is-asked-again",
+      "121-the-acceptance-workflow-judges-what-was-built",
+      "157-the-affected-sweep-runs-in-the-merge-queue"
+    ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "scripts/acceptance-join.py",
+        "planned": true
+      }
+    ],
+    "extends": [
+      {
+        "nature": "additive",
+        "spec": "099-a-merged-acceptance-is-asked-again",
+        "unit": {
+          "kind": "file",
+          "path": ".github/workflows/acceptance.yml"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "089-nothing-reruns-a-merged-acceptance",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/test-verify-sweep.py"
+        }
+      }
+    ],
+    "id": "226-the-nightly-sweep-runs-in-shards",
+    "implementation": "pending",
+    "kind": "process",
+    "owner": "The spec-spine Authors",
+    "references": [
+      {
+        "role": "the partition, called unchanged",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/verify-sweep.sh"
+        }
+      },
+      {
+        "role": "each shard's report step, called unchanged",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/acceptance-report.py"
+        }
+      },
+      {
+        "role": "the merge queue's four shards",
+        "unit": {
+          "kind": "file",
+          "path": ".github/workflows/affected-acceptance.yml"
+        }
+      }
+    ],
+    "risk": "medium",
+    "sectionDigests": {
+      "1-1-the-nightly-leg-mostly-does-not-finish": "a9fa366364ceb75d9361a37d4385574240e5cfe8675956208888f59cb35a249a",
+      "1-2-the-partition-exists-and-has-been-measured": "1947d52dbadac2446d6080fa91e29992757be1a13688af96aed15a110be0f292",
+      "1-purpose": "71e579d950854dbc3c1a2a68cc88b6366da15d4f536686186afa0560ab164bd2",
+      "2-territory": "20b819820a1d907741a774237bdca1616260708fa07589f06e2f302128b3583b",
+      "226-the-nightly-sweep-runs-in-shards": "6b4cc4492a7c566c6a8c7e260cd92b167bef834a8d2816487c62e7ca2338f491",
+      "3-1-the-whole-corpus-leg-is-four-shards": "397f5b9ddcda48b998857cb916a2360718ab59d882361af1d641ce9777d70714",
+      "3-2-coverage-is-unchanged": "08304d805bd237cc36438fc6310043671d1ed4d87452d8c80d396c66a87a88bb",
+      "3-3-a-join-job-proves-the-coverage": "cbe335e8223f123c98cc5c98dba3528a3aef6ed127e770319ef33ab5353ff3b4",
+      "3-4-the-join-has-regressions": "9417789aeb3662d9cf6cc72caa3e5c260e6209adc3d2f959c83e4e0bcbb49094",
+      "3-5-how-a-reader-checks-coverage": "a9f3202538199e5c755085c2fc34114096c82f2a09bfa6c2985d29e1e18451d2",
+      "3-behavior": "066311aed9b4db682d140ec4f3823499dd0c4da5b51ea69536e0698b0ed8e2ed",
+      "4-out-of-scope": "fd876456f7fe142f4f72cf4eb3dbee3afee2c6ee71871b0d98ab727841d0a9a9",
+      "5-resolved-decisions": "128de0ca005a3d55bdaad9d91f9031be76ab2b176f848468e4e703367da33550",
+      "verification": "958cf9638fe9eec1e71d4edabedb20edf0be162308161a9a4a672f4747e6e4ca"
+    },
+    "sectionHeadings": [
+      "226: The nightly sweep runs in shards",
+      "1. Purpose",
+      "1.1 The nightly leg mostly does not finish",
+      "1.2 The partition exists and has been measured",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The whole-corpus leg is four shards",
+      "3.2 Coverage is unchanged",
+      "3.3 A join job proves the coverage",
+      "3.4 The join has regressions",
+      "3.5 How a reader checks coverage",
+      "4. Out of scope",
+      "5. Resolved decisions",
+      "Verification"
+    ],
+    "specPath": "specs/226-the-nightly-sweep-runs-in-shards/spec.md",
+    "status": "draft",
+    "summary": "The scheduled whole-corpus acceptance sweep (spec 099 3.3) is one sequential job with a 120-minute limit. It finishes in 100 to 116 minutes on a fast runner and is cut off on a slower one: 20 of the 30 scheduled runs from 2026-11-21 to 2026-12-21 were cancelled, each leaving the end of the corpus unasked. This spec runs the whole-corpus sweep as four shards, with the `--shard` partition the merge queue already uses (spec 157), and adds a job that fails unless the four reports together cover every spec exactly once. What is swept does not change. The push leg is untouched.\n",
+    "title": "The nightly sweep runs in shards"
+  },
+  "shardHash": "d7d5e4be6bd6aaf063fba190dd094e940b1277bb5cb4b51da215c3497061a382",
+  "specVersion": "1.11.0"
+}
