@@ -48,7 +48,7 @@ env:
 
 jobs:
   sweep:
-    name: declared acceptance${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.only == '')) && format(' (shard {0} of 4)', matrix.shard) || '' }}
+    name: declared acceptance${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.only == '')) && format(' (shard {0})', matrix.shard) || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
