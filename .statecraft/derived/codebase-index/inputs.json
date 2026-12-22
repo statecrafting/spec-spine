@@ -93,6 +93,9 @@
     ".github/zizmor.yml": {
       "contentHash": "ec6a4ef3f2eb951bf7abff17fa8e8f7cc012ca692d6696cffffcf35f8e2092eb"
     },
+    ".gitleaks.toml": {
+      "contentHash": "2e8bc4b707a43f6f644492a40b17e7127e12d8f54de4018acec6e9571f1581c0"
+    },
     ".statecraft/AGENTS.md": {
       "contentHash": "c6543d237a50d94a81935ccdcfc6fc15a162b30f133d7d251c4777ab8ad0f4d2"
     },
@@ -256,7 +259,7 @@
       "contentHash": "6646f8e04a534675c0e450deb5892aef4049852e6b53832fc47750e03e43d179"
     },
     "spec-spine.toml": {
-      "contentHash": "7ed06cb90cad65d9b9be9cbbe5b227799b78341ec1aaa387cda5ab6baf3a458c"
+      "contentHash": "037dedf8c15a2a9a28c5ed16733f893d2fc34c5fc5b5cffff9b022d5e31908f8"
     },
     "standards/spec/constitution.md": {
       "contentHash": "88f980bc94705c07851fdcb974c3fd0689fa431d46d9c708c707d2bf5eabbaca"
