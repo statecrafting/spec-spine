@@ -4,8 +4,9 @@
 spec, a pure function of declared inputs, and checks committed pages against
 a fresh in-memory generation. A page restates what a spec declares, owns and
 relates to. It does not say that code is correct, that a test ran, or that
-anything was accepted or released. Tutorials, navigation and other narrative
-documentation stay authored and outside this product.
+anything was accepted or released. A request may also ask for one index page
+listing the exported specs. Tutorials and other narrative documentation stay
+authored and outside this product.
 
 ```text
 spec-spine reference generate --request <FILE> [--json]
@@ -20,6 +21,7 @@ spec-spine reference model --request <FILE> --json
   "schemaVersion": "1.0.0",
   "outputDir": "docs/reference",
   "specs": { "select": "all" },
+  "index": "README.md",
   "traceability": true,
   "catalog": "docs/reference/catalog.json",
   "limits": { "maxPages": 1024, "maxPageBytes": 524288, "maxSignatures": 256 }
@@ -29,6 +31,9 @@ spec-spine reference model --request <FILE> --json
 - `specs` is `{ "select": "all" }` or `{ "ids": [...] }` with full ids only.
 - `outputDir` is a normalized repository-relative directory. It may not lie
   inside the configured derived or state directory, or cross a symbolic link.
+- `index` is optional: the file name of an index page directly under
+  `outputDir` (see "The index page"). It is one plain `.md` name, and it may
+  not be a spec page's name.
 - `traceability` supplies the spec 169 `relations` field.
 - `catalog` names a committed copy of a spec 162 catalog (the `catalog`
   member of `capabilities --json`). The running binary's own catalog is never
@@ -79,6 +84,26 @@ without writing anything.
 Pages carry no timestamp, revision, hostname or generator version. They are
 UTF-8, LF, with no trailing whitespace and one trailing newline, and they are
 byte-identical across platforms for equal inputs.
+
+## The index page
+
+With `index` set, `generate` also writes `<outputDir>/<index>`, two regions in
+this order:
+
+| Region | Source |
+|---|---|
+| `intro` | human-authored text |
+| `specs` | one row per exported spec, in registry order: its id linked to its page, title, status, implementation and summary |
+
+`intro` follows the rules of `notes`: its bytes are carried forward verbatim,
+and the same limits and refusals apply. `specs` is rewritten on every run.
+`check` covers the index page with the same findings as any other page.
+
+An existing file at that path which is not an index page is never overwritten.
+`generate` refuses it as malformed (exit 2) and writes nothing. To adopt a
+hand-written README, move its text out, generate, then put the text in the
+`intro` region. Dropping `index` from the request leaves the file where it is;
+delete it yourself.
 
 ## Generating and checking
 

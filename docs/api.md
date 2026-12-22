@@ -295,7 +295,9 @@ in memory and returns a `ReferenceCheck` of findings, and `reference_model`
 returns every `ReferencePage` model. `gather_reference_inputs` performs every
 read an export makes; `reference_export` and `reference_check_with` are pure
 over the gathered `ReferenceInputs`, and `render_reference_page` projects one
-model to its Markdown bytes. A stale ledger is `Stale` for generate and model
+model to its Markdown bytes. When the request names an `index` (spec 227), the
+export and the model document carry a `ReferenceIndex`, its page is the last
+of the export's pages, and `render_reference_index` projects it. A stale ledger is `Stale` for generate and model
 and a `ledger-stale` finding for check. An unknown spec is `NotFound`. A
 malformed request is `Usage`. A containment failure, an orphan with notes, a
 malformed committed page and a limit excess are `Refused`. The facades

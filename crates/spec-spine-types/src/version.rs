@@ -272,7 +272,10 @@ pub const EDIT_PLAN_SCHEMA_VERSION: &str = "1.0.0";
 /// 166 3.13): its own axis from `1.0.0`. The Markdown template is part of the
 /// axis: a new optional model field is MINOR; any change to region ids or
 /// order, heading text, escaping, delimiters or ordering rules is MAJOR.
-pub const REFERENCE_PAGE_SCHEMA_VERSION: &str = "1.0.0";
+///
+/// `1.1.0`: additive MINOR (spec 227). A request may name an `index` page, and
+/// the model document carries its model when it does.
+pub const REFERENCE_PAGE_SCHEMA_VERSION: &str = "1.1.0";
 
 /// `schemaVersion` of a documentation manifest and of a freshness result
 /// (`documentation manifest validate|freshness`, spec 160 3.13): one axis for
