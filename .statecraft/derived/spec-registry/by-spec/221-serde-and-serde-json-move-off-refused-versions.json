@@ -29,12 +29,12 @@
     "sectionDigests": {
       "1-purpose": "7bfb06b14b509fb6b8fce5cc0d615a8209688b6da3c4a99b99c282fae226d5bb",
       "2-territory": "5215f3d90c9e7b03ae0c022fb19d6c0035850581c28f51f6e056011ccf5e4b2f",
-      "221-serde-and-serde-json-move-off-refused-versions": "84c9908364b3bb0289662fa57687eb71af253304c466c73f074b8f8e9982b913",
+      "221-serde-and-serde-json-move-off-refused-versions": "b0d6047a939d42e041411963955203ea3150a019da2f7dcba434419b22695092",
       "3-1-the-lock": "7ce8650189e1bed92da129cfe26904b043142959da85e6058ed1be299f15a747",
       "3-2-the-vet-exemptions-follow-the-version": "e5b8c86272b3bff7e3eacd1732ddcedabd46352bde0a09e7294e6cb662cc9d26",
       "3-behavior": "63c5c17d19523950fbe395c67ad2fe864713c3fb8fbff3e507a0cac8978ead64",
       "4-out-of-scope": "9694d6a512288455f247c57c0a991c5da1ed32bf4953120c4f55404398da1021",
-      "5-resolved-decisions": "6ac00b77ee8f6771428ea21627d4fb7379e3656b98ea9272b5402d93102bd963",
+      "5-resolved-decisions": "b2f59ea8ae80be08d1d9eb0bfe94f277492be7d89a4f2928a34ac64cb7e04e32",
       "verification": "ea8488d001da76aa3f397184e9b08ed5334943f53fd2d0b0a3b82bc72564a628"
     },
     "sectionHeadings": [
@@ -49,10 +49,10 @@
       "Verification"
     ],
     "specPath": "specs/221-serde-and-serde-json-move-off-refused-versions/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "The required `supply-chain` and `cargo-deny` jobs refuse `main`'s locked tree: RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659 name `serde_json` 1.0.154, and `serde`, `serde_core` and `serde_derive` 1.0.229 were yanked. This spec moves the lock to `serde_json` 1.0.157 and the three serde crates to 1.0.230, and moves the four `cargo vet` exemptions with it at unchanged criteria, as spec 215 did for `curve25519-dalek`. Its acceptance asserts that the lock and each exemption agree and that the refused version is gone, not the literal fixed version.\n",
     "title": "serde and serde_json move off refused versions"
   },
-  "shardHash": "ae99eef18ec83b70032d270f1265ff41cb13a707864a166b5b067034ef932fc9",
+  "shardHash": "cb76cd12ae8675e7666825b5700786194d42d8666b968ccce8a7a64124343d18",
   "specVersion": "1.11.0"
 }
