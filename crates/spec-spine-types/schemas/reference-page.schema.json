@@ -102,9 +102,72 @@
       ],
       "type": "object"
     },
+    "index": {
+      "additionalProperties": false,
+      "properties": {
+        "intro": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "implementation": {
+                "enum": [
+                  "pending",
+                  "in-progress",
+                  "complete",
+                  "n-a",
+                  "deferred",
+                  null
+                ]
+              },
+              "status": {
+                "enum": [
+                  "draft",
+                  "approved",
+                  "superseded",
+                  "retired"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "implementation",
+              "status",
+              "summary",
+              "title"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "intro",
+        "path",
+        "rows"
+      ],
+      "type": "object"
+    },
     "model": {
       "additionalProperties": false,
       "properties": {
+        "index": {
+          "$ref": "#/$defs/index"
+        },
         "pages": {
           "items": {
             "$ref": "#/$defs/page"
@@ -630,6 +693,12 @@
       "additionalProperties": false,
       "properties": {
         "catalog": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "index": {
           "type": [
             "string",
             "null"

@@ -24,7 +24,7 @@
 | context packet (`context packet --json`, `context_packet_json`, spec 159) | `schemaVersion` | `1.1.0` | library |
 | context-packet delta (`context delta --json`, `context_packet_delta_json`, spec 164) | `schemaVersion` | `1.0.0` | library |
 | edit plan (`edit-plan --json`, `edit_plan_json`, spec 165) | `schemaVersion` | `1.0.0` | library |
-| reference model and check (`reference model --json`, `reference check --json`, spec 166) | `schemaVersion` | `1.0.0` | library |
+| reference model and check (`reference model --json`, `reference check --json`, spec 166) | `schemaVersion` | `1.1.0` | library |
 | read-only tool projection (`capabilities --projection --json`, `tool_projection_json()`, spec 167) | `schemaVersion` | `1.0.0` | library |
 | documentation manifest and freshness result (`documentation manifest validate\|freshness --json`, spec 160) | `schemaVersion` | `1.0.0` | library |
 | `build-meta.json` | `schemaVersion` | `0.1.0` | library (non-deterministic; excluded from goldens) |
@@ -514,6 +514,12 @@ as `REFERENCE_PAGE_SCHEMA` (`schemas/reference-page.schema.json`), whose
 
 **`1.0.0` (spec 166).** The first page model, with its twelve regions, and
 the first check result, with its five finding kinds.
+
+**`1.1.0` (spec 227).** Additive: a request may name an `index` page, and the
+model document then carries `index`. A spec page's own model and `header`
+region state `REFERENCE_SPEC_PAGE_VERSION`, which stays `1.0.0`: the page did
+not change, so no committed page's bytes do. A `1.0.0` request is served
+unchanged.
 
 The Markdown template is part of this axis: a new optional model field moves
 MINOR; any change to region ids or order, heading text, escaping, delimiters

@@ -10,6 +10,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Example, Implementation, Obligation, Status, TraceState};
 
+/// The version a spec page's model and `header` region state (spec 227 3.5).
+/// It names the spec page's own model and template, so a MINOR elsewhere on
+/// the axis leaves every committed page's bytes alone. It moves only when the
+/// page itself changes.
+pub const REFERENCE_SPEC_PAGE_VERSION: &str = "1.0.0";
+
 /// Default and ceiling of [`ReferenceLimits::max_pages`] (spec 166 3.2).
 pub const REFERENCE_MAX_PAGES: usize = 1024;
 /// Default and ceiling of [`ReferenceLimits::max_page_bytes`].
@@ -40,6 +46,10 @@ pub const REFERENCE_REGIONS: [&str; 12] = [
     "notes",
 ];
 
+/// The two regions of the index page, in page order (spec 227 3.2). `intro`
+/// is the authored one and is always first.
+pub const REFERENCE_INDEX_REGIONS: [&str; 2] = ["intro", "specs"];
+
 fn default_max_pages() -> usize {
     REFERENCE_MAX_PAGES
 }
@@ -60,6 +70,10 @@ pub struct ReferenceRequest {
     /// state directories.
     pub output_dir: String,
     pub specs: ReferenceSpecs,
+    /// The file name of an index page directly under `outputDir`, or null for
+    /// none (spec 227 3.1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub index: Option<String>,
     /// Whether the spec 169 `relations` field is supplied.
     #[serde(default)]
     pub traceability: bool,
@@ -335,12 +349,38 @@ pub struct ReferencePage {
     pub notes: String,
 }
 
+/// One row of the index page (spec 227 3.2), from the registry record.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ReferenceIndexRow {
+    pub id: String,
+    pub title: String,
+    pub status: Status,
+    pub implementation: Option<Implementation>,
+    pub summary: String,
+}
+
+/// The index page model (spec 227 3.2).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ReferenceIndex {
+    /// `<outputDir>/<index>`.
+    pub path: String,
+    /// The authored `intro` bytes, LF-normalized.
+    pub intro: String,
+    /// One row per exported spec, in registry order.
+    pub rows: Vec<ReferenceIndexRow>,
+}
+
 /// `reference model --json`: every page model, in spec order.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ReferenceModel {
     pub schema_version: String,
     pub pages: Vec<ReferencePage>,
+    /// Absent when the request names no index page (spec 227).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub index: Option<ReferenceIndex>,
 }
 
 /// The closed check findings (spec 166 3.10).
