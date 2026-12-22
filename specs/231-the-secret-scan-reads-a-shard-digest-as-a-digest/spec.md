@@ -17,10 +17,8 @@ summary: >
 depends_on:
   - "210-profile-28-governs-this-repository"
 establishes:
-  - { kind: file, path: ".gitleaks.toml" }
-extends:
-  # 3.3: the file is hashed and in the ownership ratchet's scope.
-  - { spec: "210-profile-28-governs-this-repository", unit: "spec-spine.toml", nature: additive }
+  # A region to the end of the file, so its bytes are hashed (3.3, D-4).
+  - { kind: section, file: ".gitleaks.toml", anchor: "secret-scan" }
 ---
 
 # 231: The secret scan reads a shard digest as a digest
@@ -42,9 +40,7 @@ security control should not decide what a section may be called.
 
 ## 2. Territory
 
-- **`.gitleaks.toml`** (new).
-- **`spec-spine.toml`** (extended from 210): the file is a hashed input and in
-  `governed_scope`.
+- **`.gitleaks.toml`** (new), as the region `secret-scan`.
 
 ## 3. Behavior
 
@@ -67,9 +63,10 @@ A further exemption is a change to this spec's requirements and is the owner's.
 
 ### 3.3 The file is governed
 
-`.gitleaks.toml` MUST be in `[index] extra_hashed_inputs` and `[coupling]
-governed_scope`, so an edit stales the index and needs an owning spec, as the
-dependency policy's files do (200).
+`.gitleaks.toml` MUST open with a `# region: secret-scan` marker and have no
+end marker, and this spec claims that region. The whole file is then in this
+spec's index shard: an edit or an appended exemption stales the index, and the
+coupling gate refuses it without an edit to its owning spec.
 
 ### 3.4 What this gives up
 
@@ -102,6 +99,12 @@ The acceptance sweep's runner does not install it, and a block that skipped
 when the tool was missing would assert nothing. The managed `secret-scan` job
 runs the real tool with this file on every change.
 
+**D-4 (2026-12-22, build): a region claim, not a hashed-input glob.** A
+whole-file claim needs a glob in `spec-spine.toml` (`L-008`), and the
+policy-isolation guard refuses that file beside `.gitleaks.toml`. The glob
+would refuse nothing further: an edit inside the region and an exemption
+appended to the file were each tried, and `couple` refused both as `C-001`.
+
 ## Verification
 
 Every line fails before the build, because the file does not exist.
@@ -114,5 +117,7 @@ grep -qxF 'condition = "AND"' .gitleaks.toml
 grep -qxF 'regexTarget = "line"' .gitleaks.toml
 grep -qF '^\.statecraft/derived/spec-registry/by-spec/[^/]+\.json$' .gitleaks.toml
 grep -qF '^\s*"[a-z0-9-]+": "[0-9a-f]{64}",?\s*$' .gitleaks.toml
-target/release/spec-spine index owner .gitleaks.toml
+test "$(head -1 .gitleaks.toml)" = '# region: secret-scan'
+sh -c '! grep -q "^# *endregion" .gitleaks.toml'
+target/release/spec-spine index owner .gitleaks.toml | grep -q '^  231-'
 ```

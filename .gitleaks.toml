@@ -1,3 +1,7 @@
+# region: secret-scan
+# The region has no end marker, so it runs to the end of the file and covers
+# anything appended here.
+#
 # Spec 231. The default rules stay in force. The one exemption is a digest line
 # spec-spine writes into a registry shard: a heading anchor containing a word
 # such as "key" or "token" makes the SHA-256 beside it read as an API key.
