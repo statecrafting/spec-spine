@@ -19,13 +19,13 @@
     "sectionDigests": {
       "1-purpose": "8c896f46ff6f40c69fef5bffec36bf4d70cd2c0329ef09b8fb09ac26bfc8e006",
       "2-territory": "4be79d0381a4ec6cf8c09eb4742ce98ff37234991d1a7336bd9b91f249d06771",
-      "224-a-later-read-minor-keeps-163-s-acceptance": "5486fbd4b5ce95fafb89ee30c78b023099c72d529eac27e08953a001db8b8b77",
+      "224-a-later-read-minor-keeps-163-s-acceptance": "adae0a3d44894ebf82ee56c85e1424fb6cb570e7cf05d2692ad8c68865cc2a67",
       "3-1-163-s-block-is-carried": "a5ccdb1be06313536211a708afb64ae19901cee43688fcadaa567688fed1de2f",
       "3-2-the-read-axis-line-states-the-requirement": "f4ccc94739a8ef84c45e8e46be45776154f5366da94c1c213d8ffe90a86c3d6b",
       "3-3-163-says-so": "befb36a9cc850e755a2c77d2db21f02269b65ca21847f8090dd1fb81140bdb41",
       "3-behavior": "22619353cf90d248a9202dac2a0df97950793ea06b9e6b40f162025e42f63ac9",
       "4-out-of-scope": "50a5def22d155fc56c5fe9982b999e5e93993b03efed04a5b4a52133e799dcea",
-      "5-resolved-decisions": "112456a7ac44f90163d163bd8b99920e38544a938ea979793c62bd3d46958ede",
+      "5-resolved-decisions": "cba71271479a840baba46e455df15076354d3cdd1f836f3a8ff7b4de78b30558",
       "verification": "59685254e8a91f4ea5f2265246bc427bea48e79feb11350752ce03d50f72cbcf"
     },
     "sectionHeadings": [
@@ -41,10 +41,10 @@
       "Verification"
     ],
     "specPath": "specs/224-a-later-read-minor-keeps-163s-acceptance/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "Spec 163's acceptance pins `READ_SCHEMA_VERSION` to the literal `0.12.0`, the value its build moved the read axis to. Spec 219 moves that axis one MINOR for the `planned` member of a scope evaluation, and every later additive read document will move it again, so the line fails on a change 163 has nothing to do with. This spec holds 163's block, carries it byte-identical, and restates that one line as what 163 required: a read axis at `0.12.0` or a later MINOR of the same MAJOR.\n",
     "title": "A later read MINOR keeps 163's acceptance"
   },
-  "shardHash": "c4662a62023ee30e7fb91dbc257fc54eb7f835470a32e72c57c35aceebf14f95",
+  "shardHash": "bbe450c260fd93b0fc0cb554121cf3073766a89f36e96aec4fbdbefac46d108d",
   "specVersion": "1.11.0"
 }
