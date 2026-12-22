@@ -61,7 +61,7 @@
       "contentHash": "eb528990bd00e0c8f1866080661ee8d5d5cc7e2b6c72da84d3793cd111e79636"
     },
     ".github/workflows/acceptance.yml": {
-      "contentHash": "cb09cee1ea6665a44d02b8bdbde3826b91810747f93930767b294bb9003281d9"
+      "contentHash": "28f2ea62f229898e9e528b9b0cdf9bdb37f0a6b2c4b0f7dc6f2a3b350a4c0277"
     },
     ".github/workflows/affected-acceptance.yml": {
       "contentHash": "f7991c54ce90fb6c33dd00f99d7bfd3f020cae175f633d440031f27bc673c904"
@@ -207,6 +207,9 @@
     "py/scripts/generate_wheels.py": {
       "contentHash": "402cb8e90619141b3fb8fdb7fcd4c33d0e0dc6c022d332c39c08e86db683a3c4"
     },
+    "scripts/acceptance-join.py": {
+      "contentHash": "5946c3882fc0a13ed61618167e0fc36d0da983403d8635ea6d9e981bd9c6736e"
+    },
     "scripts/acceptance-report.py": {
       "contentHash": "ae0c40e690afd41ae90a6bd7fb28abd3d6e0989e3b629d22afdc678bcb44dc9d"
     },
@@ -244,7 +247,7 @@
       "contentHash": "0784f57c841e6f1db23f5dde84c2374b11e388a9218cb5a4a22d952f4c538604"
     },
     "scripts/test-verify-sweep.py": {
-      "contentHash": "feb8f08453f5db7716e59e16ac5ff4ae8c982916b9c50a68f0e4980e29e26c2f"
+      "contentHash": "2d0555a2946d24eb226b07fadbf348369addfd41b19c08124279bda4d3db5e23"
     },
     "scripts/verify-closed-consumer.py": {
       "contentHash": "840b95139f9300ee2c1f9810f2c5a7567c622f253266752908ab618254069371"

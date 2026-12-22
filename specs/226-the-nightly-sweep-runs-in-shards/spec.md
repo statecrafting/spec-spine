@@ -4,7 +4,7 @@ title: "The nightly sweep runs in shards"
 status: draft
 kind: "process"
 created: "2026-12-22"
-implementation: pending
+implementation: complete
 owner: "The spec-spine Authors"
 risk: medium
 summary: >
@@ -21,7 +21,7 @@ depends_on:
   - "121-the-acceptance-workflow-judges-what-was-built"
   - "157-the-affected-sweep-runs-in-the-merge-queue"
 establishes:
-  - { kind: file, path: "scripts/acceptance-join.py", planned: true }
+  - { kind: file, path: "scripts/acceptance-join.py" }
 extends:
   # 3.1, 3.3: the whole-corpus leg becomes a matrix, and the join job follows it.
   - { spec: "099-a-merged-acceptance-is-asked-again", unit: { kind: file, path: ".github/workflows/acceptance.yml" }, nature: additive }
@@ -224,6 +224,19 @@ earlier head of this pull request filed the spec as `approved`. The owner's
 decision is to build it, and says nothing of ratifying it; `AGENTS.md`
 "Working the backlog" files a draft, builds it, then ratifies it in its own
 pull request, and this spec follows that order.
+
+**D-6 (2026-12-22, build): only a push builds the scope's binary.** The job
+built `spec-spine` before computing the scope, on every event. Only a push has
+a scope to compute, and the sweep builds its own binary in its worktree (120),
+so on the sharded leg that build would run four times for nothing. The step
+now runs on `push` only.
+
+**D-7 (2026-12-22, build): what was and was not run.** The join was run over
+the real shard reports of 50631736991 (3.5), with `selection` rewritten from
+that run's `affected-by` to `all`: it proved 225 specs asked once, and refused
+with 56 named when one shard's report was removed. The workflow itself cannot
+run before it merges, because the sweep refuses a revision that is not on
+`main` (099 3.5). The first whole-corpus run after the merge is its evidence.
 
 ## Verification
 

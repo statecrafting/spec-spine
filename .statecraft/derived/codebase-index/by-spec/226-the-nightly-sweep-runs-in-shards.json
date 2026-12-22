@@ -11,13 +11,21 @@
         "source": "spec-edge"
       },
       {
+        "path": "scripts/acceptance-join.py",
+        "source": "spec-edge"
+      },
+      {
         "path": "scripts/test-verify-sweep.py",
         "source": "spec-edge"
       }
     ],
     "resolvedUnits": [
       {
-        "locations": [],
+        "locations": [
+          {
+            "file": "scripts/acceptance-join.py"
+          }
+        ],
         "ownership": true,
         "sourceField": "establishes",
         "unit": {
@@ -95,5 +103,5 @@
     "specStatus": "draft"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "d7d5e4be6bd6aaf063fba190dd094e940b1277bb5cb4b51da215c3497061a382"
+  "shardHash": "7e64711cf5c97b0961388c8717fb96f4b3e37a661a2bd9a89cfefb314b0cd860"
 }

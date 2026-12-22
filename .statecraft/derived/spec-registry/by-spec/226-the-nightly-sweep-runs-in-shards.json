@@ -10,8 +10,7 @@
     "establishes": [
       {
         "kind": "file",
-        "path": "scripts/acceptance-join.py",
-        "planned": true
+        "path": "scripts/acceptance-join.py"
       }
     ],
     "extends": [
@@ -33,7 +32,7 @@
       }
     ],
     "id": "226-the-nightly-sweep-runs-in-shards",
-    "implementation": "pending",
+    "implementation": "complete",
     "kind": "process",
     "owner": "The spec-spine Authors",
     "references": [
@@ -65,7 +64,7 @@
       "1-2-the-partition-exists-and-has-been-measured": "1947d52dbadac2446d6080fa91e29992757be1a13688af96aed15a110be0f292",
       "1-purpose": "71e579d950854dbc3c1a2a68cc88b6366da15d4f536686186afa0560ab164bd2",
       "2-territory": "20b819820a1d907741a774237bdca1616260708fa07589f06e2f302128b3583b",
-      "226-the-nightly-sweep-runs-in-shards": "6b4cc4492a7c566c6a8c7e260cd92b167bef834a8d2816487c62e7ca2338f491",
+      "226-the-nightly-sweep-runs-in-shards": "88fcb9ffc84ea05804dfaa9cec3e02fc7b6e400e147cd044c35e9a10ac94a57b",
       "3-1-the-whole-corpus-leg-is-four-shards": "397f5b9ddcda48b998857cb916a2360718ab59d882361af1d641ce9777d70714",
       "3-2-coverage-is-unchanged": "08304d805bd237cc36438fc6310043671d1ed4d87452d8c80d396c66a87a88bb",
       "3-3-a-join-job-proves-the-coverage": "cbe335e8223f123c98cc5c98dba3528a3aef6ed127e770319ef33ab5353ff3b4",
@@ -73,7 +72,7 @@
       "3-5-how-a-reader-checks-coverage": "a9f3202538199e5c755085c2fc34114096c82f2a09bfa6c2985d29e1e18451d2",
       "3-behavior": "066311aed9b4db682d140ec4f3823499dd0c4da5b51ea69536e0698b0ed8e2ed",
       "4-out-of-scope": "fd876456f7fe142f4f72cf4eb3dbee3afee2c6ee71871b0d98ab727841d0a9a9",
-      "5-resolved-decisions": "128de0ca005a3d55bdaad9d91f9031be76ab2b176f848468e4e703367da33550",
+      "5-resolved-decisions": "0c7a0a37179927e25c463ecc2a2ec47d43c932462a2fe7e0adae9e11f580a327",
       "verification": "958cf9638fe9eec1e71d4edabedb20edf0be162308161a9a4a672f4747e6e4ca"
     },
     "sectionHeadings": [
@@ -97,6 +96,6 @@
     "summary": "The scheduled whole-corpus acceptance sweep (spec 099 3.3) is one sequential job with a 120-minute limit. It finishes in 100 to 116 minutes on a fast runner and is cut off on a slower one: 20 of the 30 scheduled runs from 2026-11-21 to 2026-12-21 were cancelled, each leaving the end of the corpus unasked. This spec runs the whole-corpus sweep as four shards, with the `--shard` partition the merge queue already uses (spec 157), and adds a job that fails unless the four reports together cover every spec exactly once. What is swept does not change. The push leg is untouched.\n",
     "title": "The nightly sweep runs in shards"
   },
-  "shardHash": "d7d5e4be6bd6aaf063fba190dd094e940b1277bb5cb4b51da215c3497061a382",
+  "shardHash": "7e64711cf5c97b0961388c8717fb96f4b3e37a661a2bd9a89cfefb314b0cd860",
   "specVersion": "1.11.0"
 }
