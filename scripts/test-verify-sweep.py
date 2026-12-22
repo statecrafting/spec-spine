@@ -9,7 +9,8 @@ real release-mode sweeps. The last are spec 150's: one case per rule of the
 --affected-by selector, and one proving it is narrower than the corpus; spec
 158 moved the selector into `spec-spine verify --affected-by`, and these cases
 now drive it through the script. Then
-spec 157's: --shard partitions the selection, and refuses a bad value.
+spec 157's: --shard partitions the selection, and refuses a bad value. Then
+spec 226's: the nightly's join proves the shards are the whole corpus.
 
 Build target/release/spec-spine first, then run python3 scripts/test-verify-sweep.py.
 Use --sweep-script PATH to test an exported historical script as a negative
@@ -26,6 +27,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -34,6 +36,7 @@ SOURCE = Path(__file__).resolve().parents[1]
 BIN = Path(os.environ.get("SPEC_SPINE_BIN", SOURCE / "target/release/spec-spine")).resolve()
 SCRIPT = SOURCE / "scripts/verify-sweep.sh"
 REPORTER = SOURCE / "scripts/acceptance-report.py"
+JOINER = SOURCE / "scripts/acceptance-join.py"
 
 
 def ledger_closed_at(script):
@@ -732,6 +735,106 @@ class SweepRegressions(unittest.TestCase):
         self.assertEqual(result.returncode, 3, result.stderr)
         self.assertIn("--shard", result.stderr)
         self.assertFalse(self.out.exists())
+
+    # --- spec 226: the join over the nightly's shards -----------------------
+
+    def shard_reports(self, n):
+        # Five specs swept in n real shards, each report laid out as the
+        # workflow downloads it: one directory per artifact.
+        self.fixture({f"00{k}-s": ["true"] for k in range(1, 6)})
+        self.commit()
+        shards = self.root / "shards"
+        for i in range(1, n + 1):
+            result = self.sweep(extra=("--release", "--shard", f"{i}/{n}"))
+            self.assertIn(result.returncode, (0, 1), result.stderr)
+            target = shards / f"acceptance-{self.sha}-shard-{i}"
+            target.mkdir(parents=True)
+            shutil.copy(self.out / "sweep.json", target / "sweep.json")
+        return shards
+
+    def join(self, shards, n):
+        return run([sys.executable, JOINER, "--reports", shards, "--shards", n,
+                    "--rev", self.sha, "--repo", self.repo])
+
+    def refused(self, shards, n, *words):
+        result = self.join(shards, n)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("coverage NOT proven", result.stdout)
+        for word in words:
+            self.assertIn(word, result.stdout)
+
+    def rewrite(self, shards, i, change):
+        path = shards / f"acceptance-{self.sha}-shard-{i}" / "sweep.json"
+        report = json.loads(path.read_text(encoding="utf-8"))
+        change(report)
+        path.write_text(json.dumps(report), encoding="utf-8")
+
+    def test_join_accepts_a_complete_partition(self):
+        shards = self.shard_reports(3)
+        result = self.join(shards, 3)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"coverage proven at {self.sha}: 5 specs, each asked exactly once",
+                      result.stdout)
+        self.assertIn("shard 1 of 3: 2 specs", result.stdout)
+        self.assertIn("shard 3 of 3: 1 specs", result.stdout)
+
+    def test_join_refuses_a_missing_shard(self):
+        shards = self.shard_reports(3)
+        gone = shards / f"acceptance-{self.sha}-shard-2"
+        report = (gone / "sweep.json").read_bytes()
+        shutil.rmtree(gone)
+        self.refused(shards, 3, "shard 2 left no report", "2 spec(s) in the corpus not asked",
+                     "002-s", "005-s")
+        # An artifact that holds no readable report is a missing shard too.
+        gone.mkdir()
+        self.refused(shards, 3, "shard 2 left no report")
+        (gone / "sweep.json").write_bytes(report[:40])
+        self.refused(shards, 3, "not a readable shard report", "shard 2 left no report")
+        # And no artifact at all, which is what a run cancelled early leaves.
+        shutil.rmtree(shards)
+        shards.mkdir()
+        self.refused(shards, 3, "shard 1 left no report", "5 spec(s) in the corpus not asked")
+
+    def test_join_refuses_a_spec_in_two_shards(self):
+        shards = self.shard_reports(3)
+
+        def repeat(report):
+            report["shard"]["specs"].append("001-s")
+            report["specs"].append(dict(report["specs"][0], id="001-s"))
+
+        self.rewrite(shards, 2, repeat)
+        self.refused(shards, 3, "1 spec(s) asked more than once: 001-s")
+
+    def test_join_refuses_a_union_short_of_the_corpus(self):
+        shards = self.shard_reports(2)
+
+        # Every shard agrees on a selection of four: only git knows of a fifth.
+        def forget(report):
+            report["shard"]["selectionSize"] = 4
+            report["shard"]["specs"] = [s for s in report["shard"]["specs"] if s != "005-s"]
+            report["specs"] = [s for s in report["specs"] if s["id"] != "005-s"]
+
+        for i in (1, 2):
+            self.rewrite(shards, i, forget)
+        self.refused(shards, 2, "1 spec(s) in the corpus not asked: 005-s")
+
+    def test_join_refuses_reports_that_disagree(self):
+        shards = self.shard_reports(2)
+        path = shards / f"acceptance-{self.sha}-shard-2" / "sweep.json"
+        good = path.read_text(encoding="utf-8")
+        for change, words in (
+            (lambda r: r.update(revision="0" * 40), "states revision"),
+            (lambda r: r.update(selection="only 002-s"), "states selection"),
+            (lambda r: r["shard"].update(count=3), "states count 3"),
+            (lambda r: r["shard"].update(selectionSize=6), "states size 6"),
+            (lambda r: r["shard"].update(index=1), "shard 1 has more than one report"),
+            (lambda r: r["shard"].update(index=9), "outside 1..2"),
+            (lambda r: r["shard"]["specs"].pop(), "disagree"),
+        ):
+            self.rewrite(shards, 2, change)
+            self.refused(shards, 2, words)
+            path.write_text(good, encoding="utf-8")
+        self.assertEqual(self.join(shards, 2).returncode, 0)
 
     def fixture_reset(self):
         # A second fixture in the same test: the repository is rebuilt from
