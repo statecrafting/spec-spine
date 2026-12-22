@@ -1,7 +1,7 @@
 ---
 id: "220-the-clap-exemptions-follow-4-6-10"
 title: "The clap exemptions follow 4.6.10"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-03"
 implementation: complete
@@ -68,6 +68,13 @@ base, `main` at `6b4cb35b`, lock and exemptions agree, so the block passes
 there as well; what it refuses is the tree Dependabot's commit `0320be96`
 produced, where the lock carries 4.6.10 and the exemptions the old versions.
 On that tree the block fails at command 3, as 213 D-2 records for #537.
+
+**2026-12-22: ratification.** This pull request flips the spec from
+`draft` to `approved`, under the owner's decision of 2026-12-22. The flip
+takes effect only through the owner's approval of the `review-exception`
+environment on this pull request's run, which the gate enforces and which is
+the ratification of record. This entry records that mechanism; it is not
+itself evidence of the approval.
 
 ## Verification
 
