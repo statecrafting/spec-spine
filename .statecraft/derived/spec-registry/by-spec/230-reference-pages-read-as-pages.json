@@ -126,15 +126,15 @@
     "sectionDigests": {
       "1-purpose": "5da0e5b3effd10cc58885c8e596e4d7bc752129508c5d7b9d6f5e8d5a4336262",
       "2-territory": "7df89d2bd5849ab8cd3c255460a907a10dada41fb1959e5beff8a8c41e554c9e",
-      "230-reference-pages-read-as-pages": "302a2a2651369a14eedbdae11ef2b4d6fd910b983de513a2719fd8053661b163",
+      "230-reference-pages-read-as-pages": "b1ab8dbf2b81312f721bd34d8f0686263f880ab5f244d77934479b148b28ec8c",
       "3-1-the-heading-leads-with-the-title": "d5ec576272f78ac4a7044cb5c86d32e3ae0007f80d6c5ab222176b7203c0ad91",
       "3-2-ownership-units-read-as-what-they-are": "e8c7843b708aa772e587eacc6863501cecbac89653ddab1c25ebeb5e59b10dfc",
       "3-3-links": "3c6f4e8fba369e534d9d76279a691b042d90a1f76e2ac5c42a0fdebabf6fb34e",
       "3-4-upgrading": "918bfd93e743649f2c37e8106c6cac0d471f20437e005c11422dc59d8a123220",
       "3-behavior": "7fa85226dc4e8f19101e9c9811dd28ab41564857cd997d791e4609729dcbb9fd",
       "4-out-of-scope": "4b9d3ce5681ba708f2d7d43aa50249048d972b556c0685fb7bec8d2d167b97d8",
-      "5-resolved-decisions": "3b55a8cc2eed18d96917e2b33f15a0edeb410059c81aadf2e1788a7940885797",
-      "verification": "c198614451d027a2ef5f47ff78708af6fdb28f4a767cb1d724067e2b2b8622f3"
+      "5-resolved-decisions": "2a95ad258e06b1c47ce45f1374215f347b24810744699bebf024bbc3b55f05c1",
+      "verification": "5c464d7b4aa270326d7d6d495da7503219b4ecab53e8b3be7680c937bc249a6a"
     },
     "sectionHeadings": [
       "230: Reference pages read as pages",
@@ -154,6 +154,6 @@
     "summary": "A generated reference page shows ownership units as raw JSON, names related specs without linking them, and opens with the full id before the title (#565, items 5 to 7). Each fix changes the bytes of every committed page, which spec 166 makes a MAJOR. This draft makes the three changes together, once, as `reference-page` 2.0.0.\n",
     "title": "Reference pages read as pages"
   },
-  "shardHash": "593911b467a735ad59ed4b7267ec78a6f5881a10b10eb78da6bd57075e7ccf30",
+  "shardHash": "40ca8cdf36e5e981989c5b868f66f79582df87c514fc03cfdbf8e8b790b2ef2d",
   "specVersion": "1.11.0"
 }

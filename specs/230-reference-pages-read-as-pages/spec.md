@@ -154,7 +154,7 @@ page change without having asked. The refusal is exit 3 and names both versions.
 
 **D-5 (2026-12-22, build): 227's acceptance is carried here with one line
 changed.** Its last command pins the page version at `1.0.0`, which this spec
-moves. 227's file is not edited.
+moves. 227's file gains only the note that its block no longer runs (082 3.4).
 
 ## Verification
 
@@ -168,6 +168,6 @@ cargo test -p spec-spine-core --test reference_index --locked
 cargo test -p spec-spine-core --test reference --locked
 cargo test -p spec-spine-cli --test reference --locked
 grep -qF 'pub const REFERENCE_SPEC_PAGE_VERSION: &str = "2.0.0";' crates/spec-spine-types/src/reference.rs
-# ---- 227's file is not edited: its block still carries the line it was written with ----
+# ---- 227's block still carries the line it was written with ----
 grep -qF 'pub const REFERENCE_SPEC_PAGE_VERSION: &str = "1.0.0";' specs/227-a-reference-export-has-an-index-page/spec.md
 ```
