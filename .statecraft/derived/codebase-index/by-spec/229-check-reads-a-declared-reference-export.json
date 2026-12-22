@@ -1,0 +1,24 @@
+{
+  "mapping": {
+    "dependsOn": [
+      "062-one-name-one-freshness-verb",
+      "166-deterministic-reference-documentation"
+    ],
+    "implementingPaths": [],
+    "resolvedUnits": [
+      {
+        "locations": [],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/check_reference.rs"
+        }
+      }
+    ],
+    "specId": "229-check-reads-a-declared-reference-export",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "a7a64384272510fa2eec77e63c4e757370df388e0c3801845e71b2c011a038be"
+}

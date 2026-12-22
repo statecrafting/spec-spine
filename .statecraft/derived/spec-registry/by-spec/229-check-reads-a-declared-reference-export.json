@@ -1,0 +1,54 @@
+{
+  "record": {
+    "created": "2026-12-22",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "062-one-name-one-freshness-verb",
+      "166-deterministic-reference-documentation"
+    ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/check_reference.rs",
+        "planned": true
+      }
+    ],
+    "id": "229-check-reads-a-declared-reference-export",
+    "implementation": "pending",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "risk": "medium",
+    "sectionDigests": {
+      "1-purpose": "96bc962e214b1bc964a732997e3d6beb3cd393036a6d24ae325e99965a2b022a",
+      "2-territory": "3261730f8fe15899bbd243a431e0674e38d7553ee7791d2a672eb39527457c86",
+      "229-check-reads-a-declared-reference-export": "dee486ffb12c4011940c79cddf00eb2a4ce1b7cb75633ed7945834af65a1190e",
+      "3-1-the-declaration": "f31e594610088935e8bbb9314f8921d8c839c6cce7a3181ae900183fa33c7a91",
+      "3-2-check-compares-each-declared-export": "9bfcf3a2831a58619034d7839ab52492356eb227e71409c8ea1611785b2c1751",
+      "3-3-the-report": "e36a3e9cf1a0ace98c6fa57b779a4c75e3480e8307f30e467352fa84df371327",
+      "3-4-what-does-not-change": "0ac3091e9bad8a9a286b5582003af7389a97bfe7c351e44a38566d7f9bc7f2c8",
+      "3-behavior": "3ab694cc4def1c22804c7bebba437c204fa4042f66f21c718a59ff5390b16694",
+      "4-out-of-scope": "9aa4fb1541d424b3437b60726ae1e957caf9980a634518a3c4f70c5168a5fd0f",
+      "5-resolved-decisions": "45f9dd7320f88e048f3f0b691dc273013a2c2c4d8c73ee6c9c6767a7f5710695",
+      "verification": "e1e2b228df5cb5b8e4478c59536f3abfbf795bfde666e3de8ba12f92e5a048aa"
+    },
+    "sectionHeadings": [
+      "229: `check` reads a declared reference export",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The declaration",
+      "3.2 `check` compares each declared export",
+      "3.3 The report",
+      "3.4 What does not change",
+      "4. Out of scope",
+      "5. Resolved decisions",
+      "Verification"
+    ],
+    "specPath": "specs/229-check-reads-a-declared-reference-export/spec.md",
+    "status": "draft",
+    "summary": "A repository that commits generated reference pages must add its own `reference check` step, because `spec-spine check` passes over stale pages (#565, item 2). This draft lets `spec-spine.toml` declare the export requests, and makes `check` compare them. It is off unless declared. It changes what a gate verb judges. The owner decided on 2026-12-22 to hold it.\n",
+    "title": "check reads a declared reference export"
+  },
+  "shardHash": "a7a64384272510fa2eec77e63c4e757370df388e0c3801845e71b2c011a038be",
+  "specVersion": "1.11.0"
+}

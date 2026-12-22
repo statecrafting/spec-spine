@@ -1,0 +1,23 @@
+{
+  "mapping": {
+    "dependsOn": [
+      "166-deterministic-reference-documentation"
+    ],
+    "implementingPaths": [],
+    "resolvedUnits": [
+      {
+        "locations": [],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/reference_pages_v2.rs"
+        }
+      }
+    ],
+    "specId": "230-reference-pages-read-as-pages",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "022582e0332b423cb86003c1c2f3fa3af7317fb3916c3733d69f1ff2cf4010df"
+}
