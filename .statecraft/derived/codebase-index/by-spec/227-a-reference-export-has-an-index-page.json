@@ -203,8 +203,8 @@
       }
     ],
     "specId": "227-a-reference-export-has-an-index-page",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "e89712d853a84ffdd29b7d84e30d2d8c4bf43ed8c72b9000f6d7c1d955dad2c0"
+  "shardHash": "3df5b3b9f08e35ffab70e7e0c4f5b0151eaef1807713bf10d116e8bd914304f8"
 }
