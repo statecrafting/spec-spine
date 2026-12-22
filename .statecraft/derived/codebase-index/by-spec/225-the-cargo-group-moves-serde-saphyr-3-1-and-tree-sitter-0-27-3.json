@@ -65,8 +65,8 @@
       }
     ],
     "specId": "225-the-cargo-group-moves-serde-saphyr-3-1-and-tree-sitter-0-27-3",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "5c1c71334839c17e976d6b5347f5b295e8974c6972ac1571a4d3bf0172632d9f"
+  "shardHash": "f757f06fce7aa27d2a8449aa1c530450025da91b90268627301710bbae65fb9b"
 }

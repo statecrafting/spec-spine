@@ -1,7 +1,7 @@
 ---
 id: "225-the-cargo-group-moves-serde-saphyr-3-1-and-tree-sitter-0-27-3"
 title: "The cargo group moves serde-saphyr to 3.1.0 and tree-sitter to 0.27.3"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-20"
 implementation: complete
@@ -103,6 +103,13 @@ pin in `crates/spec-spine-core/Cargo.toml` as `C-001`. An `extends` edge on
 001's manifest records the move, as 135 did for that file. The root
 `Cargo.toml`'s `serde-saphyr` pin needs no edge, because `couple` reports no
 crossing there.
+
+**2026-12-22: ratification.** This pull request flips the spec from
+`draft` to `approved`, under the owner's decision of 2026-12-22. The flip
+takes effect only through the owner's approval of the `review-exception`
+environment on this pull request's run, which the gate enforces and which is
+the ratification of record. This entry records that mechanism; it is not
+itself evidence of the approval.
 
 ## Verification
 
