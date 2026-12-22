@@ -112,6 +112,10 @@ pub struct IndexFreshnessReport {
     /// [`Self::guard`], because a blocked shard whose bytes moved is still a
     /// committed file that disagrees with the corpus.
     pub blocked_drift: Vec<String>,
+    /// The governance inputs behind a `modified inputs.json` line, each
+    /// `"<path> <changed|added|removed>"` (spec 228). Beside `stale` rather
+    /// than in it, because a line there is a class and a file name.
+    pub moved_inputs: Vec<String>,
 }
 
 impl IndexFreshnessReport {
@@ -132,7 +136,7 @@ impl IndexFreshnessReport {
             .map(|file| format!("blocking-diagnostics {file}"))
             .collect();
         drift.extend(self.stale.iter().cloned());
-        drift_verdict(drift, self.emitted)
+        drift_verdict(drift, self.emitted, &self.moved_inputs)
     }
 
     /// Neither refusal fired.
@@ -202,7 +206,7 @@ impl IndexFreshnessReport {
     /// Byte-identical to [`Self::freshness`] whenever nothing blocks, which is
     /// what keeps spec 079 AC-3's "unchanged, wording included" mechanical.
     pub fn stale_verdict(&self) -> Freshness {
-        drift_verdict(self.stale.clone(), self.emitted)
+        drift_verdict(self.stale.clone(), self.emitted, &self.moved_inputs)
     }
 
     /// The refusal a verb that reads the committed index gives (spec 145 §3.1).
@@ -266,7 +270,7 @@ impl IndexFreshnessReport {
     pub fn drift_verdict(&self) -> Freshness {
         let mut moved = self.stale.clone();
         moved.extend(self.blocked_drift.iter().cloned());
-        drift_verdict(moved, self.emitted)
+        drift_verdict(moved, self.emitted, &self.moved_inputs)
     }
 }
 
@@ -754,13 +758,60 @@ pub(crate) fn committed_index_drift(
     Ok(drift)
 }
 
+/// How many moved inputs one `modified inputs.json` line names (spec 228 3.2).
+const MOVED_INPUTS_CAP: usize = 10;
+
+/// Which files made the inputs record stale, each with what happened to it
+/// (spec 228 3.2). Without it a report names the record and never the file
+/// whose edit moved it, which may be one the reader forgot was there.
+///
+/// Empty when no entry moved (a schema restamp) or when the committed record
+/// is absent or does not parse: the report then says what it always said, and
+/// the verdict, which is the byte comparison's, does not depend on this.
+fn moved_inputs(index_dir: &Path, current: &IndexInputs) -> Vec<String> {
+    let Some(committed) = fs::read(index_dir.join(INPUTS_FILE))
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<IndexInputs>(&bytes).ok())
+    else {
+        return Vec::new();
+    };
+    let paths: BTreeSet<&String> = committed
+        .inputs
+        .keys()
+        .chain(current.inputs.keys())
+        .collect();
+    paths
+        .into_iter()
+        .filter_map(
+            |path| match (committed.inputs.get(path), current.inputs.get(path)) {
+                (Some(was), Some(is)) if was == is => None,
+                (Some(_), Some(_)) => Some(format!("{path} changed")),
+                (None, _) => Some(format!("{path} added")),
+                (_, None) => Some(format!("{path} removed")),
+            },
+        )
+        .collect()
+}
+
+/// The drift line for the inputs record, with the files that moved it.
+fn inputs_line(line: String, moved: &[String]) -> String {
+    if moved.is_empty() || line != format!("modified {INPUTS_FILE}") {
+        return line;
+    }
+    let mut named = moved[..moved.len().min(MOVED_INPUTS_CAP)].join(", ");
+    if moved.len() > MOVED_INPUTS_CAP {
+        named.push_str(&format!(", and {} more", moved.len() - MOVED_INPUTS_CAP));
+    }
+    format!("{line} ({named})")
+}
+
 /// Render drift lines as a [`Freshness`], in the registry's report shape.
 ///
 /// That shape is contractual (spec 028 §3.3): the session protocol reads the
 /// drifted shard names back to an operator, and exit 1 alone cannot say which
 /// shard moved. One line per shard, each carrying its class, capped so a
 /// corpus-wide restamp does not flood a CI log.
-fn drift_verdict(mut drift: Vec<String>, emitted: usize) -> Freshness {
+fn drift_verdict(mut drift: Vec<String>, emitted: usize, moved_inputs: &[String]) -> Freshness {
     if drift.is_empty() {
         return Freshness::Fresh;
     }
@@ -770,7 +821,7 @@ fn drift_verdict(mut drift: Vec<String>, emitted: usize) -> Freshness {
     let mut lines: Vec<String> = drift
         .iter()
         .take(STALE_REPORT_CAP)
-        .map(|s| format!("  {s}"))
+        .map(|s| format!("  {}", inputs_line(s.clone(), moved_inputs)))
         .collect();
     if total > STALE_REPORT_CAP {
         lines.push(format!("  and {} more", total - STALE_REPORT_CAP));
@@ -877,6 +928,7 @@ pub fn index_freshness_report(
         }
         drift.push(line);
     }
+    let moved_inputs = moved_inputs(&index_dir(cfg, repo_root), &outcome.shards.inputs);
     let emitted = outcome.shards.spec_shards.len() + outcome.shards.package_shards.len();
     claims
         .sort_by(|a, b| (&a.spec_id, &a.code, &a.message).cmp(&(&b.spec_id, &b.code, &b.message)));
@@ -885,6 +937,7 @@ pub fn index_freshness_report(
         stale: drift,
         emitted,
         blocked_drift,
+        moved_inputs,
     })
 }
 

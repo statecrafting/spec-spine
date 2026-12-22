@@ -165,11 +165,16 @@ fn freshness_names_the_inputs_file() {
     emit(&cfg, r);
     assert!(stale_lines(&cfg, r).is_empty());
 
+    // Spec 228 3.2: the report also names the input that moved. The data
+    // behind it keeps the class and the file name alone.
     write(r, "CLAUDE.md", "# Claude\n\nTwo.\n");
     assert_eq!(
         stale_lines(&cfg, r),
-        vec![format!("modified {INPUTS_FILE}")]
+        vec![format!("modified {INPUTS_FILE} (CLAUDE.md changed)")]
     );
+    let report = spec_spine_core::index_freshness_report(&cfg, r).unwrap();
+    assert_eq!(report.stale, vec![format!("modified {INPUTS_FILE}")]);
+    assert_eq!(report.moved_inputs, vec!["CLAUDE.md changed".to_string()]);
 
     emit(&cfg, r);
     assert!(stale_lines(&cfg, r).is_empty());

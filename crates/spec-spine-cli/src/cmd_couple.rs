@@ -152,8 +152,33 @@ pub fn run(repo: &Path, args: &CoupleArgs) -> Result<u8, Error> {
             out!("{}", render_waivers(&report));
         }
     }
+    let unjudged = uncommitted_and_unjudged(repo, args);
+    if unjudged > 0 {
+        eprintln!(
+            "spec-spine couple: note: {unjudged} uncommitted path(s) were not judged; \
+             --include-uncommitted judges them too."
+        );
+    }
 
     Ok(report.exit_code())
+}
+
+/// How many tracked paths differ from `HEAD` and were left out of the verdict
+/// (spec 228 3.1).
+///
+/// Zero when the caller asked for them, supplied its own path list, or judged a
+/// head that is not the checkout's: the working tree is then either judged or
+/// not what the question was about. Zero too when git does not answer. This is
+/// a note beside a verdict already reached, so it never becomes a refusal.
+fn uncommitted_and_unjudged(repo: &Path, args: &CoupleArgs) -> usize {
+    if args.include_uncommitted || args.paths_from.is_some() {
+        return 0;
+    }
+    match (rev_parse(repo, "HEAD"), rev_parse(repo, &args.head)) {
+        (Ok(checkout), Ok(judged)) if checkout == judged => {}
+        _ => return 0,
+    }
+    changed_path_statuses(repo, &["HEAD"]).map_or(0, |statuses| statuses.len())
 }
 
 /// The resolution footer a blocking report ends with (spec 045 §3.2, §3.3).
