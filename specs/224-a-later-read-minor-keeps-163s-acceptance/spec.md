@@ -1,7 +1,7 @@
 ---
 id: "224-a-later-read-minor-keeps-163s-acceptance"
 title: "A later read MINOR keeps 163's acceptance"
-status: draft
+status: approved
 kind: "test"
 created: "2026-12-17"
 implementation: complete
@@ -89,6 +89,19 @@ and this spec is filed `complete`, as 172 was (153 D-3).
 would repeat the defect at the next read MINOR. An agreement between two files,
 as spec 218 states its moving values, has no second file to agree with here:
 the read axis's value is stated only in `version.rs` and in documentation.
+
+**2026-12-22: ratification.** This pull request flips the spec from
+`draft` to `approved`, under the owner's decision of 2026-12-22. The flip
+takes effect only through the owner's approval of the `review-exception`
+environment on this pull request's run, which the gate enforces and which is
+the ratification of record. This entry records that mechanism; it is not
+itself evidence of the approval.
+
+Spec 163's acceptance has been judged by this spec since before this
+ratification, from the merge of #568 on 2026-12-17. `spec-spine verify 163`
+runs the block below, not 163's own. The build of spec 219 (#569, merged
+2026-12-19) moved the read axis to `0.13.0` and passed 163's acceptance
+through it. Ratifying changes the status of that arrangement, not what runs.
 
 ## Verification
 

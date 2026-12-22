@@ -8,8 +8,8 @@
     ],
     "implementingPaths": [],
     "specId": "224-a-later-read-minor-keeps-163s-acceptance",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "c4662a62023ee30e7fb91dbc257fc54eb7f835470a32e72c57c35aceebf14f95"
+  "shardHash": "bbe450c260fd93b0fc0cb554121cf3073766a89f36e96aec4fbdbefac46d108d"
 }
