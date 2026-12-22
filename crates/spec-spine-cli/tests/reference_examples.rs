@@ -94,7 +94,7 @@ fn every_rendered_example_holds_against_the_built_binary() {
     .unwrap();
     fs::write(
         root.join("reference-request.json"),
-        r#"{"schemaVersion":"1.0.0","outputDir":"docs/reference","specs":{"ids":["001-alpha"]},"catalog":"catalog.json"}"#,
+        r#"{"schemaVersion":"2.0.0","outputDir":"docs/reference","specs":{"ids":["001-alpha"]},"catalog":"catalog.json"}"#,
     )
     .unwrap();
     let model = bin(

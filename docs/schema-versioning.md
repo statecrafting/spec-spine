@@ -521,6 +521,12 @@ region state `REFERENCE_SPEC_PAGE_VERSION`, which stays `1.0.0`: the page did
 not change, so no committed page's bytes do. A `1.0.0` request is served
 unchanged.
 
+**`2.0.0` (spec 230).** A spec page opens with its number and title, shows
+ownership units in words, and links its spec, its resolved paths and the
+related specs in the same export. Its model gains `linkedSpecs`. Regions and
+their order do not change, so authored notes carry forward. To move: set
+`schemaVersion` to `2.0.0` in the request, then run `reference generate` once.
+
 The Markdown template is part of this axis: a new optional model field moves
 MINOR; any change to region ids or order, heading text, escaping, delimiters
 or ordering rules moves MAJOR, because it changes committed page bytes.

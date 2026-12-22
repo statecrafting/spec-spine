@@ -565,6 +565,7 @@ fn wire<T: Serialize>(v: &T) -> String {
 fn page_model(
     request: &ReferenceRequest,
     inputs: &ReferenceInputs,
+    exported: &BTreeSet<&str>,
     r: &SpecRecord,
     notes: String,
 ) -> ReferencePage {
@@ -717,6 +718,26 @@ fn page_model(
         extended_by: incoming(&|o| o.extends.iter().any(|e| e.spec == r.id)),
     };
 
+    // Spec 230 3.3: only a spec this export writes a page for can be linked,
+    // so which ones those are is a fact the model carries.
+    let mut linked_specs: Vec<String> = [
+        &changes.amends,
+        &changes.amends_verification,
+        &changes.supersedes,
+        &changes.amended_by,
+        &changes.superseded_by,
+        &changes.extended_by,
+    ]
+    .into_iter()
+    .flatten()
+    .chain(units.iter().filter_map(|u| u.target_spec.as_ref()))
+    .chain(r.superseded_by.as_ref())
+    .filter(|id| id.as_str() != r.id && exported.contains(id.as_str()))
+    .cloned()
+    .collect();
+    linked_specs.sort();
+    linked_specs.dedup();
+
     let mut page_inputs = Vec::new();
     if let Some(h) = inputs.registry_shard_hashes.get(&r.id) {
         page_inputs.push(ReferenceInput {
@@ -788,6 +809,7 @@ fn page_model(
             .map(|i| i.non_goals.clone())
             .unwrap_or_default(),
         changes,
+        linked_specs,
         inputs: page_inputs,
         notes,
     }
@@ -856,6 +878,113 @@ fn fence(body: &str, info: &str) -> String {
     out
 }
 
+/// Free text that opens a line of its own (spec 230 3.1): [`esc`], with a
+/// leading block marker disarmed. A summary may begin `# `, `- `, `1. ` or a
+/// fence, and an open fence would swallow the region's own delimiter.
+fn paragraph(text: &str) -> String {
+    let text = esc(text);
+    let blank_after = |rest: &str| rest.is_empty() || rest.starts_with([' ', '\t']);
+    let digits = text.bytes().take_while(u8::is_ascii_digit).count();
+    if digits > 0 {
+        let rest = &text[digits..];
+        if rest.starts_with(['.', ')']) && blank_after(&rest[1..]) {
+            return format!("{}\\{rest}", &text[..digits]);
+        }
+        return text;
+    }
+    let Some(first) = text.chars().next() else {
+        return "None declared.".to_string();
+    };
+    let after_run = text.trim_start_matches(first);
+    let run = text.len() - after_run.len();
+    let marker = match first {
+        '#' => blank_after(after_run),
+        '`' | '~' => run >= 3,
+        // A list item, or a thematic break spaced or not.
+        '-' | '*' | '+' | '_' => {
+            blank_after(&text[1..]) || text.chars().all(|c| c == first || c == ' ')
+        }
+        _ => false,
+    };
+    if marker { format!("\\{text}") } else { text }
+}
+
+/// A Markdown link target relative to the page (spec 230 3.3): up out of the
+/// output directory, then the repository path, percent-encoded so no byte of
+/// it can end the target.
+fn repo_link(page_path: &str, target: &str) -> String {
+    let mut out = "../".repeat(page_path.matches('/').count());
+    for b in target.bytes() {
+        if b.is_ascii_alphanumeric() || b"-._~/".contains(&b) {
+            out.push(char::from(b));
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+/// A spec id, linked to its page when this export writes one.
+fn spec_ref(p: &ReferencePage, id: &str) -> String {
+    if p.linked_specs.iter().any(|l| l == id) {
+        format!("[{}]({id}.md)", code(id))
+    } else {
+        code(id)
+    }
+}
+
+fn spec_refs(p: &ReferencePage, ids: &[String]) -> String {
+    if ids.is_empty() {
+        return "None declared.".to_string();
+    }
+    ids.iter()
+        .map(|id| spec_ref(p, id))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// An ownership unit in words (spec 230 3.2), linked when it is a path the
+/// index resolved. The model keeps the unit's JSON; a unit that does not parse
+/// back, which no registry record yields, is shown as that JSON.
+fn unit_text(p: &ReferencePage, unit: &str, resolved: bool) -> String {
+    let path = |shown: &str, kind: &str| {
+        let shown_code = code(shown);
+        if resolved {
+            format!("[{shown_code}]({}) ({kind})", repo_link(&p.path, shown))
+        } else {
+            format!("{shown_code} ({kind})")
+        }
+    };
+    match serde_json::from_str::<Unit>(unit) {
+        Ok(u @ (Unit::File { .. } | Unit::Directory { .. })) => {
+            let subtree = u.is_directory_subtree();
+            let (Unit::File { path: at, .. } | Unit::Directory { path: at, .. }) = &u else {
+                unreachable!("matched above")
+            };
+            if subtree {
+                path(&format!("{}/", at.trim_end_matches('/')), "directory")
+            } else {
+                path(at, "file")
+            }
+        }
+        Ok(Unit::Section { file, anchor, .. }) => {
+            format!("{} (section {})", code(&file), code(&anchor))
+        }
+        Ok(Unit::Symbol { id, .. }) => format!("{} (symbol)", code(&id)),
+        Ok(Unit::Crate { id, .. }) => format!("{} (crate)", code(&id)),
+        Ok(Unit::Module { id, .. }) => format!("{} (module)", code(&id)),
+        Err(_) => code(unit),
+    }
+}
+
+/// The number a page is known by: the id's numeric prefix, or the whole id.
+fn ordinal(id: &str) -> &str {
+    match id.split_once('-') {
+        Some((n, _)) if !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) => n,
+        _ => id,
+    }
+}
+
 fn list_or_none(items: &[String]) -> String {
     if items.is_empty() {
         "None declared.".to_string()
@@ -890,11 +1019,13 @@ fn region_bodies(p: &ReferencePage) -> Vec<(&'static str, String)> {
     out.push((
         "header",
         format!(
-            "# {} {}\n\n- Path: {}\n- Summary: {}\n- Reference page schema: {}\n",
-            code(&p.header.id),
+            "# {}: {}\n\n{}, from [{}]({})\n\n{}\n\n- Reference page schema: {}\n",
+            esc(ordinal(&p.header.id)),
             esc(&p.header.title),
+            code(&p.header.id),
             code(&p.header.spec_path),
-            esc(&p.header.summary),
+            repo_link(&p.path, &p.header.spec_path),
+            paragraph(&p.header.summary),
             code(&p.schema_version)
         ),
     ));
@@ -906,7 +1037,9 @@ fn region_bodies(p: &ReferencePage) -> Vec<(&'static str, String)> {
             "## Lifecycle\n\n| Field | Value |\n| --- | --- |\n| status | {} |\n| implementation | {} |\n| superseded_by | {} |\n| retirement_rationale | {} |\n| created | {} |\n",
             code(&wire(&l.status)),
             opt_or_none(&l.implementation.as_ref().map(wire)),
-            opt_or_none(&l.superseded_by),
+            l.superseded_by
+                .as_deref()
+                .map_or("None declared.".to_string(), |id| spec_ref(p, id)),
             l.retirement_rationale
                 .as_deref()
                 .map_or("None declared.".to_string(), esc),
@@ -945,8 +1078,8 @@ fn region_bodies(p: &ReferencePage) -> Vec<(&'static str, String)> {
                 code(u.edge.as_str()),
                 u.target_spec
                     .as_deref()
-                    .map_or("None declared.".to_string(), code),
-                code(&u.unit),
+                    .map_or("None declared.".to_string(), |id| spec_ref(p, id)),
+                unit_text(p, &u.unit, u.resolution == UnitResolution::Resolved),
                 if u.planned { "yes" } else { "no" },
                 code(u.resolution.as_str())
             ));
@@ -957,7 +1090,7 @@ fn region_bodies(p: &ReferencePage) -> Vec<(&'static str, String)> {
         own.push_str("None declared.\n");
     } else {
         for r in &p.ownership.references {
-            own.push_str(&format!("- {}\n", code(r)));
+            own.push_str(&format!("- {}\n", unit_text(p, r, false)));
         }
     }
     out.push(("ownership", own));
@@ -1081,14 +1214,14 @@ fn region_bodies(p: &ReferencePage) -> Vec<(&'static str, String)> {
         "changes",
         format!(
             "## Changes\n\n| Edge | Specs |\n| --- | --- |\n| amends | {} |\n| amends_sections | {} |\n| amends_verification | {} |\n| supersedes | {} |\n| amendment_record | {} |\n| amended by | {} |\n| superseded by | {} |\n| extended by | {} |\n",
-            list_or_none(&c.amends),
+            spec_refs(p, &c.amends),
             list_or_none(&c.amends_sections),
-            list_or_none(&c.amends_verification),
-            list_or_none(&c.supersedes),
+            spec_refs(p, &c.amends_verification),
+            spec_refs(p, &c.supersedes),
             c.amendment_record.as_deref().map_or("None declared.".to_string(), esc),
-            list_or_none(&c.amended_by),
-            list_or_none(&c.superseded_by),
-            list_or_none(&c.extended_by)
+            spec_refs(p, &c.amended_by),
+            spec_refs(p, &c.superseded_by),
+            spec_refs(p, &c.extended_by)
         ),
     ));
 
@@ -1367,6 +1500,7 @@ fn build(
 ) -> Result<Vec<(ReferencePage, String)>, Error> {
     let specs = exported(&inputs.registry, &request.specs)?;
     check_page_count(request, specs.len())?;
+    let ids: BTreeSet<&str> = specs.iter().map(|r| r.id.as_str()).collect();
     let mut out = Vec::with_capacity(specs.len());
     for r in specs {
         let name = format!("{}.md", r.id);
@@ -1387,7 +1521,7 @@ fn build(
                 Err(_) => String::new(),
             },
         };
-        let model = page_model(request, inputs, r, notes);
+        let model = page_model(request, inputs, &ids, r, notes);
         if model.signatures.len() > request.limits.max_signatures {
             return Err(Error::Refused(format!(
                 "limit-exceeded: spec {} has {} signatures, above maxSignatures {}",

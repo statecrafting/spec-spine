@@ -379,6 +379,12 @@
           ],
           "type": "object"
         },
+        "linkedSpecs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "nonGoals": {
           "items": {
             "type": "string"
@@ -676,6 +682,7 @@
         "header",
         "inputs",
         "lifecycle",
+        "linkedSpecs",
         "nonGoals",
         "notes",
         "operations",

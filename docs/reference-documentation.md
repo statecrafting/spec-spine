@@ -18,7 +18,7 @@ spec-spine reference model --request <FILE> --json
 
 ```json
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "2.0.0",
   "outputDir": "docs/reference",
   "specs": { "select": "all" },
   "index": "README.md",
@@ -59,6 +59,11 @@ present and always in this order:
 | `changes` | outgoing amends and supersedes edges, and incoming amends, supersedes and extends |
 | `inputs` | the identities and digests the page was generated from |
 | `notes` | human-authored text |
+
+The page opens with the spec's number and title. A related spec links to its
+page when the same export writes one, an owned file or directory links to its
+path when the index resolves it, and every link is relative to `outputDir`.
+Anything else is shown without a link.
 
 An empty field reads `None declared.`, and a source the request does not
 supply reads `Not supplied.`. Neither is ever written as untested or

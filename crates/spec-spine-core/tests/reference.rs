@@ -210,7 +210,7 @@ fn every_spec_gets_one_page_with_twelve_regions_in_order() {
     let gamma = region(page(&all, "003-gamma"), "lifecycle");
     assert!(
         gamma.contains("| status | `superseded` |")
-            && gamma.contains("| superseded_by | `004-delta` |")
+            && gamma.contains("| superseded_by | [`004-delta`](004-delta.md) |")
     );
     assert!(
         region(page(&all, "005-epsilon"), "lifecycle")
@@ -233,13 +233,14 @@ fn every_spec_gets_one_page_with_twelve_regions_in_order() {
     assert!(region(alpha, "limitations").contains("- everything else\n"));
     let own = region(alpha, "ownership");
     assert!(
-        own.contains(
-            "### References (non-owning)\n\n- `{\"kind\":\"file\",\"path\":\"docs/beta.md\"}`\n"
-        ),
+        own.contains("### References (non-owning)\n\n- `docs/beta.md` (file)\n"),
         "{own}"
     );
-    assert!(region(alpha, "changes").contains("| extended by | `002-beta` |"));
-    assert!(region(page(&all, "003-gamma"), "changes").contains("| superseded by | `004-delta` |"));
+    assert!(region(alpha, "changes").contains("| extended by | [`002-beta`](002-beta.md) |"));
+    assert!(
+        region(page(&all, "003-gamma"), "changes")
+            .contains("| superseded by | [`004-delta`](004-delta.md) |")
+    );
 
     let bare = pages(tmp.path(), &plain(request()));
     assert_eq!(
@@ -369,7 +370,7 @@ fn a_hostile_summary_renders_escaped_and_parses() {
     let all = pages(tmp.path(), &plain(request()));
     let beta = page(&all, "002-beta");
     assert!(region(beta, "header").contains(
-        "- Summary: &lt;!-- spec-spine:end generated id=\"header\" --&gt; \\| ``` &amp; \\\\ end\n"
+        "\n\n&lt;!-- spec-spine:end generated id=\"header\" --&gt; \\| ``` &amp; \\\\ end\n"
     ));
     commit_pages(tmp.path(), &all);
     let check = reference_check(&Config::default(), tmp.path(), &plain(request())).unwrap();
@@ -386,7 +387,7 @@ fn no_generated_line_ends_in_whitespace() {
     write(tmp.path(), p, &text);
     commit_ledger(tmp.path());
     let all = pages(tmp.path(), &request());
-    assert!(page(&all, "002-beta").contains("- Summary:\n"));
+    assert!(page(&all, "002-beta").contains("\n\nNone declared.\n\n- Reference"));
     for (path, text) in &all {
         for (n, line) in text.lines().enumerate() {
             assert_eq!(
@@ -710,10 +711,13 @@ fn requests_are_validated_and_unknown_specs_are_not_found() {
         err(with(serde_json::json!({"specs": {"ids": ["099-none"]}}))),
         Error::NotFound(_)
     ));
-    assert!(matches!(
-        err(with(serde_json::json!({"schemaVersion": "2.0.0"}))),
-        Error::Usage(_)
-    ));
+    // Spec 230 D-4: a 1.x request is a request for 1.x pages.
+    for other in ["1.1.0", "3.0.0"] {
+        assert!(matches!(
+            err(with(serde_json::json!({"schemaVersion": other}))),
+            Error::Usage(_)
+        ));
+    }
 }
 
 #[test]

@@ -46,7 +46,7 @@ fn corpus() -> tempfile::TempDir {
     }
     fs::write(
         tmp.path().join("reference-request.json"),
-        r#"{"schemaVersion":"1.0.0","outputDir":"docs/reference","specs":{"select":"all"}}"#,
+        r#"{"schemaVersion":"2.0.0","outputDir":"docs/reference","specs":{"select":"all"}}"#,
     )
     .unwrap();
     tmp
@@ -153,17 +153,17 @@ fn model_conforms_and_refusals_carry_their_codes() {
 
     let write_request = |body: &str| fs::write(root.join("reference-request.json"), body).unwrap();
     write_request(
-        r#"{"schemaVersion":"1.0.0","outputDir":"docs/reference","specs":{"ids":["099-none"]}}"#,
+        r#"{"schemaVersion":"2.0.0","outputDir":"docs/reference","specs":{"ids":["099-none"]}}"#,
     );
     assert_eq!(code(&run(root, "generate", false)), 1, "an unknown spec");
-    write_request(r#"{"schemaVersion":"1.0.0","outputDir":"../out","specs":{"select":"all"}}"#);
+    write_request(r#"{"schemaVersion":"2.0.0","outputDir":"../out","specs":{"select":"all"}}"#);
     assert_eq!(
         code(&run(root, "generate", false)),
         3,
         "a malformed request"
     );
     write_request(
-        r#"{"schemaVersion":"1.0.0","outputDir":"docs/reference","specs":{"select":"all"},"extra":1}"#,
+        r#"{"schemaVersion":"2.0.0","outputDir":"docs/reference","specs":{"select":"all"},"extra":1}"#,
     );
     let out = run(root, "generate", true);
     assert_eq!(code(&out), 3);
@@ -171,7 +171,7 @@ fn model_conforms_and_refusals_carry_their_codes() {
     assert_eq!(envelope["verb"], "reference.generate");
 
     write_request(
-        r#"{"schemaVersion":"1.0.0","outputDir":"docs/reference","specs":{"select":"all"}}"#,
+        r#"{"schemaVersion":"2.0.0","outputDir":"docs/reference","specs":{"select":"all"}}"#,
     );
     assert_eq!(code(&run(root, "generate", false)), 0);
     let orphan = fs::read_to_string(root.join("docs/reference/002-beta.md"))
@@ -221,7 +221,7 @@ fn an_empty_selection_creates_no_output_directory() {
     let root = repo.path();
     fs::write(
         root.join("reference-request.json"),
-        r#"{"schemaVersion":"1.0.0","outputDir":"docs/reference","specs":{"ids":[]}}"#,
+        r#"{"schemaVersion":"2.0.0","outputDir":"docs/reference","specs":{"ids":[]}}"#,
     )
     .unwrap();
     let out = run(root, "generate", true);

@@ -1,9 +1,11 @@
 <!-- spec-spine:begin generated id="header" -->
-# `005-epsilon` Epsilon
+# 005: Epsilon
 
-- Path: `specs/005-epsilon/spec.md`
-- Summary: Epsilon, retired.
-- Reference page schema: `1.0.0`
+`005-epsilon`, from [`specs/005-epsilon/spec.md`](../../specs/005-epsilon/spec.md)
+
+Epsilon, retired.
+
+- Reference page schema: `2.0.0`
 <!-- spec-spine:end generated id="header" -->
 
 <!-- spec-spine:begin generated id="lifecycle" -->
