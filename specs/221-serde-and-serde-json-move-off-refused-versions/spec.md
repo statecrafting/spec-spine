@@ -1,7 +1,7 @@
 ---
 id: "221-serde-and-serde-json-move-off-refused-versions"
 title: "serde and serde_json move off refused versions"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-12"
 implementation: complete
@@ -83,6 +83,13 @@ in 215 D-2, the block holds for any later version: one lock entry, one
 exemption, the two agree, the criteria are unchanged, and the refused
 version is absent. The advisory and yanked checks themselves are the
 required jobs', which read the live database.
+
+**2026-12-22: ratification.** This pull request flips the spec from
+`draft` to `approved`, under the owner's decision of 2026-12-22. The flip
+takes effect only through the owner's approval of the `review-exception`
+environment on this pull request's run, which the gate enforces and which is
+the ratification of record. This entry records that mechanism; it is not
+itself evidence of the approval.
 
 ## Verification
 
