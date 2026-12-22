@@ -1,7 +1,7 @@
 ---
 id: "226-the-nightly-sweep-runs-in-shards"
 title: "The nightly sweep runs in shards"
-status: approved
+status: draft
 kind: "process"
 created: "2026-12-22"
 implementation: pending
@@ -219,11 +219,11 @@ its own pull request, and 3.3's join job lands in the same one as 3.1's
 shards, never after them: shards without the join would lose coverage silently
 when one is cancelled.
 
-**2026-12-22: ratification.** This pull request files the spec as `approved`
-with `implementation: pending`. The status takes effect only through the
-owner's approval of the `review-exception` environment on this pull request's
-run, which the gate enforces and which is the ratification of record. This
-entry records that mechanism; it is not itself evidence of the approval.
+**D-5 (2026-12-22, review): filed as a draft, ratified after the build.** An
+earlier head of this pull request filed the spec as `approved`. The owner's
+decision is to build it, and says nothing of ratifying it; `AGENTS.md`
+"Working the backlog" files a draft, builds it, then ratifies it in its own
+pull request, and this spec follows that order.
 
 ## Verification
 
@@ -233,7 +233,7 @@ Written to fail on the tree it is filed on: `acceptance.yml` names no shard and
 ```verify:cli
 # 3.1: the whole-corpus leg is sharded in four, and one red shard cancels none.
 grep -v '^[[:space:]]*#' .github/workflows/acceptance.yml | grep -qF -- '--shard "$SHARD/$SHARDS"'
-grep -qE '^[[:space:]]*SHARDS: "4"$' .github/workflows/acceptance.yml
+grep -qE '^[[:space:]]*SHARDS: "?4"?$' .github/workflows/acceptance.yml
 grep -qE '^[[:space:]]*fail-fast: false$' .github/workflows/acceptance.yml
 # 3.1: every sweep line still asks for the release verdict and names the trusted ref.
 test -z "$(grep 'scripts/verify-sweep.sh' .github/workflows/acceptance.yml | grep -v -- '--release')"
