@@ -27,6 +27,8 @@ const SETTINGS: &str = include_str!("../../../.claude/settings.json");
 /// Give a hook its payload. A hook that decides without reading it may have
 /// ended already, and the broken pipe that leaves is not the test's subject.
 fn feed(child: &mut std::process::Child, payload: &str) {
+    use std::io::Write;
+
     match child
         .stdin
         .as_mut()
@@ -475,7 +477,6 @@ fn run_pre_tool_use(cmd: &str, branch: &str) -> i32 {
 
 /// The same, against a repository that declares its default branch.
 fn run_pre_tool_use_on(cmd: &str, branch: &str, declared: &Declared) -> i32 {
-    use std::io::Write;
     use std::process::{Command, Stdio};
 
     let tmp = tempfile::tempdir().unwrap();
@@ -631,7 +632,6 @@ fn run_pr_gate_with_report(
     version: &str,
     report: &str,
 ) -> (i32, String) {
-    use std::io::Write;
     use std::os::unix::fs::PermissionsExt;
     use std::process::{Command, Stdio};
 
@@ -815,7 +815,6 @@ fn run_pr_gate_derived(
     declared: Option<&str>,
     arrange: impl FnOnce(&std::path::Path, &dyn Fn(&[&str])),
 ) -> (i32, String) {
-    use std::io::Write;
     use std::os::unix::fs::PermissionsExt;
     use std::process::{Command, Stdio};
 
@@ -1575,7 +1574,6 @@ fn run_with_readers(
     check_exit: i32,
     report: &str,
 ) -> (i32, String, String) {
-    use std::io::Write;
     use std::os::unix::fs::PermissionsExt;
     use std::process::{Command, Stdio};
 
