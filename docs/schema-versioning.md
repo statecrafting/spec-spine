@@ -24,7 +24,7 @@
 | context packet (`context packet --json`, `context_packet_json`, spec 159) | `schemaVersion` | `1.1.0` | library |
 | context-packet delta (`context delta --json`, `context_packet_delta_json`, spec 164) | `schemaVersion` | `1.0.0` | library |
 | edit plan (`edit-plan --json`, `edit_plan_json`, spec 165) | `schemaVersion` | `1.0.0` | library |
-| reference model and check (`reference model --json`, `reference check --json`, spec 166) | `schemaVersion` | `1.1.0` | library |
+| reference model and check (`reference model --json`, `reference check --json`, spec 166) | `schemaVersion` | `2.0.0` | library |
 | read-only tool projection (`capabilities --projection --json`, `tool_projection_json()`, spec 167) | `schemaVersion` | `1.0.0` | library |
 | documentation manifest and freshness result (`documentation manifest validate\|freshness --json`, spec 160) | `schemaVersion` | `1.0.0` | library |
 | `build-meta.json` | `schemaVersion` | `0.1.0` | library (non-deterministic; excluded from goldens) |

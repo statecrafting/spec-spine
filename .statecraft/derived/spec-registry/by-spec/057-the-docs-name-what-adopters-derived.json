@@ -44,7 +44,7 @@
     ],
     "risk": "low",
     "sectionDigests": {
-      "057-the-docs-name-what-adopters-derived-by-experiment": "6eddfc56496909ad52704d57b08097278b21fc07c6309c027cc4bf0a68a69e03",
+      "057-the-docs-name-what-adopters-derived-by-experiment": "c5598145b2b4d178be0a3bc1c160d75dad7d5d9110d512aa40951db4abeb8043",
       "1-purpose": "f73fd5cfcca618156b53bbb44776311e260912c2e10ec89b220e2903aff60c6a",
       "2-territory": "f295f82d3eb904302856f2104071e83c89a2f6d022e5271c266a5b827d26c08f",
       "3-1-docs-specify-first-md": "3d6603667c59fb7c812fb8c88fe66a4390816c8dd9c2fe786fabcabbefa0566c",
@@ -53,7 +53,8 @@
       "3-4-nothing-mechanical-changes": "aaa41eb1c556344adf952507b5d1cef4acadcce7658666e53974816fd3c0f0ed",
       "3-behavior": "91463641011c897594eecbb0e9c7ff33ee9793ab4cb8e9001ab21757ab40612a",
       "4-out-of-scope": "711247b1db2afdc115705f1ee9d8640aa09e72383f23f36af607b6e5478c6959",
-      "5-verification": "7c8c439a41cbd036892eb13b3da2dd0fb1a6da414e0c0fc73fea026c26c202f8"
+      "5-verification": "7c8c439a41cbd036892eb13b3da2dd0fb1a6da414e0c0fc73fea026c26c202f8",
+      "decisions": "43f4f342c66ca7864466cd720ac39ad2b50d1923088c9fd5a9b0fe2d4fe3c264"
     },
     "sectionHeadings": [
       "057: The docs name what adopters derived by experiment",
@@ -65,6 +66,7 @@
       "3.3 The 037 migration note",
       "3.4 Nothing mechanical changes",
       "4. Out of scope",
+      "Decisions",
       "5. Verification"
     ],
     "specPath": "specs/057-the-docs-name-what-adopters-derived/spec.md",
@@ -72,6 +74,6 @@
     "summary": "Three documentation gaps the audit measured, each with a named victim. There is no page for specify-first adoption, which is how three of the four governed repositories work, so each of them independently derived the guarded Makefile, the CI manifest probe, `implementation: n-a` for record specs, and the fact that two hundred and forty-eight W-001 warnings is the defined state rather than a backlog. Two interactions are documented nowhere and were found by experiment: a path can be on the coupling bypass floor and simultaneously a hashed input, and a trailing-slash directory unit in `establishes` satisfies ownership recursively. And spec 034 changed `attest`'s stdout, which claude-observatory regexes in two places, with no migration note. This spec writes the page and the three paragraphs.\n",
     "title": "The docs name what adopters derived by experiment"
   },
-  "shardHash": "501fe8b87a3e91232d28dbfa7da758b823fe96f427da9e5ea5b7df4602ad4ceb",
+  "shardHash": "d2e7a9bfa04e54f666602cf8b8dd42514ba2696655a615481b939813e3635b6c",
   "specVersion": "1.11.0"
 }
