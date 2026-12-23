@@ -279,6 +279,14 @@ the tests and scripts of 148 (#394), 149 (#396), 150 (#397) and 154 (#398).
 Verification block's version literals follow the bump. Published 0.27.0 is not
 recut.
 
+**D-8 (2026-12-23, the runbook says what later specs require).** The checklist
+item of §3.3 still told a maintainer to set `>=<version>` and promised exit 3.
+Two approved specs had changed both: 156 §3.3 makes the pin of this repository
+exact, and 132 makes the refusal exit 2. The item now says so. It also names
+`pins.spec_spine` in `.statecraft/environment.json`, which moves with the pin,
+and a second item gives the order 208 §3.2 records: the release exists before
+the bump merges. No rule changes here.
+
 ## Verification
 
 > **Superseded acceptance (2026-09-27).** This block no longer runs.
