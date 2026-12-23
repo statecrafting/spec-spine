@@ -526,6 +526,12 @@ reads the repository), stamped on the read axis with this spec's schema, and
 `experimental` while this spec is a draft (162 §3.8). 162 §3.15's counts move
 with it.
 
+**D-9 (2026-12-23, #565 item 8): the guide shows a test declaration.** §3.3
+expected `test` targets to resolve with no change here once a resolver spec
+added them. Spec 163 did, and `docs/traceability.md` still called every one
+unsupported. It now names the selector forms that resolve. The issue's other
+proposal, relations derived from `verify:cli`, stays ruled out by §3.5.
+
 ## Verification
 
 Each named test target fails before the build, because it does not exist while
