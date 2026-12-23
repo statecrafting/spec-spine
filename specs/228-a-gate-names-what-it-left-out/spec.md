@@ -1,7 +1,7 @@
 ---
 id: "228-a-gate-names-what-it-left-out"
 title: "A gate names what it left out"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-22"
 implementation: complete
@@ -126,6 +126,12 @@ The first build put them in `stale`, which `resolve-derived` and other callers
 read as data. 141's test caught it. That test reads the printed report, whose
 line 3.2 changes on purpose, so it now asserts the new line and that `stale`
 is unchanged.
+
+**2026-12-22: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through the owner's approval of the
+`review-exception` environment on this pull request's run, which the gate
+enforces and which is the ratification of record. This entry records that
+mechanism; it is not itself evidence of the approval.
 
 ## Verification
 

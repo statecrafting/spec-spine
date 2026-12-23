@@ -81,8 +81,8 @@
       }
     ],
     "specId": "228-a-gate-names-what-it-left-out",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "1966bab7f3f1f638162e7c00db1600c84b56141497c44430acb0938fd7a25fd2"
+  "shardHash": "998c0a2e56a57885a1ec7b67bc308291447a2fd3da71a44ddb437de7ac992a32"
 }
