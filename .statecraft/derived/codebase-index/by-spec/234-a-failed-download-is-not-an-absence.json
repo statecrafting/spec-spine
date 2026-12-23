@@ -45,8 +45,8 @@
       }
     ],
     "specId": "234-a-failed-download-is-not-an-absence",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "951172c8340fb05a4dca939540468f339d7d5e943e86eb57a5f0a14c6aab51e7"
+  "shardHash": "e74d835f2d3c93ae09df38fbc9d695fb49513f69b5f0cb8ef334ba1d298b479f"
 }

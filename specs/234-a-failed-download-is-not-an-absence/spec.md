@@ -1,7 +1,7 @@
 ---
 id: "234-a-failed-download-is-not-an-absence"
 title: "A failed download is not an absence, and an install lock ends with its holder"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-23"
 implementation: complete
@@ -74,6 +74,12 @@ that is not empty and not `0` MUST force the policy `never` as `1` does.
 **D-1 (2026-12-23): 403 fails.** Some servers answer 403 for a file that does not
 exist, but GitHub also answers it for a rate limit. A wrong failure is visible
 and can be repeated. A lock with a target missing is neither.
+
+**2026-12-23: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through the owner's approval of the
+`review-exception` environment on this pull request's run, which the gate
+enforces and which is the ratification of record. This entry records that
+mechanism; it is not itself evidence of the approval.
 
 ## Verification
 
