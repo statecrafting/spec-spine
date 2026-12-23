@@ -975,7 +975,8 @@ struct GateCall {
     job_if: Option<String>,
     step_if: Option<String>,
     env: BTreeMap<String, String>,
-    /// `continue-on-error` on the step or on its job.
+    /// `continue-on-error` on the step or on its job, unless it is a literal
+    /// `false`: an expression decides at run time, so it counts as may-fail.
     may_fail: bool,
 }
 
@@ -1005,8 +1006,11 @@ fn managed_gate_calls(yaml: &str) -> BTreeMap<String, Vec<GateCall>> {
                         .flatten()
                         .filter_map(|(k, v)| Some((k.as_str()?.into(), v.as_str()?.into())))
                         .collect(),
-                    may_fail: step.get("continue-on-error").is_some()
-                        || job.get("continue-on-error").is_some(),
+                    may_fail: [step, job].into_iter().any(|v| {
+                        v.get("continue-on-error").is_some_and(|c| {
+                            !matches!(c, spec_spine_types::yaml::YamlValue::Bool(false))
+                        })
+                    }),
                 });
             }
         }
@@ -1049,6 +1053,28 @@ fn the_one_gate_definition_serves_both_legs_through_explicit_controls() {
         if job == "governance" {
             assert_eq!(call.job_if.as_deref(), Some(NOT_PUSH), "{mode}");
         }
+    }
+
+    // The reading of `continue-on-error` itself, in each place and form.
+    for (step, job, may_fail) in [
+        ("", "", false),
+        (
+            "continue-on-error: false",
+            "continue-on-error: false",
+            false,
+        ),
+        ("continue-on-error: true", "", true),
+        ("", "continue-on-error: true", true),
+        (
+            "continue-on-error: ${{ github.event_name != 'push' }}",
+            "",
+            true,
+        ),
+    ] {
+        let calls = managed_gate_calls(&format!(
+            "jobs:\n  a:\n    {job}\n    steps:\n      - run: sh \"${{STATECRAFT_GATE:?}}\" code\n        {step}\n"
+        ));
+        assert_eq!(calls["code"][0].may_fail, may_fail, "{step:?} {job:?}");
     }
 
     let env = |mode: &str, key: &str| calls[mode][0].env.get(key).cloned().unwrap_or_default();
