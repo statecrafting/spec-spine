@@ -77,7 +77,8 @@ whose bytes no longer match its name is renamed to a sibling
 `<sha256>.quarantined-<n>` and the invocation is refused; `launcher resolve`
 reports the same refusal but leaves the entry in place, because it writes
 nothing. A candidate that answers `launcher --version` is a launcher and is
-refused, exit 4.
+refused, exit 4. One whose answer cannot be had, because the probe did not start
+or a signal ended it, is refused, exit 2.
 
 ### The data root
 
@@ -169,6 +170,8 @@ launcher replaces its process with the engine's; elsewhere it waits and exits
 with the engine's status. The engine's exit status is the invocation's.
 
 The launcher refuses, exit 4, to run when `SPEC_SPINE_LAUNCHED` is already set.
+It sets the variable for the version questions it asks a candidate too, so a
+candidate that leads back to a launcher stops at the second start.
 When it found the repository somewhere other than the working directory (an
 ancestor, or `SPEC_SPINE_REPO`) and no `--repo` was given, it prepends
 `--repo <root>` so the engine judges the repository the launcher chose the

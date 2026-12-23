@@ -65,11 +65,15 @@ pub fn store_dir(data_root: &Path, release: &str, target: &str) -> PathBuf {
     data_root.join("engines").join(release).join(target)
 }
 
+/// Ask a candidate one question. The probe carries `SPEC_SPINE_LAUNCHED`, as the
+/// engine's own run does, so a candidate that reaches a launcher again is refused
+/// at its first start instead of resolving, and probing, itself without end.
 fn run_probe(path: &Path, args: &[&str]) -> io::Result<Output> {
     let mut last = None;
     for _ in 0..20 {
         match Command::new(path)
             .args(args)
+            .env("SPEC_SPINE_LAUNCHED", crate::VERSION)
             .stdin(Stdio::null())
             .stderr(Stdio::null())
             .output()
@@ -86,14 +90,25 @@ fn run_probe(path: &Path, args: &[&str]) -> io::Result<Output> {
     Err(last.unwrap_or_else(|| io::Error::other("probe failed")))
 }
 
-/// Whether `path` is itself a launcher: it answers `launcher --version`.
-pub fn is_launcher(path: &Path) -> bool {
-    run_probe(path, &["launcher", "--version"]).is_ok_and(|o| {
-        o.status.success()
-            && String::from_utf8_lossy(&o.stdout)
-                .trim_start()
-                .starts_with(crate::NAME)
-    })
+/// Whether `path` is itself a launcher: it answers `launcher --version`. A probe
+/// that could not start, or that a signal ended, answered nothing, and "could
+/// not tell" is a refusal, never "no".
+fn is_launcher(path: &Path) -> Res<bool> {
+    let unknown = |why: String| {
+        Failure::refused(format!(
+            "cannot tell whether {} is a launcher, so it is not run: {why}",
+            path.display()
+        ))
+    };
+    let out = run_probe(path, &["launcher", "--version"])
+        .map_err(|e| unknown(format!("`launcher --version` did not start: {e}")))?;
+    if out.status.code().is_none() {
+        return Err(unknown("a signal ended `launcher --version`".into()));
+    }
+    Ok(out.status.success()
+        && String::from_utf8_lossy(&out.stdout)
+            .trim_start()
+            .starts_with(crate::NAME))
 }
 
 /// The release an engine reports for `--version` (the last word of line one).
@@ -152,7 +167,7 @@ fn check_external(
             "the lock's digest for this target",
         ));
     }
-    if is_launcher(path) {
+    if is_launcher(path)? {
         return Err(refuse_launcher(path));
     }
     let reported = reported_release(path)?;
@@ -258,7 +273,7 @@ fn resolve_store(req: &Req<'_>, expected: Option<&str>) -> Res<Found> {
         }
         return Err(Failure::refused(msg));
     }
-    if is_launcher(&path) {
+    if is_launcher(&path)? {
         return Err(refuse_launcher(&path));
     }
     Ok(Found::Engine(Selection {

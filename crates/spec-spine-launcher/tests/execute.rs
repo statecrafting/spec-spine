@@ -180,3 +180,63 @@ fn a_store_entry_that_is_a_launcher_is_refused_with_exit_4() {
     let o = w.cmd(&r).arg("check").output().unwrap();
     assert_eq!(code(&o), 4, "{}", stderr(&o));
 }
+
+/// A wrapper can hide the `launcher` verb and still forward `--version` to a
+/// launcher, which would then ask the wrapper again. The second start is refused.
+/// The wrapper stops by itself after a few starts, so a regression fails this
+/// test instead of filling the process table.
+#[test]
+fn a_candidate_that_reaches_the_launcher_again_is_stopped_at_the_second_start() {
+    let w = World::new();
+    let r = w.repo("r", "=0.28.0");
+    let log = w.path("starts.txt");
+    let wrapper = w.path("wrapper/spec-spine");
+    write_exec(
+        &wrapper,
+        &format!(
+            "#!/bin/sh\necho \"$*\" >> '{log}'\nif [ \"$(wc -l < '{log}')\" -gt 6 ]; then exit 9; fi\nif [ \"$1\" = launcher ]; then exit 3; fi\nexec '{LAUNCHER}' \"$@\"\n",
+            log = log.display()
+        ),
+    );
+    let o = w
+        .cmd(&r)
+        .env("SPEC_SPINE_ENGINE", &wrapper)
+        .arg("check")
+        .output()
+        .unwrap();
+    assert_eq!(code(&o), 2, "{}", stderr(&o));
+    assert_eq!(read_kv(&log), ["launcher --version", "--version"]);
+}
+
+/// "Could not tell" is not "no": a candidate whose probe cannot start, or dies
+/// by a signal, is refused by every rule before anything else is asked of it.
+#[test]
+fn a_candidate_whose_launcher_probe_does_not_answer_is_refused() {
+    use std::os::unix::fs::PermissionsExt;
+    let killed =
+        "#!/bin/sh\nif [ \"$1\" = launcher ]; then kill -9 $$; fi\necho 'spec-spine 0.28.0'\n";
+    for (contents, mode) in [(killed, 0o755), (&*stub("0.28.0", "x"), 0o644)] {
+        let w = World::new();
+        let r = w.repo("r", "=0.28.0");
+        let over = w.path("over/spec-spine");
+        write_exec(&over, contents);
+        let digest = w.store_engine("0.28.0", contents);
+        let stored = w.entry_dir("0.28.0", &digest).join("spec-spine");
+        for p in [&over, &stored] {
+            fs::set_permissions(p, fs::Permissions::from_mode(mode)).unwrap();
+        }
+        for named in [Some(&over), None] {
+            let mut c = w.cmd(&r);
+            if let Some(p) = named {
+                c.env("SPEC_SPINE_ENGINE", p);
+            }
+            let o = c.arg("check").output().unwrap();
+            assert_eq!(code(&o), 2, "{mode:o} {named:?}: {}", stderr(&o));
+            assert!(
+                stderr(&o).contains("cannot tell whether"),
+                "{mode:o} {named:?}: {}",
+                stderr(&o)
+            );
+        }
+    }
+}

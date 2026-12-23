@@ -432,6 +432,18 @@ Windows but run only on Unix (`#![cfg(unix)]`). The Windows wait-and-return
 execution path (D-13h) has no fixture yet; one is follow-up work, not part of
 this acceptance.
 
+**D-17 (2026-12-23, review after the merge of #417): the probes cannot recurse
+either.** §3.6 says the launcher cannot recurse. The engine's run carries
+`SPEC_SPINE_LAUNCHED`, but the two `--version` questions asked of a candidate did
+not, so one check, whether the candidate is a launcher, was all that stopped it.
+A wrapper that hides the `launcher` verb and forwards `--version` got past that
+check, and each start asked the next. The probes now carry the variable, and the
+second start is refused.
+
+§3.6 did not say what a probe with no answer means. It was read as "not a
+launcher". A probe that does not start, or that a signal ends, is now a refusal
+(exit 2): the launcher runs no file it could not ask.
+
 ## Verification
 
 The `V-1` inputs are the three test files below. They use stub engines of two
