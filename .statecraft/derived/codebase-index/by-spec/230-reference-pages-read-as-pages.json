@@ -239,8 +239,8 @@
       }
     ],
     "specId": "230-reference-pages-read-as-pages",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "b0653e9911de790e05e965a4042f6f65adfecd77aa5416f99a192813be7b907e"
+  "shardHash": "f211ba8361f562363485b0d086a37ecbd7f08bc4b1c30204dd779c6011d0587d"
 }
