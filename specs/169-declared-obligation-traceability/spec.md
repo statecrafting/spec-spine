@@ -532,6 +532,33 @@ added them. Spec 163 did, and `docs/traceability.md` still called every one
 unsupported. It now names the selector forms that resolve. The issue's other
 proposal, relations derived from `verify:cli`, stays ruled out by §3.5.
 
+**D-10 (2026-12-23, review after the merge of #437): what the read got wrong.**
+The last five heads of #437 were never reviewed. A review on 2026-12-23 found
+these against §3.1, §3.4 and §3.6, each reproduced before it was fixed:
+
+- A unit with several locations read `resolved` when one claim held them all.
+  Every form that names it now reads `ambiguous`, an owned-unit selector too.
+- A directory member that a link takes outside its directory refused the whole
+  read. It is `unresolved`, and the other relations are reported.
+- An obligation selector on a withdrawn obligation read `unresolved`. It is
+  `withdrawn`, as an invariant target is.
+- One documentation target had several identities, so `V-046` missed the
+  duplicate. The identity now drops a default `projection` and a unit's
+  `planned`, and spells a path as spec 155's resolver reads it.
+- An empty target `spec` compiled into a shard its own schema refuses. It is
+  `V-044`.
+- A control character in a target could print a line of its own in the human
+  form. It is shown escaped, as are the Unicode line and paragraph separators
+  and the bidirectional controls.
+
+This spec was silent on a stale registry, which D-5 settles only for the index.
+The read now refuses one as stale (exit 1), as spec 155 does: the declarations,
+their sources and their withdrawals all come from it, so no state is sound. The
+symbol resolver is built once for a read instead of once for each target.
+
+One difference stays: a file that is not UTF-8 reads `unsupported`, unless it is
+too large for any request to read, when it is bound unread (D-5).
+
 ## Verification
 
 Each named test target fails before the build, because it does not exist while

@@ -127,6 +127,29 @@ pub enum RegistryQuery {
     },
 }
 
+/// The Unicode `Bidi_Control` set, which reorders text on screen.
+fn is_bidi_control(c: char) -> bool {
+    matches!(
+        c,
+        '\u{061c}' | '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}'
+    )
+}
+
+/// One relation is one line, read in the order it is written: a control
+/// character, a Unicode line or paragraph separator, or a bidirectional control
+/// that an author wrote in a target is shown escaped.
+fn one_line(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') || is_bidi_control(c) {
+            out.extend(c.escape_default());
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
 /// Returns `0` on success; `NotFound`/parse/schema errors propagate to the
 /// caller's exit-code mapping.
 pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
@@ -391,6 +414,8 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
                 obligation: obligation.clone(),
                 state,
             };
+            // Spec 169 D-10: a stale registry is refused, unlike `show`.
+            let registry = spec_spine_core::fresh_committed_registry(&cfg, repo)?;
             let index = spec_spine_core::committed_index_if_fresh(&cfg, repo)?;
             let report =
                 spec_spine_core::traceability(&cfg, repo, &registry, index.as_ref(), &request)?;
@@ -400,7 +425,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
                 outln!("(no declarations)");
             } else {
                 for r in &report.relations {
-                    outln!(
+                    let line = format!(
                         "{:<11}  {}  {} {} -> {}{}",
                         r.state.as_str(),
                         r.identity,
@@ -412,6 +437,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
                             .map(|d| format!("  ({d})"))
                             .unwrap_or_default()
                     );
+                    outln!("{}", one_line(&line));
                 }
             }
         }

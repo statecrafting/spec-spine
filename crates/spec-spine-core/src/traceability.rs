@@ -92,12 +92,31 @@ fn compact<T: serde::Serialize>(value: &T) -> Result<String, Error> {
     serde_json::to_string(&value).map_err(|e| Error::Internal(e.to_string()))
 }
 
-/// A selector's canonical JSON without `required`, which is a request
-/// concern of spec 155 and never part of a target's identity.
+/// A selector's canonical JSON, one spelling per target (D-4, D-10). Dropped:
+/// `required`, a request concern of spec 155; `projection` when it is the
+/// default; and a unit's `planned`. A path is spelled as spec 155's resolver
+/// reads it, without empty or `.` components. A unit's own path is left as
+/// written: a unit binds only as its spec claims it, so another spelling is
+/// another target, and it does not resolve.
 fn selector_json(selector: &ContentSelector) -> Result<String, Error> {
     let mut value = serde_json::to_value(selector).map_err(|e| Error::Internal(e.to_string()))?;
     if let Some(map) = value.as_object_mut() {
         map.remove("required");
+        if map.get("projection").and_then(|p| p.as_str()) == Some("full") {
+            map.remove("projection");
+        }
+        if let Some(unit) = map.get_mut("unit").and_then(|u| u.as_object_mut()) {
+            unit.remove("planned");
+        }
+        for key in ["path", "directory", "member"] {
+            if let Some(serde_json::Value::String(path)) = map.get_mut(key) {
+                *path = path
+                    .split('/')
+                    .filter(|c| !c.is_empty() && *c != ".")
+                    .collect::<Vec<_>>()
+                    .join("/");
+            }
+        }
     }
     compact(&value)
 }
@@ -167,6 +186,15 @@ pub(crate) fn validate_local(spec_path: &str, fm: &Frontmatter, out: &mut Vec<Vi
                  not allow",
                 decl.id,
                 decl.relation.as_str(),
+                decl.target.kind_str()
+            )));
+        }
+        if let TraceTarget::Unit { spec, .. } | TraceTarget::Interface { spec, .. } = &decl.target
+            && spec.trim().is_empty()
+        {
+            out.push(at(format!(
+                "traceability '{}' names a '{}' target with an empty spec",
+                decl.id,
                 decl.target.kind_str()
             )));
         }
@@ -304,6 +332,9 @@ struct Inputs<'a> {
     repo_root: &'a Path,
     registry: &'a Registry,
     index: Option<&'a CodebaseIndex>,
+    /// Built by the first target that needs it, and shared by the rest.
+    #[cfg(feature = "symbol-resolution")]
+    resolver: std::cell::OnceCell<crate::symbols::Resolver>,
 }
 
 /// Resolve every declared relation in `registry` (§3.5, §3.6), filtered by
@@ -341,6 +372,8 @@ pub fn traceability(
         repo_root,
         registry,
         index,
+        #[cfg(feature = "symbol-resolution")]
+        resolver: std::cell::OnceCell::new(),
     };
     let mut relations = Vec::new();
     for record in &registry.specs {
@@ -555,30 +588,12 @@ fn resolve_unit(inputs: &Inputs<'_>, spec: &str, unit: &Unit) -> Resolution {
         );
     };
     let subject = unit.subject();
-    let entries: Vec<&spec_spine_types::ResolvedUnit> = index
-        .traceability
-        .mappings
-        .iter()
-        .filter(|m| m.spec_id == record.id)
-        .flat_map(|m| &m.resolved_units)
-        .filter(|r| r.ownership && r.unit.subject() == subject)
-        .collect();
-    if entries.is_empty() {
+    let Some(bound) = unit_locations(index, &record.id, &subject) else {
         return (
             TraceState::Unresolved,
             Some(format!("'{}' does not claim this unit", record.id)),
         );
-    }
-    let bound: BTreeSet<Vec<Located>> = entries
-        .iter()
-        .filter(|r| !r.locations.is_empty())
-        .map(|r| {
-            r.locations
-                .iter()
-                .map(|l| (l.file.clone(), l.span.map(|s| (s.start_line, s.end_line))))
-                .collect()
-        })
-        .collect();
+    };
     match bound.len() {
         0 => (
             TraceState::Unresolved,
@@ -599,6 +614,27 @@ fn resolve_unit(inputs: &Inputs<'_>, spec: &str, unit: &Unit) -> Resolution {
             )),
         ),
     }
+}
+
+/// Every distinct location the index binds this claim to, or `None` when the
+/// spec does not claim it. Two edges claiming one unit share its locations; one
+/// claim may bind several, which is as ambiguous as two claims that differ.
+fn unit_locations(index: &CodebaseIndex, spec: &str, subject: &Unit) -> Option<BTreeSet<Located>> {
+    let mut entries = index
+        .traceability
+        .mappings
+        .iter()
+        .filter(|m| m.spec_id == spec)
+        .flat_map(|m| &m.resolved_units)
+        .filter(|r| r.ownership && r.unit.subject() == *subject)
+        .peekable();
+    entries.peek()?;
+    Some(
+        entries
+            .flat_map(|r| &r.locations)
+            .map(|l| (l.file.clone(), l.span.map(|s| (s.start_line, s.end_line))))
+            .collect(),
+    )
 }
 
 fn unit_is_planned(record: &SpecRecord, subject: &Unit) -> bool {
@@ -662,11 +698,40 @@ fn resolve_selector(inputs: &Inputs<'_>, selector: &ContentSelector) -> Result<R
             )),
         ));
     }
+    // Spec 155 does not select a withdrawn obligation and calls it missing;
+    // here it is a tombstone, as an invariant target's is (§3.6).
+    if let ContentSelector::Obligation { obligation, .. } = selector
+        && lookup_obligation(inputs.registry, obligation).is_some_and(|o| o.withdrawn)
+    {
+        return Ok((
+            TraceState::Withdrawn,
+            Some(format!("obligation '{obligation}' is withdrawn")),
+        ));
+    }
+    #[cfg(feature = "symbol-resolution")]
+    let resolver = match (selector, inputs.index) {
+        (
+            ContentSelector::Symbol { .. }
+            | ContentSelector::Module { .. }
+            | ContentSelector::Test { .. },
+            Some(index),
+        ) => Some(inputs.resolver.get_or_init(|| {
+            crate::symbols::build_resolver(
+                inputs.repo_root,
+                &index.packages,
+                &inputs.cfg.index.resolver_exclusions,
+                &inputs.cfg.layout,
+            )
+        })),
+        _ => None,
+    };
     let bound = match crate::content::bind_selector(
         inputs.cfg,
         inputs.repo_root,
         inputs.registry,
         inputs.index,
+        #[cfg(feature = "symbol-resolution")]
+        resolver,
         selector,
     ) {
         Ok(bound) => bound,
@@ -684,11 +749,24 @@ fn resolve_selector(inputs: &Inputs<'_>, selector: &ContentSelector) -> Result<R
         {
             return Ok((TraceState::Ambiguous, Some(m)));
         }
+        // A member outside its named directory, through a link: nothing binds
+        // under that directory. One relation's state, not a refusal of every
+        // other relation in the read (§3.6).
+        Err(Error::Refused(m)) if matches!(selector, ContentSelector::DirectoryMember { .. }) => {
+            return Ok((TraceState::Unresolved, Some(m)));
+        }
         Err(Error::Usage(m)) => return Ok((TraceState::Unresolved, Some(m))),
         Err(e) => return Err(e),
     };
     Ok(match bound {
         Ok(()) => (TraceState::Resolved, None),
+        // Spec 155 reads one location, so it calls several unsupported. The
+        // form is supported here, and it binds more than one target (§3.6).
+        Err((ContentOmissionReason::UnsupportedSelector, m))
+            if owned_unit_binds_several(inputs, selector) =>
+        {
+            (TraceState::Ambiguous, Some(m))
+        }
         Err((ContentOmissionReason::MissingContent, m)) => (TraceState::Unresolved, Some(m)),
         Err((ContentOmissionReason::ItemExceedsByteBudget, _)) => (TraceState::Resolved, None),
         Err((
@@ -701,6 +779,14 @@ fn resolve_selector(inputs: &Inputs<'_>, selector: &ContentSelector) -> Result<R
             m,
         )) => (TraceState::Unsupported, Some(m)),
     })
+}
+
+fn owned_unit_binds_several(inputs: &Inputs<'_>, selector: &ContentSelector) -> bool {
+    let (ContentSelector::OwnedUnit { spec, unit, .. }, Some(index)) = (selector, inputs.index)
+    else {
+        return false;
+    };
+    unit_locations(index, spec, &unit.subject()).is_some_and(|l| l.len() > 1)
 }
 
 /// The spec a selector names, if it names one.
@@ -729,10 +815,20 @@ pub fn traceability_json(
     let request: TraceabilityRequest = serde_json::from_str(request_json)
         .map_err(|e| Error::Usage(format!("invalid traceability request: {e}")))?;
     let root = Path::new(repo_root);
-    let registry = crate::load_committed_registry(&cfg, root)?;
+    let registry = fresh_committed_registry(&cfg, root)?;
     let index = committed_index_if_fresh(&cfg, root)?;
     let report = traceability(&cfg, root, &registry, index.as_ref(), &request)?;
     read_document(&report, Versioning::Stamp)
+}
+
+/// The committed registry, refused as stale when a spec has moved since it was
+/// compiled (D-10). The declarations, their sources and their withdrawals all
+/// come from it, so no state read from a stale one can be trusted.
+pub fn fresh_committed_registry(cfg: &Config, repo_root: &Path) -> Result<Registry, Error> {
+    match crate::check_registry_freshness(cfg, repo_root)? {
+        crate::Freshness::Fresh => crate::load_committed_registry(cfg, repo_root),
+        crate::Freshness::Stale { expected, actual } => Err(Error::Stale { expected, actual }),
+    }
 }
 
 /// The committed index, or `None` when it is stale or absent, so a unit

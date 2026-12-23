@@ -10,7 +10,7 @@ use spec_spine_core::{
     Versioning, compile, index, parse_traceability_report, read_document, traceability,
 };
 use spec_spine_types::{
-    CodebaseIndex, Config, REGISTRY_SCHEMA_VERSION, Registry, TRACEABILITY_SCHEMA_VERSION,
+    CodebaseIndex, Config, Error, REGISTRY_SCHEMA_VERSION, Registry, TRACEABILITY_SCHEMA_VERSION,
     TraceRelation, TraceState, TraceabilityRequest,
 };
 
@@ -773,4 +773,201 @@ fn a_selector_naming_a_shared_ordinal_is_ambiguous() {
     let amb = by_id(&r.relations, "t-amb");
     assert_eq!(amb.state, TraceState::Ambiguous, "{:?}", amb.detail);
     assert!(amb.detail.as_deref().unwrap().contains("003-c, 003-d"));
+}
+
+// ---- D-10: what the read got wrong before it was reviewed -----------------
+
+fn relation(id: &str, kind: &str, target: &str) -> String {
+    format!(
+        "  - id: \"{id}\"\n    obligation: \"002#R-9\"\n    relation: {kind}\n    target: {target}\n"
+    )
+}
+
+fn documented(id: &str, selector: &str) -> String {
+    relation(
+        id,
+        "documented-by",
+        &format!("{{ kind: documentation, selector: {selector} }}"),
+    )
+}
+
+/// Every form that names `demo::twice` binds both of its declarations. One
+/// claim holding two locations is as ambiguous as two claims that differ.
+#[cfg(feature = "symbol-resolution")]
+#[test]
+fn a_unit_bound_to_two_locations_is_ambiguous_in_every_form() {
+    let unit = "{ kind: symbol, id: \"demo::twice\" }";
+    let block = [
+        relation(
+            "t-unit",
+            "implemented-by",
+            &format!("{{ kind: unit, spec: \"003\", unit: {unit} }}"),
+        ),
+        relation(
+            "t-local",
+            "produced-by",
+            &format!("{{ kind: interface, role: producer, spec: \"003\", unit: {unit} }}"),
+        ),
+        documented(
+            "t-owned",
+            &format!("{{ kind: owned-unit, spec: \"003\", unit: {unit} }}"),
+        ),
+        documented("t-symbol", unit),
+        relation(
+            "t-once",
+            "implemented-by",
+            "{ kind: unit, spec: \"003\", unit: { kind: symbol, id: \"demo::once\" } }",
+        ),
+    ];
+    let tmp = corpus_with(&one(&block.concat()));
+    let lib = tmp.path().join("src/lib.rs");
+    let text = fs::read_to_string(&lib).unwrap();
+    fs::write(&lib, format!("{text}pub fn once() {{}}\n")).unwrap();
+    // The same claim twice, by two edges, is one target.
+    write_spec(
+        tmp.path(),
+        "003-c",
+        "establishes:\n  - { kind: symbol, id: \"demo::twice\" }\n  - { kind: symbol, id: \"demo::once\" }\nextends:\n  - { spec: \"001-a\", unit: { kind: symbol, id: \"demo::once\" }, nature: additive }\n",
+    );
+    let r = report(tmp.path(), &TraceabilityRequest::default());
+    for id in ["t-unit", "t-local", "t-owned", "t-symbol"] {
+        assert_eq!(by_id(&r.relations, id).state, TraceState::Ambiguous, "{id}");
+    }
+    assert_eq!(by_id(&r.relations, "t-once").state, TraceState::Resolved);
+}
+
+/// A member that leaves its directory through a link is that relation's
+/// state. It does not refuse the relations beside it.
+#[cfg(unix)]
+#[test]
+fn a_member_outside_its_directory_does_not_stop_the_read() {
+    let tmp = corpus_with(&one(&[
+        documented(
+            "t-linked",
+            "{ kind: directory-member, directory: \"docs/d\", member: \"l.md\" }",
+        ),
+        documented("t-doc", "{ kind: file, path: \"docs/a.md\" }"),
+    ]
+    .concat()));
+    fs::create_dir_all(tmp.path().join("docs/d")).unwrap();
+    std::os::unix::fs::symlink("../a.md", tmp.path().join("docs/d/l.md")).unwrap();
+    let r = report(tmp.path(), &TraceabilityRequest::default());
+    let linked = by_id(&r.relations, "t-linked");
+    assert_eq!(linked.state, TraceState::Unresolved);
+    assert!(
+        linked
+            .detail
+            .as_deref()
+            .unwrap()
+            .contains("leaves its named directory")
+    );
+    assert_eq!(by_id(&r.relations, "t-doc").state, TraceState::Resolved);
+}
+
+/// A link that leaves the repository refuses the read, whether or not a
+/// relation names it: the read checks once, before it binds anything.
+#[cfg(unix)]
+#[test]
+fn a_link_leaving_the_repository_refuses_the_read() {
+    let outside = tempfile::tempdir().unwrap();
+    fs::write(outside.path().join("o.md"), "# Outside\n").unwrap();
+    for named in ["docs/out.md", "docs/a.md"] {
+        let tmp = corpus_with(&one(&documented(
+            "t-doc",
+            &format!("{{ kind: file, path: \"{named}\" }}"),
+        )));
+        let (reg, idx) = registry_and_index(tmp.path());
+        std::os::unix::fs::symlink(outside.path().join("o.md"), tmp.path().join("docs/out.md"))
+            .unwrap();
+        let request = TraceabilityRequest::default();
+        let read = traceability(&Config::default(), tmp.path(), &reg, Some(&idx), &request);
+        let error = read.unwrap_err();
+        assert!(matches!(error, Error::Refused(_)), "{named}: {error}");
+    }
+}
+
+#[test]
+fn a_withdrawn_obligation_is_withdrawn_as_documentation_too() {
+    let tmp = corpus_with(&one(&[
+        documented("t-gone", "{ kind: obligation, obligation: \"001#R-2\" }"),
+        documented("t-live", "{ kind: obligation, obligation: \"001#R-1\" }"),
+        documented("t-none", "{ kind: obligation, obligation: \"001#R-7\" }"),
+    ]
+    .concat()));
+    let r = report(tmp.path(), &TraceabilityRequest::default());
+    assert_eq!(by_id(&r.relations, "t-gone").state, TraceState::Withdrawn);
+    assert_eq!(by_id(&r.relations, "t-live").state, TraceState::Resolved);
+    assert_eq!(by_id(&r.relations, "t-none").state, TraceState::Unresolved);
+}
+
+#[test]
+fn two_spellings_of_one_documentation_target_are_duplicates() {
+    let pairs = [
+        (
+            "{ kind: file, path: \"docs/a.md\" }",
+            "{ kind: file, path: \"./docs//a.md\" }",
+        ),
+        (
+            "{ kind: file, path: \"docs/a.md\" }",
+            "{ kind: file, path: \"docs/a.md\", projection: full }",
+        ),
+        (
+            "{ kind: owned-unit, spec: \"001\", unit: \"src/later.rs\" }",
+            "{ kind: owned-unit, spec: \"001\", unit: { kind: file, path: \"src/later.rs\", planned: true } }",
+        ),
+        (
+            "{ kind: directory-member, directory: \"docs\", member: \"a.md\" }",
+            "{ kind: directory-member, directory: \"docs/\", member: \"./a.md\" }",
+        ),
+    ];
+    for (a, b) in pairs {
+        refused(
+            &one(&[documented("t-1", a), documented("t-2", b)].concat()),
+            "V-046",
+            "t-2",
+        );
+    }
+    // A projection that is not the default is another target.
+    let differ = violations(&one(&[
+        documented("t-1", "{ kind: spec, spec: \"001\" }"),
+        documented("t-2", "{ kind: spec, spec: \"001\", projection: body }"),
+    ]
+    .concat()));
+    assert!(differ.is_empty(), "{differ:?}");
+}
+
+/// A unit binds only as its spec claims it, so a second spelling of its path is
+/// a second target, which does not resolve, and never a duplicate.
+#[test]
+fn another_spelling_of_a_units_path_is_another_target() {
+    let tmp = corpus_with(&one(&[
+        documented(
+            "t-1",
+            "{ kind: owned-unit, spec: \"001\", unit: \"src/lib.rs\" }",
+        ),
+        documented(
+            "t-2",
+            "{ kind: owned-unit, spec: \"001\", unit: \"./src/lib.rs\" }",
+        ),
+    ]
+    .concat()));
+    let r = report(tmp.path(), &TraceabilityRequest::default());
+    assert_eq!(by_id(&r.relations, "t-1").state, TraceState::Resolved);
+    assert_eq!(by_id(&r.relations, "t-2").state, TraceState::Unresolved);
+}
+
+#[test]
+fn an_empty_target_spec_is_refused_as_its_schema_refuses_it() {
+    for (kind, target) in [
+        (
+            "implemented-by",
+            "{ kind: unit, spec: \"\", unit: \"src/lib.rs\" }",
+        ),
+        (
+            "produced-by",
+            "{ kind: interface, role: producer, spec: \"\", unit: \"src/lib.rs\" }",
+        ),
+    ] {
+        refused(&one(&relation("t-1", kind, target)), "V-044", "empty spec");
+    }
 }

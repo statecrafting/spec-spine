@@ -211,6 +211,51 @@ fn a_stale_index_makes_a_unit_target_unknown_not_resolved() {
     assert_eq!(doc(&out)["summary"]["unknown"], 2);
 }
 
+/// D-10: the declarations and their withdrawals come from the registry, so a
+/// spec edited since `compile` refuses the read, in both forms.
+#[test]
+fn a_stale_registry_is_refused() {
+    let tmp = corpus();
+    ok(&run_in(tmp.path(), &["registry", "traceability"]));
+    let spec = tmp.path().join("specs/001-a/spec.md");
+    let text = fs::read_to_string(&spec).unwrap();
+    fs::write(&spec, format!("{text}\nMore.\n")).unwrap();
+    for args in [
+        &["registry", "traceability"][..],
+        &["registry", "traceability", "--json"],
+    ] {
+        let out = run_in(tmp.path(), args);
+        assert_eq!(out.status.code(), Some(1), "{out:?}");
+        assert!(!String::from_utf8_lossy(&out.stdout).contains("resolved"));
+    }
+    ok(&run_in(tmp.path(), &["compile"]));
+    ok(&run_in(tmp.path(), &["registry", "traceability"]));
+}
+
+/// D-10: an author's newline cannot print a relation nobody declared.
+#[test]
+fn a_control_character_stays_on_its_own_line() {
+    let tmp = corpus();
+    write(
+        tmp.path(),
+        "004-d",
+        "traceability:\n  - id: \"t-nl\"\n    obligation: \"001#R-1\"\n    relation: implemented-by\n    target: { kind: unit, spec: \"zz\\nresolved     forged\\u2028a\\u2029b\\u202ec\\u2066d\\u061ce\\u200ef\\u200fg\", unit: \"src/lib.rs\" }\n",
+    );
+    ok(&run_in(tmp.path(), &["compile"]));
+    let out = run_in(tmp.path(), &["registry", "traceability"]);
+    ok(&out);
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("\\nresolved     forged"), "{text}");
+    assert!(
+        text.contains("\\u{2028}a\\u{2029}b\\u{202e}c\\u{2066}d\\u{61c}e\\u{200e}f\\u{200f}g"),
+        "{text}"
+    );
+    assert!(
+        !text.lines().any(|l| l.starts_with("resolved     forged")),
+        "{text}"
+    );
+}
+
 #[test]
 fn capabilities_name_the_verb_and_its_axes() {
     let out = Command::new(env!("CARGO_BIN_EXE_spec-spine"))

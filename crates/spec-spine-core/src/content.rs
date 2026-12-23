@@ -186,32 +186,20 @@ pub fn selected_content(
 /// Bind one selector structurally, through the resolver [`selected_content`]
 /// uses, without a snapshot, a budget, or any content leaving this function
 /// (spec 169 §3.5). `Ok(Ok(()))` binds; `Ok(Err(..))` carries the omission
-/// reason a request would have reported. The caller supplies the committed
-/// registry, and the committed index when the selector needs one.
+/// reason a request would have reported. `traceability()`, the only caller, has
+/// refused links leaving the repository before it binds anything. It supplies
+/// the committed registry, and the committed index and the symbol resolver when
+/// the selector needs them: one resolver serves a whole read, because building
+/// it parses every indexed source file.
 pub(crate) fn bind_selector(
     cfg: &Config,
     repo_root: &Path,
     registry: &spec_spine_types::Registry,
     index: Option<&spec_spine_types::CodebaseIndex>,
+    #[cfg(feature = "symbol-resolution")] resolver: Option<&crate::symbols::Resolver>,
     selector: &ContentSelector,
 ) -> Result<Result<(), (ContentOmissionReason, String)>, Error> {
-    crate::pathutil::refuse_links_leaving(cfg, repo_root)?;
     let root_real = fs::canonicalize(repo_root).map_err(|error| Error::Io(error.to_string()))?;
-    #[cfg(feature = "symbol-resolution")]
-    let resolver = match (selector, index) {
-        (
-            ContentSelector::Symbol { .. }
-            | ContentSelector::Module { .. }
-            | ContentSelector::Test { .. },
-            Some(idx),
-        ) => Some(crate::symbols::build_resolver(
-            repo_root,
-            &idx.packages,
-            &cfg.index.resolver_exclusions,
-            &cfg.layout,
-        )),
-        _ => None,
-    };
     let context = SelectorContext {
         cfg,
         root: repo_root,
@@ -222,7 +210,7 @@ pub(crate) fn bind_selector(
         // more than a request could.
         max_bytes: 1_048_576,
         #[cfg(feature = "symbol-resolution")]
-        resolver: resolver.as_ref(),
+        resolver,
     };
     let projection = selector.projection(ContentProjection::Full);
     let (_, selected) = resolve_selector(&context, selector, projection)?;

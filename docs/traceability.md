@@ -97,16 +97,17 @@ canonical target identity, and one state:
 | State | Meaning |
 |---|---|
 | `resolved` | The target binds to exactly one structural target. |
-| `unresolved` | The form is supported, and nothing binds (a missing file, a planned unit not yet written, a unit the named spec does not claim, an obligation that is not an invariant). |
-| `ambiguous` | The form binds more than one target (for example a symbol declared twice). |
+| `unresolved` | The form is supported, and nothing binds (a missing file, a directory member that a link takes outside its directory, a planned unit not yet written, a unit the named spec does not claim, an obligation that is not an invariant). |
+| `ambiguous` | The form binds more than one target (for example a symbol declared twice, named directly or through the spec that claims it). |
 | `unsupported` | The form is outside the resolver's matrix (for example a test in a package whose `Cargo.toml` declares `[[test]]` tables). |
 | `unknown` | Resolution needs an input that is unavailable, such as a fresh committed codebase index for a unit target. |
 | `withdrawn` | The relation, its source, or its target obligation is withdrawn. |
 
 Every state but `resolved` carries a `detail` naming identities only. The read
-exits `0` whatever the states are; filters intersect; an unqualified
+exits `0` whatever the states are, and `1` when a spec has changed since
+`compile`, because the declarations themselves come from the registry; filters intersect; an unqualified
 `--obligation` or an unknown `--state` exits `3`, and an unknown spec exits
-`1`. The JSON form is a read document (read axis `0.11.0`) that also carries
+`1`. The JSON form is a read document (stamped on the read axis) that also carries
 `traceabilityVersion` (`1.0.0`), the document's own axis. A reader accepts any
 `1.x` and refuses another major, and it never downcasts an unknown state. A
 new relation kind, target kind, or state is a new major, so a `1.x` reader never
