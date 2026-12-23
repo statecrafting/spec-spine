@@ -146,7 +146,8 @@ that file out of a pull request that changes anything else.
 
 ## Verification
 
-Fails on the tree it is filed on: `scripts/acceptance-deal.py` does not exist.
+Every line fails without this change except the last, whose suite existed and
+gains the three regressions.
 
 ```verify:cli
 # 3.1, 3.3: every spec in the corpus is dealt once, in corpus order.
