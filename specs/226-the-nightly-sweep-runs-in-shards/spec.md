@@ -1,7 +1,7 @@
 ---
 id: "226-the-nightly-sweep-runs-in-shards"
 title: "The nightly sweep runs in shards"
-status: draft
+status: approved
 kind: "process"
 created: "2026-12-22"
 implementation: complete
@@ -237,6 +237,18 @@ that run's `affected-by` to `all`: it proved 225 specs asked once, and refused
 with 56 named when one shard's report was removed. The workflow itself cannot
 run before it merges, because the sweep refuses a revision that is not on
 `main` (099 3.5). The first whole-corpus run after the merge is its evidence.
+
+**2026-12-22: the first whole-corpus run (D-7).** Run 51105780599, dispatched
+at `25386459`, passed: four shards and the join job, in 62 minutes. The join
+reported 229 specs, each asked exactly once. The recipe in 3.5, run on its
+reports without the join job, found 229 ids, 229 spec directories and no
+difference.
+
+**2026-12-22: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through the owner's approval of the
+`review-exception` environment on this pull request's run, which the gate
+enforces and which is the ratification of record. This entry records that
+mechanism; it is not itself evidence of the approval.
 
 ## Verification
 
