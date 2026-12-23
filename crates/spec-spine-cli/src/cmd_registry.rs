@@ -127,12 +127,15 @@ pub enum RegistryQuery {
     },
 }
 
-/// One relation is one line: a control character an author wrote in a target
-/// is shown escaped, so it can never print a line of its own.
+/// One relation is one line, read in the order it is written: a control
+/// character, a Unicode line or paragraph separator, or a bidirectional control
+/// that an author wrote in a target is shown escaped.
 fn one_line(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
-        if c.is_control() {
+        let breaks_the_line = c.is_control()
+            || matches!(c, '\u{2028}' | '\u{2029}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}');
+        if breaks_the_line {
             out.extend(c.escape_default());
         } else {
             out.push(c);

@@ -548,7 +548,8 @@ these against §3.1, §3.4 and §3.6, each reproduced before it was fixed:
 - An empty target `spec` compiled into a shard its own schema refuses. It is
   `V-044`.
 - A control character in a target could print a line of its own in the human
-  form. It is shown escaped.
+  form. It is shown escaped, as are the Unicode line and paragraph separators
+  and the bidirectional controls.
 
 This spec was silent on a stale registry, which D-5 settles only for the index.
 The read now refuses one as stale (exit 1), as spec 155 does: the declarations,

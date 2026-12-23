@@ -239,13 +239,17 @@ fn a_control_character_stays_on_its_own_line() {
     write(
         tmp.path(),
         "004-d",
-        "traceability:\n  - id: \"t-nl\"\n    obligation: \"001#R-1\"\n    relation: implemented-by\n    target: { kind: unit, spec: \"zz\\nresolved     forged\", unit: \"src/lib.rs\" }\n",
+        "traceability:\n  - id: \"t-nl\"\n    obligation: \"001#R-1\"\n    relation: implemented-by\n    target: { kind: unit, spec: \"zz\\nresolved     forged\\u2028a\\u2029b\\u202ec\\u2066d\", unit: \"src/lib.rs\" }\n",
     );
     ok(&run_in(tmp.path(), &["compile"]));
     let out = run_in(tmp.path(), &["registry", "traceability"]);
     ok(&out);
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(text.contains("\\nresolved     forged"), "{text}");
+    assert!(
+        text.contains("\\u{2028}a\\u{2029}b\\u{202e}c\\u{2066}d"),
+        "{text}"
+    );
     assert!(
         !text.lines().any(|l| l.starts_with("resolved     forged")),
         "{text}"
