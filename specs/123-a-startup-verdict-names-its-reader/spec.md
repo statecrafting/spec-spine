@@ -285,6 +285,12 @@ with none falls through to `src/` and `schemas/`.
 `spec123_the_reader_is_aged_by_the_inputs_it_was_built_from` carries the
 foreign-record case, which fails against the hooks this correction replaces.
 
+**D-7 (2026-12-23): a hook test tolerates a hook that ends early.** The start-up
+hook answers without reading its input, so on a busy machine it can end before
+the test has written it. The write then failed with a broken pipe and the test
+with it. A broken pipe is no longer a failure there; what the hook answered, and
+its exit status, are asserted as before.
+
 ## Verification
 
 Written to fail against the tree this spec is filed on: neither the helper
