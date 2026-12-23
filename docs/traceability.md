@@ -44,6 +44,43 @@ The member is optional. A corpus that declares none compiles exactly as
 before. No tool warns because an obligation has no relations, and absence never
 means unimplemented, untested, or undocumented.
 
+## Declaring the test for an obligation
+
+A spec's `verify:cli` block names commands, often a whole package's tests, and
+says nothing about which test covers which obligation. No tool derives that
+(spec 169 3.5), so a corpus full of acceptance commands still has no relations
+until an author writes them. Give the obligation an entry under `obligations`,
+then name the test:
+
+```yaml
+obligations:
+  - id: "R-1"
+    kind: requirement
+    text: "A refused order leaves the ledger unchanged."
+    anchor: "3-1-refusal"
+traceability:
+  - id: "R-1-test"
+    obligation: "012-order-refusal#R-1"
+    relation: tested-by
+    target: { kind: test, selector: "order_core/tests/refusal::a_refused_order_writes_nothing" }
+```
+
+The selector names one Rust function under a bare `#[test]` (spec 163 3.4),
+with the crate name written with underscores even when the package has
+hyphens:
+
+- `<crate>/tests/<file>::<function>` for `tests/<file>.rs`;
+- `<crate>::<module>::<function>` for a test in `src/`.
+
+An attribute such as `#[tokio::test]` is not a bare `#[test]`, so that function
+does not resolve. Run `spec-spine compile` and `spec-spine index`, then
+`spec-spine registry traceability`: `unresolved` usually means a hyphen in the
+crate name or a renamed test.
+
+A reference page (spec 166) lists these relations when its request sets
+`"traceability": true`. It lists the acceptance commands under Evidence with no
+declaration at all.
+
 ## What the read answers
 
 ```text
@@ -62,7 +99,7 @@ canonical target identity, and one state:
 | `resolved` | The target binds to exactly one structural target. |
 | `unresolved` | The form is supported, and nothing binds (a missing file, a planned unit not yet written, a unit the named spec does not claim, an obligation that is not an invariant). |
 | `ambiguous` | The form binds more than one target (for example a symbol declared twice). |
-| `unsupported` | The form is outside the resolver's matrix. Every `test` target is unsupported until a measured resolver spec adds a test kind to spec 155's matrix. |
+| `unsupported` | The form is outside the resolver's matrix (for example a test in a package whose `Cargo.toml` declares `[[test]]` tables). |
 | `unknown` | Resolution needs an input that is unavailable, such as a fresh committed codebase index for a unit target. |
 | `withdrawn` | The relation, its source, or its target obligation is withdrawn. |
 
