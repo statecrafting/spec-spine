@@ -967,29 +967,210 @@ fn no_workflow_step_restates_a_verb_the_one_gate_definition_runs() {
     );
 }
 
-/// §3.3 + §3.4: the two legs differ by an argument, not by a second chain. The
-/// push leg turns coupling off, because spec 094 §3.2 says `couple` runs on
-/// `pull_request` only; the pull-request leg leaves it on and hands over the
-/// body file. Neither is inferred from the other: the control is explicit.
+/// One call of the managed gate in `statecraft-ci.yml`, with everything that
+/// decides whether it runs and whether its failure counts.
+#[derive(Debug)]
+struct GateCall {
+    job: String,
+    job_if: Option<String>,
+    step_if: Option<String>,
+    env: BTreeMap<String, String>,
+    /// `continue-on-error` on the step or on its job, unless it is a literal
+    /// `false`: an expression decides at run time, so it counts as may-fail.
+    may_fail: bool,
+}
+
+/// Every managed-gate call, by mode, read from the parsed document. A mode
+/// named in a comment is not a call.
+fn managed_gate_calls(yaml: &str) -> BTreeMap<String, Vec<GateCall>> {
+    let doc = spec_spine_types::yaml::parse(yaml).unwrap();
+    let text = |v: Option<&spec_spine_types::yaml::YamlValue>| {
+        v.and_then(|v| v.as_str()).map(str::to_string)
+    };
+    let mut calls: BTreeMap<String, Vec<GateCall>> = BTreeMap::new();
+    for (name, job) in doc.get("jobs").and_then(|j| j.as_mapping()).unwrap() {
+        let steps = job.get("steps").and_then(|s| s.as_sequence());
+        for step in steps.into_iter().flatten() {
+            let run = text(step.get("run")).unwrap_or_default();
+            for line in run.lines() {
+                let Some(mode) = line.trim().strip_prefix("sh \"${STATECRAFT_GATE:?}\" ") else {
+                    continue;
+                };
+                let env = step.get("env").and_then(|e| e.as_mapping());
+                calls.entry(mode.to_string()).or_default().push(GateCall {
+                    job: name.as_str().unwrap().to_string(),
+                    job_if: text(job.get("if")),
+                    step_if: text(step.get("if")),
+                    env: env
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|(k, v)| Some((k.as_str()?.into(), v.as_str()?.into())))
+                        .collect(),
+                    may_fail: [step, job].into_iter().any(|v| {
+                        v.get("continue-on-error").is_some_and(|c| {
+                            !matches!(c, spec_spine_types::yaml::YamlValue::Bool(false))
+                        })
+                    }),
+                });
+            }
+        }
+    }
+    calls
+}
+
+/// §3.3 + §3.4: which event each managed-gate mode runs on, and with what
+/// input. Read from the step that makes the call: the same condition elsewhere
+/// in the file says nothing about this step, and coupling with its `if:`
+/// removed, or moved to another step, must fail here.
 #[test]
 fn the_one_gate_definition_serves_both_legs_through_explicit_controls() {
-    let wf = read(".github/workflows/statecraft-ci.yml");
-    assert!(
-        wf.contains("if: github.event_name == 'pull_request'")
-            && wf.contains("sh \"${STATECRAFT_GATE:?}\" couple"),
-        "coupling must be an explicit pull-request-only managed-gate mode: {wf}"
-    );
-    assert!(
-        wf.contains("if: github.event_name == 'merge_group'")
-            && wf.contains("sh \"${STATECRAFT_GATE:?}\" couple-group"),
-        "merge-queue coupling must use its explicit managed-gate mode: {wf}"
-    );
-    assert!(
-        wf.contains("BASE_SHA: ${{ github.event.pull_request.base.sha }}")
-            && wf.contains("HEAD_SHA: ${{ github.event.pull_request.head.sha }}")
-            && wf.contains("PR_BODY: ${{ github.event.pull_request.body }}"),
-        "the pull-request mode must receive frozen endpoints and its body: {wf}"
-    );
+    const PR: &str = "github.event_name == 'pull_request'";
+    const GROUP: &str = "github.event_name == 'merge_group'";
+    const NOT_PUSH: &str = "github.event_name != 'push'";
+    let either = format!("{PR} || {GROUP}");
+    let calls = managed_gate_calls(&read(".github/workflows/statecraft-ci.yml"));
+    let expected = [
+        ("governance", "governance", None),
+        ("base", "governance", Some(PR)),
+        ("text", "governance", Some(either.as_str())),
+        ("commits", "governance", Some(either.as_str())),
+        ("couple", "governance", Some(PR)),
+        ("couple-group", "governance", Some(GROUP)),
+        (
+            "code",
+            "code",
+            Some("github.event_name != 'push' || steps.cargo-cache.outputs.cache-hit != 'true'"),
+        ),
+    ];
+    for (mode, job, step_if) in expected {
+        let found = calls.get(mode).map(Vec::as_slice).unwrap_or_default();
+        let [call] = found else {
+            panic!("mode {mode} must be called by exactly one step: {found:?}");
+        };
+        assert_eq!(call.job, job, "{mode}");
+        assert_eq!(call.step_if.as_deref(), step_if, "{mode}");
+        assert!(!call.may_fail, "{mode}: a failure must fail the job");
+        if job == "governance" {
+            assert_eq!(call.job_if.as_deref(), Some(NOT_PUSH), "{mode}");
+        }
+    }
+
+    // The reading of `continue-on-error` itself, in each place and form.
+    for (step, job, may_fail) in [
+        ("", "", false),
+        (
+            "continue-on-error: false",
+            "continue-on-error: false",
+            false,
+        ),
+        ("continue-on-error: true", "", true),
+        ("", "continue-on-error: true", true),
+        (
+            "continue-on-error: ${{ github.event_name != 'push' }}",
+            "",
+            true,
+        ),
+    ] {
+        let calls = managed_gate_calls(&format!(
+            "jobs:\n  a:\n    {job}\n    steps:\n      - run: sh \"${{STATECRAFT_GATE:?}}\" code\n        {step}\n"
+        ));
+        assert_eq!(calls["code"][0].may_fail, may_fail, "{step:?} {job:?}");
+    }
+
+    let env = |mode: &str, key: &str| calls[mode][0].env.get(key).cloned().unwrap_or_default();
+    for (mode, key, value) in [
+        (
+            "couple",
+            "BASE_SHA",
+            "${{ github.event.pull_request.base.sha }}",
+        ),
+        (
+            "couple",
+            "HEAD_SHA",
+            "${{ github.event.pull_request.head.sha }}",
+        ),
+        ("couple", "PR_BODY", "${{ github.event.pull_request.body }}"),
+        (
+            "couple-group",
+            "BASE_SHA",
+            "${{ github.event.merge_group.base_sha }}",
+        ),
+        (
+            "couple-group",
+            "HEAD_SHA",
+            "${{ github.event.merge_group.head_sha }}",
+        ),
+    ] {
+        assert_eq!(env(mode, key), value, "{mode} {key}");
+    }
+}
+
+/// §3.4: what the governance mode runs, with the flags that turn each read into
+/// a refusal, observed by running the managed script on a stub engine. A flag
+/// dropped from the script, or a parameter such as `ENFORCE_COVERAGE` turned
+/// off, changes the recorded calls. Each refusal then stops the gate.
+#[cfg(unix)]
+#[test]
+fn the_governance_mode_refuses_on_every_governed_read() {
+    use std::os::unix::fs::PermissionsExt;
+    const READS: [&str; 4] = [
+        "check --fail-on-warn",
+        "lint --fail-on-warn",
+        "index coverage --fail-on-untraced",
+        "index check --fail-on-unresolved",
+    ];
+    let gate = repo_root().join("scripts/statecraft/gate.sh");
+    // `failing` is the read the stub engine refuses, if any.
+    let run = |failing: &str| {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let log = root.join("calls");
+        for (path, body) in [
+            (
+                ".bin/spec-spine",
+                "#!/bin/sh\n[ \"$1\" = --version ] && { echo 'spec-spine 9.9.9'; exit 0; }\necho \"$*\" >> \"$CALLS\"\n[ \"$*\" != \"$FAILING\" ]\n",
+            ),
+            (
+                "scripts/check-authored-content.sh",
+                "#!/bin/sh\necho authored-content >> \"$CALLS\"\n",
+            ),
+        ] {
+            let path = root.join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, body).unwrap();
+            fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        fs::write(
+            root.join("spec-spine.toml"),
+            "[meta]\nrequired_version = \"=9.9.9\"\n",
+        )
+        .unwrap();
+        let output = std::process::Command::new("sh")
+            .arg(&gate)
+            .arg("governance")
+            .current_dir(root)
+            .env("CALLS", &log)
+            .env("FAILING", failing)
+            .env_remove("BASE_SHA")
+            .output()
+            .unwrap();
+        let calls: Vec<String> = fs::read_to_string(&log)
+            .unwrap_or_default()
+            .lines()
+            .map(str::to_string)
+            .collect();
+        (output.status.code(), calls)
+    };
+
+    let (code, calls) = run("");
+    assert_eq!(code, Some(0), "{calls:?}");
+    assert_eq!(calls[..READS.len()], READS, "{calls:?}");
+    assert_eq!(calls[READS.len()..], ["authored-content"], "{calls:?}");
+    for (at, read) in READS.iter().enumerate() {
+        let (code, calls) = run(read);
+        assert_eq!(code, Some(1), "{read}: a refusal is the gate's finding");
+        assert_eq!(calls, READS[..=at], "{read}: nothing runs after a refusal");
+    }
 }
 
 /// §3.2: the ownership guard reads the effective configuration, and reads it in

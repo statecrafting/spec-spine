@@ -364,6 +364,22 @@ identity. The governance and code jobs already refuse an unreadable base, so
 the aggregate cannot report success in that state. The definitive diagnostic
 correction belongs in Statecraft Profile 12, followed by a fresh exact render.
 
+**D-9 (2026-12-23, review after the merge of #403): the test cases the adoption
+dropped come back.** #403 was never reviewed. A review on 2026-12-23 found that
+moving the tests to the managed files had left cases out. These are asserted
+again, against the managed files:
+
+- the AI review's refusals (401, 403, no credit), text that only resembles an
+  outage, a review with nothing but whitespace, a review whose own words mention
+  a refusal, a skip notice that cannot be posted, and the fork and Dependabot
+  skips;
+- the event each gate mode runs on, read from the step that calls it. A search of
+  the whole file passed when another step carried the same condition;
+- the governance mode's refusing flags, by running the script on a stub engine.
+
+Not restored: comparing `AGENTS.md` with CI flag by flag, because `AGENTS.md` now
+names the gate's modes and no flags.
+
 ## Verification
 
 > **Superseded acceptance (2026-09-29).** This block no longer runs.

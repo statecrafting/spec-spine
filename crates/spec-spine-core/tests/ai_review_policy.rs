@@ -54,6 +54,8 @@ struct ReviewCase<'a> {
     valid_review: bool,
     credential: bool,
     comment_exit: i32,
+    /// Set last, over everything above.
+    env: &'a [(&'a str, &'a str)],
 }
 
 impl<'a> ReviewCase<'a> {
@@ -64,6 +66,15 @@ impl<'a> ReviewCase<'a> {
             valid_review: false,
             credential: true,
             comment_exit: 0,
+            env: &[],
+        }
+    }
+
+    /// A review the reviewer produced and exited 0 for.
+    fn reviewed() -> Self {
+        Self {
+            valid_review: true,
+            ..Self::failure("", 0)
         }
     }
 }
@@ -104,7 +115,9 @@ fn run_review_with_script(script: &Path, case: ReviewCase<'_>) -> Output {
         r#"#!/bin/sh
 if [ "${FIXTURE_VALID_REVIEW:-false}" = true ]; then
   printf '%s\n' '{"type":"assistant","message":{"model":"claude-fixture"}}'
-  printf '{"type":"result","result":"```json\\n{\\"head\\":\\"%s\\",\\"verdict\\":\\"no-findings\\",\\"findings\\":[]}\\n```\\n","modelUsage":{"claude-fixture":{}}}\n' "$HEAD_SHA"
+  printf '{"type":"result","result":"%s```json\\n{\\"head\\":\\"%s\\",\\"verdict\\":\\"no-findings\\",\\"findings\\":[]}\\n```\\n","modelUsage":{"claude-fixture":{}}}\n' "${FIXTURE_PROSE:-}" "$HEAD_SHA"
+elif [ -n "${FIXTURE_RESULT:-}" ]; then
+  printf '{"type":"result","result":"%s"}\n' "$FIXTURE_RESULT"
 else
   printf '%s\n' "${FIXTURE_DIAGNOSTIC:-}" >&2
 fi
@@ -165,6 +178,7 @@ exit "${FIXTURE_REVIEWER_EXIT:-0}"
             .env_remove("CLAUDE_CODE_OAUTH_TOKEN")
             .env_remove("ANTHROPIC_API_KEY");
     }
+    command.envs(case.env.iter().copied());
     run(command)
 }
 
@@ -344,4 +358,108 @@ fn inversion_of_the_refusal_branch_is_detected() {
         "the executed matrix must detect a disabled refusal branch: {}",
         combined(&output)
     );
+}
+
+/// Every form in which the provider says no, each a refusal and never a skip:
+/// a skip passes the gate, and a refusal needs a person.
+#[test]
+fn every_provider_refusal_blocks() {
+    for diagnostic in [
+        "Your organization does not have access to Claude. Please login again or contact your administrator.",
+        r#"API Error: 401 {"type":"authentication_error","message":"invalid x-api-key"}"#,
+        r#"API Error: 403 {"type":"permission_error","message":"..."}"#,
+        "Credit balance is too low",
+        "API Error: 529 overloaded_error\nYour organization does not have access",
+    ] {
+        let output = run_review(ReviewCase::failure(diagnostic, 1));
+        let text = combined(&output);
+        assert_eq!(output.status.code(), Some(2), "{diagnostic:?}: {text}");
+        assert!(text.contains("provider refused the review"), "{text}");
+    }
+}
+
+/// A failure that says nothing recognizable is not a provider outage. Each of
+/// these resembles one and lacks what would make it one.
+#[test]
+fn text_that_only_resembles_an_outage_blocks() {
+    for diagnostic in [
+        "529",
+        "fetch failed",
+        "ETIMEDOUT\nfetch failed",
+        "The request timed out",
+        "Segmentation fault",
+        "",
+        "   \n\t\n",
+    ] {
+        let output = run_review(ReviewCase::failure(diagnostic, 1));
+        let text = combined(&output);
+        assert_eq!(output.status.code(), Some(4), "{diagnostic:?}: {text}");
+        assert!(
+            text.contains("unclassified failure is not a review"),
+            "{diagnostic:?}: {text}"
+        );
+    }
+}
+
+#[test]
+fn a_whitespace_only_review_blocks() {
+    let output = run_review(ReviewCase {
+        env: &[("FIXTURE_RESULT", r"   \n  \n")],
+        ..ReviewCase::failure("", 0)
+    });
+    let text = combined(&output);
+    assert_eq!(output.status.code(), Some(4), "{text}");
+    assert!(text.contains("exited 0 and wrote nothing"), "{text}");
+}
+
+/// The classifier reads a failed reviewer's diagnostics, never a review's own
+/// words: a review about a 403 is a review.
+#[test]
+fn a_review_that_discusses_refusals_is_still_a_review() {
+    let output = run_review(ReviewCase {
+        env: &[(
+            "FIXTURE_PROSE",
+            r"The handler returns API Error: 403 on an expired OAuth token, unauthorized.\n\n",
+        )],
+        ..ReviewCase::reviewed()
+    });
+    let text = combined(&output);
+    assert_eq!(output.status.code(), Some(0), "{text}");
+    assert!(text.contains("AI review: no-findings"), "{text}");
+}
+
+/// A skip nobody can see is not a visible skip.
+#[test]
+fn a_transient_skip_whose_notice_cannot_be_posted_blocks() {
+    let output = run_review(ReviewCase {
+        comment_exit: 1,
+        ..ReviewCase::failure("API Error: 529 overloaded_error", 1)
+    });
+    let text = combined(&output);
+    assert_eq!(output.status.code(), Some(4), "{text}");
+    assert!(text.contains("skip notice could not be posted"), "{text}");
+    assert!(!text.contains("AI review skipped:transient"), "{text}");
+}
+
+/// A fork and Dependabot get no secret, so both are skipped before the
+/// credential is asked for, which would refuse. Neither can be commented on.
+#[test]
+fn a_fork_and_dependabot_are_skipped_before_the_credential_is_read() {
+    for (class, env) in [
+        ("fork", ("HEAD_REPO", "someone/spec-spine")),
+        ("dependabot", ("ACTOR", "dependabot[bot]")),
+    ] {
+        let output = run_review(ReviewCase {
+            credential: false,
+            env: &[env],
+            ..ReviewCase::failure("unused", 17)
+        });
+        let text = combined(&output);
+        assert_eq!(output.status.code(), Some(0), "{class}: {text}");
+        assert!(
+            text.contains(&format!("AI review skipped:{class}")),
+            "{text}"
+        );
+        assert!(!text.contains("fixture-gh-comment"), "{class}: {text}");
+    }
 }
