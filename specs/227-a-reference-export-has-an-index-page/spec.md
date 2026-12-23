@@ -1,7 +1,7 @@
 ---
 id: "227-a-reference-export-has-an-index-page"
 title: "A reference export has an index page"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-22"
 implementation: complete
@@ -152,6 +152,12 @@ so requiring `1.1.0` would add a second refusal that protects nobody.
 constants, not in `version.rs`: every version constant there is a schema axis
 that the compatibility map must name (162), and no consumer negotiates this
 one.
+
+**2026-12-22: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through the owner's approval of the
+`review-exception` environment on this pull request's run, which the gate
+enforces and which is the ratification of record. This entry records that
+mechanism; it is not itself evidence of the approval.
 
 ## Verification
 
