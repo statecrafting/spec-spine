@@ -1,0 +1,79 @@
+{
+  "record": {
+    "amends": [
+      "081-coupling-sees-the-change-being-committed",
+      "141-a-governance-edit-rewrites-one-file"
+    ],
+    "created": "2026-12-22",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "081-coupling-sees-the-change-being-committed",
+      "141-a-governance-edit-rewrites-one-file"
+    ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/gate_messages.rs"
+      }
+    ],
+    "extends": [
+      {
+        "nature": "additive",
+        "spec": "005-coupling-gate",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/cmd_couple.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "004-codebase-index",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/index.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "141-a-governance-edit-rewrites-one-file",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/governance_inputs.rs"
+        }
+      }
+    ],
+    "id": "228-a-gate-names-what-it-left-out",
+    "implementation": "complete",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "risk": "low",
+    "sectionDigests": {
+      "1-purpose": "b8bf7ddf8af1b7f122f2f019b75989801aaac2775a5e389291cfbe26363499af",
+      "2-territory": "c0c16d6ab67d2702d05909152b4deaacf0456ee52dbd8bed9d0c330bc7145623",
+      "228-a-gate-names-what-it-left-out": "2f1ff858865208134eb7ad18743c06bccaa57b6cfda275306dd20d041e658d91",
+      "3-1-couple-says-when-it-left-uncommitted-paths-out-amends-081-3-4": "eb082fba4255c2b40d567236bf025fcf90f02ed8a2ce398077c6926d4d584847",
+      "3-2-a-stale-inputs-record-names-the-files-that-moved-it-amends-141-3-3": "75ebfa556d698b181e54bc1fd102e63289c6fa351d6920aa3051c0e9057a9beb",
+      "3-behavior": "97e99a0d3ab0e91f88aa9b261280752177617bc24e62bbced1e83a7e7e7155a6",
+      "4-out-of-scope": "6e5be4f69a7632c349e83fe5c66a4df8a5e4f2856db4315945b9c463cddf8988",
+      "5-resolved-decisions": "f3bdab502dd7099c425699335bc5534897ea916cb3cfefe3bc59691ef448e788",
+      "verification": "c8decdbe6e1600becf943b155cc33f79112e4b9594c0db3d1f8b493a4453a1ab"
+    },
+    "sectionHeadings": [
+      "228: A gate names what it left out",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 `couple` says when it left uncommitted paths out (amends 081 3.4)",
+      "3.2 A stale inputs record names the files that moved it (amends 141 3.3)",
+      "4. Out of scope",
+      "5. Resolved decisions",
+      "Verification"
+    ],
+    "specPath": "specs/228-a-gate-names-what-it-left-out/spec.md",
+    "status": "draft",
+    "summary": "Two messages cost adopter sessions time because each left out the fact that explained it. An unflagged `couple` over uncommitted work prints \"OK: 0 path(s) checked\" and never says the work was not judged. A stale inputs record prints \"modified inputs.json\" and never says which file moved it. Both now say so. No verdict, exit code or document shape changes.\n",
+    "title": "A gate names what it left out"
+  },
+  "shardHash": "1966bab7f3f1f638162e7c00db1600c84b56141497c44430acb0938fd7a25fd2",
+  "specVersion": "1.11.0"
+}
