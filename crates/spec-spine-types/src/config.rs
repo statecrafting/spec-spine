@@ -351,6 +351,12 @@ pub struct LintConfig {
     ///
     /// Patterns match the repo-relative POSIX path.
     pub unwitnessed_allowed: Vec<String>,
+    /// Report `L-020`, front matter that is not in the plain form, as an error
+    /// (spec 235).
+    ///
+    /// Off by default, where `L-020` is a note: YAML allows many spellings of
+    /// one value, and a corpus that uses another is still valid.
+    pub require_plain_front_matter: bool,
 }
 
 /// `[coverage]`: paths this corpus governs whatever their extension and
