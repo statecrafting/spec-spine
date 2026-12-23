@@ -109,8 +109,8 @@ names the new key.
 **D-2 (2026-12-23): only the two lifecycle keys must be bare words.** They are the
 ones read by line. A title or a summary needs quotes and blocks.
 
-**D-3 (2026-12-23, the owner): opt-in refusal.** The owner chose a lint whose
-refusal is a setting, over a change to the grammar.
+**D-3 (2026-12-23): refusal is a setting, not a change to the grammar.** Refusing
+another spelling at compile would make specs invalid that approved specs accept.
 
 ## Verification
 

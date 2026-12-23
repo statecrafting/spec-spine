@@ -451,8 +451,8 @@ pub fn lint(cfg: &Config, repo_root: &Path) -> Result<LintReport, Error> {
         };
         found.extend(crate::plain_front_matter::departures(
             &raw,
-            &word(spec.status),
-            spec.implementation.map(word).as_deref(),
+            crate::attest::status_label(spec.status),
+            spec.implementation.map(crate::attest::implementation_label),
         ));
         if !found.is_empty() {
             violations.push(plain(
@@ -932,14 +932,6 @@ fn unit_path(unit: &Unit) -> Option<String> {
         Unit::File { path, .. } | Unit::Directory { path, .. } => Some(path.clone()),
         Unit::Section { file, .. } => Some(file.clone()),
         Unit::Symbol { .. } | Unit::Crate { .. } | Unit::Module { .. } => None,
-    }
-}
-
-/// A lifecycle value as front matter spells it.
-fn word(value: impl serde::Serialize) -> String {
-    match serde_json::to_value(value) {
-        Ok(serde_json::Value::String(s)) => s,
-        _ => String::new(),
     }
 }
 
