@@ -1,0 +1,74 @@
+{
+  "record": {
+    "amends": [
+      "188-a-repository-pin-selects-the-engine"
+    ],
+    "created": "2026-12-23",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "188-a-repository-pin-selects-the-engine"
+    ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-launcher/tests/trust_and_nesting.rs",
+        "planned": true
+      }
+    ],
+    "extends": [
+      {
+        "nature": "corrective",
+        "spec": "188-a-repository-pin-selects-the-engine",
+        "unit": {
+          "kind": "directory",
+          "path": "crates/spec-spine-launcher/"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "188-a-repository-pin-selects-the-engine",
+        "unit": {
+          "kind": "file",
+          "path": "docs/launcher.md"
+        }
+      }
+    ],
+    "id": "233-a-launcher-reports-the-trust-it-had",
+    "implementation": "pending",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "risk": "medium",
+    "sectionDigests": {
+      "1-purpose": "07760eb0e7788c08332f36c1373b77dc31c0f68fb94c304c6ad3f78cf7cd2b70",
+      "2-territory": "9704384faa77b4ee14125eddc24197e0504d48a68f3daae20227c3a944a9e9a9",
+      "233-the-launcher-reports-the-trust-it-had-and-runs-from-inside-an-engine": "adce71ffb069fe7fd83df87ed06e52dcea410515ff0fc5c6b63be23da3cf128b",
+      "3-1-trust-names-what-was-compared": "7f9545b8aaef9676d8d6a47f5558e98c5370a2251e3d77b8ca30d187c1d8fb74",
+      "3-2-the-report-s-schema-moves": "fe695fb1d316f8960623d37e6fa96185f4ef75eace6a38b5809dde2bd309ec86",
+      "3-3-a-launcher-may-run-below-an-engine": "9afe3edcb8a7de3f44f3d79f1131221b17f5baba758f2744523368f4c2f59807",
+      "3-4-negative-cases": "a7b184c15abba04daf2d7d9a0f18f8d9e7e9fa337b0ab91895162cc8c34497d2",
+      "3-behavior": "0f3319b75b5e625c16290cf66bb07c8fd3ea9d5eb01c6303c9c5e54b8e2dc765",
+      "4-out-of-scope": "fe682a3811f68576d40ed2b2529bb8b213b77247262875874041fdc80638b253",
+      "5-decisions": "07339107a47973abcf10c38c76608ad69e06f823a4c016de7341ef934c1e9317",
+      "verification": "2a668e64b39ee82e795d1bb09f1102a0930bb4006ad89e61e19dd24ab12d49d4"
+    },
+    "sectionHeadings": [
+      "233: The launcher reports the trust it had, and runs from inside an engine",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 `trust` names what was compared",
+      "3.2 The report's schema moves",
+      "3.3 A launcher may run below an engine",
+      "3.4 Negative cases",
+      "4. Out of scope",
+      "5. Decisions",
+      "Verification"
+    ],
+    "specPath": "specs/233-a-launcher-reports-the-trust-it-had/spec.md",
+    "status": "draft",
+    "summary": "Two corrections to the launcher of spec 188. A resolution with no lock reports `trust: published-digest` for every rule, including the two that compare nothing with a published digest. And a launcher started anywhere below an engine it launched refuses, so a `verify` block that calls `spec-spine` cannot run. This draft gives the first case its own value and replaces the second refusal with a bound that still stops recursion.\n",
+    "title": "The launcher reports the trust it had, and runs from inside an engine"
+  },
+  "shardHash": "f7a3112917c4e52e8e85ec466f81a509faf83a3db8a6ad989bfc56926fb9f6fe",
+  "specVersion": "1.11.0"
+}
