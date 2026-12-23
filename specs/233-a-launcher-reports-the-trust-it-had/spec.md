@@ -134,4 +134,5 @@ inherit.
 cargo test -p spec-spine-launcher --locked
 cargo test -p spec-spine-launcher --locked --test trust_and_nesting
 grep -q 'SPEC_SPINE_LAUNCH_DEPTH' docs/launcher.md
+grep -q 'SPEC_SPINE_LAUNCHER_PROBE' docs/launcher.md
 ```
