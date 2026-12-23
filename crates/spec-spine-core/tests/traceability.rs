@@ -936,6 +936,26 @@ fn two_spellings_of_one_documentation_target_are_duplicates() {
     assert!(differ.is_empty(), "{differ:?}");
 }
 
+/// A unit binds only as its spec claims it, so a second spelling of its path is
+/// a second target, which does not resolve, and never a duplicate.
+#[test]
+fn another_spelling_of_a_units_path_is_another_target() {
+    let tmp = corpus_with(&one(&[
+        documented(
+            "t-1",
+            "{ kind: owned-unit, spec: \"001\", unit: \"src/lib.rs\" }",
+        ),
+        documented(
+            "t-2",
+            "{ kind: owned-unit, spec: \"001\", unit: \"./src/lib.rs\" }",
+        ),
+    ]
+    .concat()));
+    let r = report(tmp.path(), &TraceabilityRequest::default());
+    assert_eq!(by_id(&r.relations, "t-1").state, TraceState::Resolved);
+    assert_eq!(by_id(&r.relations, "t-2").state, TraceState::Unresolved);
+}
+
 #[test]
 fn an_empty_target_spec_is_refused_as_its_schema_refuses_it() {
     for (kind, target) in [

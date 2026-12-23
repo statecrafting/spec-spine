@@ -95,7 +95,9 @@ fn compact<T: serde::Serialize>(value: &T) -> Result<String, Error> {
 /// A selector's canonical JSON, one spelling per target (D-4, D-10). Dropped:
 /// `required`, a request concern of spec 155; `projection` when it is the
 /// default; and a unit's `planned`. A path is spelled as spec 155's resolver
-/// reads it, without empty or `.` components.
+/// reads it, without empty or `.` components. A unit's own path is left as
+/// written: a unit binds only as its spec claims it, so another spelling is
+/// another target, and it does not resolve.
 fn selector_json(selector: &ContentSelector) -> Result<String, Error> {
     let mut value = serde_json::to_value(selector).map_err(|e| Error::Internal(e.to_string()))?;
     if let Some(map) = value.as_object_mut() {
