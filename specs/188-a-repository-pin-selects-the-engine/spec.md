@@ -444,6 +444,18 @@ second start is refused.
 launcher". A probe that does not start, or that a signal ends, is now a refusal
 (exit 2): the launcher runs no file it could not ask.
 
+**D-18 (2026-12-23, review after the merge of #417): three behaviors corrected.**
+Each is a detail this spec was silent on.
+
+- (a) A store entry is asked its release, as §3.4 has the other two rules do.
+- (b) A store entry that lost its executable is set aside as D-8 sets aside a bad
+  one, and the install completes. It used to fail on every attempt.
+- (c) Where the launcher waits for the engine, it exits with the whole status.
+  Windows statuses have 32 bits, and 256 was returned as 0.
+
+The rule that a locked repository never runs a file its lock does not name
+(D-13d) had no test. It has one.
+
 ## Verification
 
 The `V-1` inputs are the three test files below. They use stub engines of two

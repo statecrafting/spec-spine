@@ -432,3 +432,44 @@ fn outside_a_repository_only_version_and_help_are_answered() {
     assert_eq!(code(&lv), 0);
     assert_eq!(stdout(&lv), stdout(&v));
 }
+
+/// A locked repository never runs a file the lock does not name, not even to
+/// ask it its version: every candidate is digested first.
+#[test]
+fn a_file_the_lock_does_not_name_is_never_run() {
+    let w = World::new();
+    let r = w.repo("r", "=0.28.0");
+    w.write_lock(&r, "0.28.0", &"0".repeat(64), "");
+    let ran = w.path("ran");
+    let engine = format!(
+        "#!/bin/sh\ntouch '{}'\necho 'spec-spine 0.28.0'\n",
+        ran.display()
+    );
+    let over = w.path("over/spec-spine");
+    write_exec(&over, &engine);
+    let run = |over: Option<&std::path::Path>| {
+        let mut c = w.cmd(&r);
+        if let Some(p) = over {
+            c.env("SPEC_SPINE_ENGINE", p);
+        }
+        c.arg("check").output().unwrap()
+    };
+    let o = run(Some(&over));
+    assert_eq!(code(&o), 2, "{}", stderr(&o));
+    assert!(!ran.exists(), "the override ran");
+    write_exec(&r.join(".bin/spec-spine"), &engine);
+    let o = run(None);
+    assert_eq!(code(&o), 2, "{}", stderr(&o));
+    assert!(!ran.exists(), "the tool directory's engine ran");
+}
+
+/// A store entry is asked its release, as the other two rules ask theirs.
+#[test]
+fn a_store_entry_of_another_release_is_refused() {
+    let w = World::new();
+    let r = w.repo("r", "=0.28.0");
+    w.store_engine("0.28.0", &stub("0.27.0", "misfiled"));
+    let o = w.cmd(&r).arg("check").output().unwrap();
+    assert_eq!(code(&o), 2, "{}", stderr(&o));
+    assert!(stderr(&o).contains("0.27.0"), "{}", stderr(&o));
+}

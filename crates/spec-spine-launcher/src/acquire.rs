@@ -9,8 +9,8 @@
 //! passed, and placement is one rename under a per-artifact lock file (D-9).
 
 use std::collections::BTreeMap;
-use std::fs::{self, OpenOptions};
-use std::io::{self, Write};
+use std::fs::{self, File, OpenOptions, TryLockError};
+use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant, SystemTime};
@@ -24,8 +24,6 @@ use crate::target;
 pub const DEFAULT_RELEASE_BASE: &str =
     "https://github.com/statecrafting/spec-spine/releases/download";
 
-/// A lock file older than this belongs to a process that died.
-const STALE_LOCK: Duration = Duration::from_secs(600);
 /// How long a waiting installer polls before giving up.
 const LOCK_WAIT: Duration = Duration::from_secs(180);
 const POLL: Duration = Duration::from_millis(50);
@@ -44,11 +42,17 @@ fn parse_policy(value: &str) -> Option<Policy> {
     }
 }
 
-/// The acquisition policy: `SPEC_SPINE_FROZEN=1` first and above every other
+/// Whether `SPEC_SPINE_FROZEN` is set. Any value but empty and `0` freezes: a
+/// switch meant to forbid downloads must not be ignored over its spelling.
+fn frozen() -> bool {
+    std::env::var_os("SPEC_SPINE_FROZEN").is_some_and(|v| !v.is_empty() && v != "0")
+}
+
+/// The acquisition policy: `SPEC_SPINE_FROZEN` first and above every other
 /// source, then the flag, the environment, the user's configuration, and
 /// `never`. Nothing in the repository is consulted.
 pub fn policy(flag: Option<&str>) -> Res<Policy> {
-    if std::env::var("SPEC_SPINE_FROZEN").as_deref() == Ok("1") {
+    if frozen() {
         return Ok(Policy::Never);
     }
     if let Some(v) = flag {
@@ -132,20 +136,30 @@ impl Source {
             }
             Source::Url(base) => {
                 let url = format!("{base}/v{release}/{name}");
-                let status = Command::new("curl")
-                    .args(["-fsSL", "-o"])
+                let out = Command::new("curl")
+                    .args(["-fsSL", "-w", "%{http_code}", "-o"])
                     .arg(dest)
                     .arg(&url)
                     .stdin(Stdio::null())
-                    .status()
+                    .stderr(Stdio::inherit())
+                    .output()
                     .map_err(|e| {
                         Failure::io(format!("cannot run curl (needed to download {url}): {e}"))
                     })?;
-                match status.code() {
-                    Some(0) => Ok(Fetched::Got),
-                    // curl -f: the server answered with an HTTP error.
-                    Some(22) => Ok(Fetched::NotPublished),
-                    _ => Err(Failure::io(format!("download failed: {url} ({status})"))),
+                let http = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                match (out.status.code(), http.as_str()) {
+                    (Some(0), _) => Ok(Fetched::Got),
+                    // curl -f exits 22 on any HTTP error. Only these say the
+                    // file does not exist; a server error or a rate limit says
+                    // nothing about what the release publishes.
+                    (Some(22), "404" | "410") => Ok(Fetched::NotPublished),
+                    (Some(22), _) => {
+                        Err(Failure::io(format!("download failed: {url} (HTTP {http})")))
+                    }
+                    _ => Err(Failure::io(format!(
+                        "download failed: {url} ({})",
+                        out.status
+                    ))),
                 }
             }
         }
@@ -294,36 +308,23 @@ pub enum Installed {
     Present(Selection),
 }
 
-/// A per-artifact install lock: an exclusive create beside the entries.
-struct InstallLock(PathBuf);
-
-impl Drop for InstallLock {
-    fn drop(&mut self) {
-        let _ = fs::remove_file(&self.0);
-    }
-}
-
-fn try_lock(path: &Path) -> Res<Option<InstallLock>> {
-    match OpenOptions::new().write(true).create_new(true).open(path) {
-        Ok(mut f) => {
-            let _ = writeln!(f, "{}", std::process::id());
-            Ok(Some(InstallLock(path.to_path_buf())))
+/// The per-artifact install lock: an exclusive lock the operating system holds
+/// on a file beside the entries, and releases when its holder ends, however it
+/// ends. The file itself stays: removing it would let two installers lock two
+/// different files of one name.
+fn try_lock(path: &Path) -> Res<Option<File>> {
+    let file = OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(path)
+        .map_err(|e| Failure::io(format!("cannot open {}: {e}", path.display())))?;
+    match file.try_lock() {
+        Ok(()) => Ok(Some(file)),
+        Err(TryLockError::WouldBlock) => Ok(None),
+        Err(TryLockError::Error(e)) => {
+            Err(Failure::io(format!("cannot lock {}: {e}", path.display())))
         }
-        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
-            let stale = fs::metadata(path)
-                .and_then(|m| m.modified())
-                .ok()
-                .and_then(|t| t.elapsed().ok())
-                .is_some_and(|age| age > STALE_LOCK);
-            if stale {
-                let _ = fs::remove_file(path);
-            }
-            Ok(None)
-        }
-        Err(e) => Err(Failure::io(format!(
-            "cannot create {}: {e}",
-            path.display()
-        ))),
     }
 }
 
@@ -393,6 +394,11 @@ fn place(req: &Req<'_>, dir: &Path) -> Res<()> {
         .map_err(|e| Failure::io(format!("cannot stage {}: {e}", exe.display())))?;
     make_executable(&exe)?;
     let entry = dir.join(&got.digest);
+    // An entry without its executable resolves as not installed, and its name
+    // would block this rename. It is kept, as any bad entry is (D-8).
+    if entry.exists() && !entry.join(target::exe_name(req.target)).is_file() {
+        engine::quarantine(dir, &got.digest)?;
+    }
     match fs::rename(&entry_tmp, &entry) {
         Ok(()) => Ok(()),
         // An entry of that name already exists; resolution verifies it, and a
