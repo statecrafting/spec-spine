@@ -445,8 +445,7 @@ launcher". A probe that does not start, or that a signal ends, is now a refusal
 (exit 2): the launcher runs no file it could not ask.
 
 **D-18 (2026-12-23, review after the merge of #417): four behaviors corrected.**
-Each is a detail this spec was silent on. The two corrections that replace a
-recorded choice (D-6 and D-9) are spec 234's.
+Each is a detail this spec was silent on.
 
 - (a) A store entry is asked its release, as §3.4 has the other two rules do.
 - (b) A store entry that lost its executable is set aside as D-8 sets aside a bad

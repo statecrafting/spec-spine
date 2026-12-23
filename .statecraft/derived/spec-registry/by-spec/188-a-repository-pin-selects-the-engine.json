@@ -114,7 +114,7 @@
     "risk": "medium",
     "sectionDigests": {
       "1-purpose": "d3ca9e0e84ed81070bf76d0c929a8422c78947209d343b2b740624bbd6e07519",
-      "188-a-repository-s-pin-selects-the-engine-that-runs": "69bbc0a7bbc3692b037fd6165b6a5f35b0ef18021b11659834c0c5d78d33925f",
+      "188-a-repository-s-pin-selects-the-engine-that-runs": "45b8a47770366f8ef3787ef727f19c4cf9e81ba2a154345b875caa213fd86ddf",
       "2-territory": "1dfa8b77ef2a1718853a4439e8d51d962ec349e15a2dc48d8ef81d8c96da9292",
       "3-1-launcher-and-engine-are-separate": "ca1144a2f9e456bc1f3e5d278a159cda21dded561ea16f5faf4ec236236591d7",
       "3-2-what-the-launcher-reads": "27d35ce5a934e4012057e315575bd62dc968a61664e814023e5f143b7c6b8f83",
@@ -126,7 +126,7 @@
       "3-8-observable-negative-cases": "c3a9a6583d43d1194fdc2d8f8998d7415e0c8cd073bf2970534cf78834f32d69",
       "3-behavior": "1108163dcc04f1e5cbf94c1314c1dd34620bee259fa993fd90602ba8cd2b29f6",
       "4-out-of-scope": "480fc17abdb161b405131cb263e2c3cdb80055a28e4a40cfbc1c6c1ab9aa5d9d",
-      "5-resolved-decisions": "4d3cb89ae9b89ce8619aa0e8762eac36c1d2c24763e93afb44026745f2516b9f",
+      "5-resolved-decisions": "5f1c67f9c1ec77bdf8be4713773bf59180b46a549b1b26bfe08774b0de40e5ce",
       "verification": "645af42d8022ce76ffb51de212f082ff1148e18b83e728e141725c1245d33724"
     },
     "sectionHeadings": [
@@ -151,6 +151,6 @@
     "summary": "Adds a launcher: a small executable, separate from the engine, that a user or a consumer invokes as `spec-spine`. It finds the repository, reads the engine pin from `spec-spine.toml` with a tolerant reader, resolves an installed engine of exactly that release, verifies its digest, and executes it with the original arguments, working directory, streams and exit status. Engines are stored once per user, content addressed, and a repository may instead declare a local tool directory. A committed `spec-spine.lock`, which no engine reads, records each target's engine digest. Acquisition of a missing engine happens only when the user or CI enabled it, never because a repository asked. A consumer asks `launcher resolve --json` and executes the absolute path it returns. The launcher never judges a repository.\n",
     "title": "A repository's pin selects the engine that runs"
   },
-  "shardHash": "adcc79a0680b3c9e1e34187b636859da63fc57f5d670d217f53949aa14ac33f0",
+  "shardHash": "1f287929c335ee4d6173ec6bc9f8216b9fbe873ee4367e3640d4738033f74772",
   "specVersion": "1.11.0"
 }
