@@ -711,7 +711,7 @@ fn requests_are_validated_and_unknown_specs_are_not_found() {
         err(with(serde_json::json!({"specs": {"ids": ["099-none"]}}))),
         Error::NotFound(_)
     ));
-    // Spec 230 D-4: a 1.x request is a request for 1.x pages.
+    // Spec 230 D-4: a 1.x request is refused, not served as 2.x pages.
     for other in ["1.1.0", "3.0.0"] {
         assert!(matches!(
             err(with(serde_json::json!({"schemaVersion": other}))),
