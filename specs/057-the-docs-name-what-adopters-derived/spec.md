@@ -201,6 +201,15 @@ the audit's §5. This spec gives it the note to act on.
 known consumer. A standing "Migration" section per schema bump is a good idea
 and a separate one.
 
+## Decisions
+
+**D-1 (2026-12-23): the version table is tested.** `docs/schema-versioning.md`
+says a wrong value in its table is a documentation bug, and nothing looked for
+one: the reference page row read `1.1.0` after spec 230 moved the axis to
+`2.0.0`. `crates/spec-spine-core/tests/schema_version_table.rs` now compares each
+row with its constant, and requires a row for every `*_VERSION` constant in
+`version.rs`.
+
 ## 5. Verification
 
 Each line is one command (spec 043 §3.2).

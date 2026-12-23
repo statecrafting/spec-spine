@@ -28,11 +28,19 @@
       that let v0.2.0's PyPI publish fail while npm/crates shipped). Schema-version
       constants in `spec-spine-types` are decoupled; bump them separately per
       [schema-versioning.md](schema-versioning.md) only if the schema changed.
-- [ ] **The floor moves with the version** (specs 061 §3.8, 124): set
-      `spec-spine.toml` `[meta] required_version` to `>=<version>`, which
-      `bump_version.py` deliberately does not touch. A reader older than the
-      corpus's grammar then refuses with exit 3 naming the requirement,
-      instead of reporting a valid corpus as invalid.
+- [ ] **The floor moves with the version** (specs 061 §3.8, 124), and here the
+      floor is an exact pin (spec 156 §3.3): set `spec-spine.toml` `[meta]
+      required_version` to `=<version>` and `pins.spec_spine` in
+      `.statecraft/environment.json` to `<version>`, in the same change as the
+      bump. `bump_version.py` touches neither. An engine of any other version
+      then refuses with exit 2 naming the requirement, instead of judging a
+      corpus it may not understand.
+- [ ] **The release precedes the merge of the bump** (spec 208 §3.2). The gate
+      installs the exactly pinned release, so the bump's pull request cannot
+      pass until that release exists. Tag its head, publish all four channels,
+      re-run its failed checks, then merge it. The tagged tree is the tree that
+      merges: a later commit that changes an engine source or a schema needs a
+      new version.
 - [ ] **A version names one behavior** (spec 124): once `main` differs from a
       frozen or published candidate in any engine source or schema, `main`'s
       version moves off the candidate's, and the candidate is never recut to

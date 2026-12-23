@@ -8,6 +8,10 @@
     ],
     "implementingPaths": [
       {
+        "path": "crates/spec-spine-core/tests/schema_version_table.rs",
+        "source": "comment-header"
+      },
+      {
         "path": "docs/adoption-guide.md",
         "source": "spec-edge"
       },
@@ -91,5 +95,5 @@
     "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "501fe8b87a3e91232d28dbfa7da758b823fe96f427da9e5ea5b7df4602ad4ceb"
+  "shardHash": "d2e7a9bfa04e54f666602cf8b8dd42514ba2696655a615481b939813e3635b6c"
 }
