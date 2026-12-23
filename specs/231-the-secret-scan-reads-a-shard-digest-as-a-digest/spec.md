@@ -1,7 +1,7 @@
 ---
 id: "231-the-secret-scan-reads-a-shard-digest-as-a-digest"
 title: "The secret scan reads a shard digest as a digest"
-status: draft
+status: approved
 kind: "governance"
 created: "2026-12-22"
 implementation: complete
@@ -104,6 +104,12 @@ whole-file claim needs a glob in `spec-spine.toml` (`L-008`), and the
 policy-isolation guard refuses that file beside `.gitleaks.toml`. The glob
 would refuse nothing further: an edit inside the region and an exemption
 appended to the file were each tried, and `couple` refused both as `C-001`.
+
+**2026-12-22: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through the owner's approval of the
+`review-exception` environment on this pull request's run, which the gate
+enforces and which is the ratification of record. This entry records that
+mechanism; it is not itself evidence of the approval.
 
 ## Verification
 
