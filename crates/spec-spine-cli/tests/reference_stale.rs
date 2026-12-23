@@ -43,7 +43,7 @@ fn corpus() -> tempfile::TempDir {
     }
     fs::write(
         tmp.path().join("reference-request.json"),
-        r#"{"schemaVersion":"1.0.0","outputDir":"docs/reference","specs":{"select":"all"}}"#,
+        r#"{"schemaVersion":"2.0.0","outputDir":"docs/reference","specs":{"select":"all"}}"#,
     )
     .unwrap();
     tmp

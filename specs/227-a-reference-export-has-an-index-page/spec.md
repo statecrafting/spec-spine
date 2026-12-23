@@ -161,6 +161,11 @@ mechanism; it is not itself evidence of the approval.
 
 ## Verification
 
+> **Superseded acceptance (2026-12-22).** This block no longer runs.
+> `230-reference-pages-read-as-pages` declares this spec in `amends_verification` and carries the
+> complete block with the spec page's version at `2.0.0` (spec 230 D-5).
+> The commands below remain unchanged.
+
 The test target does not exist before the build, so the first command fails
 there. The second is 166's own suite, which holds the spec pages' bytes.
 

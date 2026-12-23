@@ -14,7 +14,7 @@ use crate::{Example, Implementation, Obligation, Status, TraceState};
 /// It names the spec page's own model and template, so a MINOR elsewhere on
 /// the axis leaves every committed page's bytes alone. It moves only when the
 /// page itself changes.
-pub const REFERENCE_SPEC_PAGE_VERSION: &str = "1.0.0";
+pub const REFERENCE_SPEC_PAGE_VERSION: &str = "2.0.0";
 
 /// Default and ceiling of [`ReferenceLimits::max_pages`] (spec 166 3.2).
 pub const REFERENCE_MAX_PAGES: usize = 1024;
@@ -344,6 +344,9 @@ pub struct ReferencePage {
     pub evidence: ReferenceEvidence,
     pub non_goals: Vec<String>,
     pub changes: ReferenceChanges,
+    /// The related specs this export also writes a page for, which are the
+    /// ones the page links (spec 230 3.3).
+    pub linked_specs: Vec<String>,
     pub inputs: Vec<ReferenceInput>,
     /// The authored `notes` bytes, LF-normalized.
     pub notes: String,

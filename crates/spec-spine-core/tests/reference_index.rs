@@ -9,8 +9,8 @@ use spec_spine_core::{
     reference_check, reference_generate, reference_model, reference_model_document,
 };
 use spec_spine_types::{
-    Config, Error, REFERENCE_PAGE_SCHEMA, REFERENCE_PAGE_SCHEMA_VERSION,
-    REFERENCE_SPEC_PAGE_VERSION, ReferenceFindingKind, ReferenceRequest,
+    Config, Error, REFERENCE_PAGE_SCHEMA, REFERENCE_SPEC_PAGE_VERSION, ReferenceFindingKind,
+    ReferenceRequest,
 };
 
 const FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/reference");
@@ -95,7 +95,7 @@ fn corpus() -> tempfile::TempDir {
 
 fn request(index: Option<&str>) -> ReferenceRequest {
     let mut r: ReferenceRequest = serde_json::from_str(
-        r#"{"schemaVersion":"1.0.0","outputDir":"docs/reference","specs":{"select":"all"}}"#,
+        r#"{"schemaVersion":"2.0.0","outputDir":"docs/reference","specs":{"select":"all"}}"#,
     )
     .unwrap();
     r.index = index.map(str::to_string);
@@ -163,8 +163,8 @@ fn an_index_leaves_every_spec_page_and_an_indexless_export_unchanged() {
     with.pop();
     assert_eq!(with, without);
 
-    // 3.5: the axis moved; the version a page's bytes state did not.
-    assert_ne!(REFERENCE_PAGE_SCHEMA_VERSION, REFERENCE_SPEC_PAGE_VERSION);
+    // 3.5: a page states its own version, which is not the axis's constant.
+    // Spec 230 moved both to 2.0.0; they part again at the next index MINOR.
     let stamp = format!("- Reference page schema: `{REFERENCE_SPEC_PAGE_VERSION}`\n");
     assert!(without.iter().all(|(_, t)| t.contains(&stamp)));
 

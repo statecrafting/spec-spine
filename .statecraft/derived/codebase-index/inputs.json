@@ -154,7 +154,7 @@
       "contentHash": "979d800094b5c4c92b4956aec83c08c621386f6d21882b1a92940975622ed8cc"
     },
     "crates/spec-spine-types/schemas/reference-page.schema.json": {
-      "contentHash": "fa665907f4795b4d62d86d6c13116df2c30eed744ddce85c004e6dd16492c19f"
+      "contentHash": "381d02702a5e932a00450decfba919d70509731f08e98eec1f896460ad268371"
     },
     "crates/spec-spine-types/schemas/registry-spec-shard.schema.json": {
       "contentHash": "f6b4917a411e57c5e65c13c908826f8a8e8eb7bd15ddc21fba9b09df4c261c44"
@@ -193,7 +193,7 @@
       "contentHash": "916f8056f150946dccb03f86557cb82a2dc9757c2b8bc3ecc466f7219027bc5b"
     },
     "docs/schema-versioning.md": {
-      "contentHash": "6ef826b5f785e152e87037d9b1ecd6ee7b7cd6cbc6c24cca6c6150431b34d36d"
+      "contentHash": "52ebc01e2cdc75ec73c9e0685a30adad14d00c3c4dc101ca8671b2da391651af"
     },
     "docs/specify-first.md": {
       "contentHash": "5f09559547ea4bd9b1e326a397f5c57c410620284752aa936a077c05a875b520"

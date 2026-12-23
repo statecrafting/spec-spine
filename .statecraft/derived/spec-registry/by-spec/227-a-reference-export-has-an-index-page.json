@@ -105,7 +105,7 @@
     "sectionDigests": {
       "1-purpose": "67f867fe4d47d399d885ac7c1a45bf40da65494260d1f76f20a1a27882853503",
       "2-territory": "33cfe580e833cfe43b348a0f3730ae0073d471d15495b0faa1e5dd62c80006ac",
-      "227-a-reference-export-has-an-index-page": "562e4e53e76c3e336f9c928955fba0d33bcb68a36e0e448721ac46c5aaf1428f",
+      "227-a-reference-export-has-an-index-page": "1d9403eaee8251736b7cc9c00a986585a12bf9af4ef8bed24b315d22e07f2c67",
       "3-1-the-request-names-the-page": "9cc6cae1281309b2c00dc3fdea246a23a6de855cc9fd1bbd29ff32f43eff12da",
       "3-2-the-page": "02151f3e4031fa85bb46be15f5dd8f4b7aede277634c63b09b03a863f7573ce0",
       "3-3-generation-never-overwrites-authored-text": "55fbf1a1be4f8dfb25133d44ad4b085db7b789795edfc15a7c7ee285bdb7c1f2",
@@ -114,7 +114,7 @@
       "3-behavior": "2921813805fed1d1d00990a1794e437bcf154e9f5784589d84622c3293ef2bb3",
       "4-out-of-scope": "5996f7c5a1da085db66700f69f9ad162f0d8ce64a2866d45ea24007edc87dde8",
       "5-resolved-decisions": "ba72095848dd51c9050b3cc070861b0ec3b541ca8a659914e46ea501d0863aff",
-      "verification": "8e0372db1a7a51cfeefe7f80399829d7bc0d904ad80d67a5d6904d4cb48a3e6e"
+      "verification": "bc4a0abef97711bbef2eb0073b976b1ff8e0d7dc1a2bd7bf235b15e7d8b13b70"
     },
     "sectionHeadings": [
       "227: A reference export has an index page",
@@ -135,6 +135,6 @@
     "summary": "`reference generate` (spec 166) writes one page per spec and no page that lists them, so an adopter hand-writes a README that either goes stale or lists nothing (#565, item 1). This spec adds an optional `index` to the export request: one page with an authored introduction and a generated table of every exported spec, covered by `reference check` like any other page. It is off unless asked for, and no existing page changes by a byte.\n",
     "title": "A reference export has an index page"
   },
-  "shardHash": "cc476fa966a8437f456407a32db9f77eca34c250b17057ad41908d689334f071",
+  "shardHash": "56b6d9e5b05ec75c2e5c27a6c2c724b8f319947374f8eec49b20c2a3daeeb812",
   "specVersion": "1.11.0"
 }

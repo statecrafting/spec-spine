@@ -1,34 +1,140 @@
 {
   "record": {
+    "amends": [
+      "166-deterministic-reference-documentation",
+      "227-a-reference-export-has-an-index-page"
+    ],
+    "amendsVerification": [
+      "227-a-reference-export-has-an-index-page"
+    ],
     "created": "2026-12-22",
     "declaresAcceptance": true,
     "dependsOn": [
-      "166-deterministic-reference-documentation"
+      "166-deterministic-reference-documentation",
+      "227-a-reference-export-has-an-index-page"
     ],
     "establishes": [
       {
         "kind": "file",
-        "path": "crates/spec-spine-core/tests/reference_pages_v2.rs",
-        "planned": true
+        "path": "crates/spec-spine-core/tests/reference_pages_v2.rs"
+      }
+    ],
+    "extends": [
+      {
+        "nature": "additive",
+        "spec": "166-deterministic-reference-documentation",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/reference.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "166-deterministic-reference-documentation",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/src/reference.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "166-deterministic-reference-documentation",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/schemas/reference-page.schema.json"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "166-deterministic-reference-documentation",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/src/version.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "166-deterministic-reference-documentation",
+        "unit": {
+          "kind": "file",
+          "path": "docs/schema-versioning.md"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "166-deterministic-reference-documentation",
+        "unit": {
+          "anchor": "reference-documentation",
+          "file": "docs/reference-documentation.md",
+          "kind": "section"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "166-deterministic-reference-documentation",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/reference.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "166-deterministic-reference-documentation",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/fixtures/reference/"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "166-deterministic-reference-documentation",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/reference.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "166-deterministic-reference-documentation",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/reference_examples.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "227-a-reference-export-has-an-index-page",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/reference_index.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "223-a-stale-reference-ledger-names-its-drift",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/reference_stale.rs"
+        }
       }
     ],
     "id": "230-reference-pages-read-as-pages",
-    "implementation": "pending",
+    "implementation": "complete",
     "kind": "tooling",
     "owner": "The spec-spine Authors",
     "risk": "medium",
     "sectionDigests": {
       "1-purpose": "5da0e5b3effd10cc58885c8e596e4d7bc752129508c5d7b9d6f5e8d5a4336262",
-      "2-territory": "8c9f8c9923b578f33f71ded0ddccd0c28407d192299f9d33ff82135476314d4f",
-      "230-reference-pages-read-as-pages": "09a793dc4428188589891ba673d3df21bf9c5d5c19faad0ea1e6cb1cd1a496c7",
-      "3-1-the-heading-leads-with-the-title": "bd3811d0733c8d9f24a45b7aed9e3b729d1e48060aecb9d1bde45c1b4406950d",
-      "3-2-ownership-units-read-as-what-they-are": "f039cc5259a40aa12cf772932068c545e0358d150e83204dc3a3986a2a2af876",
-      "3-3-links": "8e23cea42de00cef1e642d160cf63d65b343300f38f14bb18bde74bb90cf39f6",
-      "3-4-upgrading": "eb64e897970648452371c48f8731671e0f6b51bed8af337017be3b44d20b1df2",
-      "3-behavior": "2a9d026b4e83ab51c338f4fe4d0ecf2720356dd73431d9a290f664f5b9b26420",
+      "2-territory": "7df89d2bd5849ab8cd3c255460a907a10dada41fb1959e5beff8a8c41e554c9e",
+      "230-reference-pages-read-as-pages": "b1ab8dbf2b81312f721bd34d8f0686263f880ab5f244d77934479b148b28ec8c",
+      "3-1-the-heading-leads-with-the-title": "d5ec576272f78ac4a7044cb5c86d32e3ae0007f80d6c5ab222176b7203c0ad91",
+      "3-2-ownership-units-read-as-what-they-are": "e8c7843b708aa772e587eacc6863501cecbac89653ddab1c25ebeb5e59b10dfc",
+      "3-3-links": "3c6f4e8fba369e534d9d76279a691b042d90a1f76e2ac5c42a0fdebabf6fb34e",
+      "3-4-upgrading": "918bfd93e743649f2c37e8106c6cac0d471f20437e005c11422dc59d8a123220",
+      "3-behavior": "7fa85226dc4e8f19101e9c9811dd28ab41564857cd997d791e4609729dcbb9fd",
       "4-out-of-scope": "4b9d3ce5681ba708f2d7d43aa50249048d972b556c0685fb7bec8d2d167b97d8",
-      "5-resolved-decisions": "3354edc52c2d3c06f6495a1f7b9fc5314d686c6f23d0942b681c490457dcc39b",
-      "verification": "31a65057e189b061f0bd3ee345ecad888cae528fca811270db6ef39dbe978060"
+      "5-resolved-decisions": "2a95ad258e06b1c47ce45f1374215f347b24810744699bebf024bbc3b55f05c1",
+      "verification": "5c464d7b4aa270326d7d6d495da7503219b4ecab53e8b3be7680c937bc249a6a"
     },
     "sectionHeadings": [
       "230: Reference pages read as pages",
@@ -48,6 +154,6 @@
     "summary": "A generated reference page shows ownership units as raw JSON, names related specs without linking them, and opens with the full id before the title (#565, items 5 to 7). Each fix changes the bytes of every committed page, which spec 166 makes a MAJOR. This draft makes the three changes together, once, as `reference-page` 2.0.0.\n",
     "title": "Reference pages read as pages"
   },
-  "shardHash": "022582e0332b423cb86003c1c2f3fa3af7317fb3916c3733d69f1ff2cf4010df",
+  "shardHash": "40ca8cdf36e5e981989c5b868f66f79582df87c514fc03cfdbf8e8b790b2ef2d",
   "specVersion": "1.11.0"
 }
