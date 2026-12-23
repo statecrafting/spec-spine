@@ -1,0 +1,110 @@
+{
+  "mapping": {
+    "amends": [
+      "157-the-affected-sweep-runs-in-the-merge-queue",
+      "226-the-nightly-sweep-runs-in-shards"
+    ],
+    "dependsOn": [
+      "157-the-affected-sweep-runs-in-the-merge-queue",
+      "226-the-nightly-sweep-runs-in-shards"
+    ],
+    "implementingPaths": [
+      {
+        "path": "scripts/acceptance-deal.py",
+        "source": "spec-edge"
+      },
+      {
+        "path": "scripts/test-verify-sweep.py",
+        "source": "spec-edge"
+      },
+      {
+        "path": "scripts/verify-sweep.sh",
+        "source": "spec-edge"
+      }
+    ],
+    "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "scripts/acceptance-deal.py"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/acceptance-deal.py"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "scripts/test-verify-sweep.py"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/test-verify-sweep.py"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "scripts/verify-sweep.sh"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/verify-sweep.sh"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": ".github/workflows/acceptance.yml"
+          }
+        ],
+        "ownership": false,
+        "sourceField": "references",
+        "unit": {
+          "kind": "file",
+          "path": ".github/workflows/acceptance.yml"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": ".github/workflows/affected-acceptance.yml"
+          }
+        ],
+        "ownership": false,
+        "sourceField": "references",
+        "unit": {
+          "kind": "file",
+          "path": ".github/workflows/affected-acceptance.yml"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "scripts/acceptance-join.py"
+          }
+        ],
+        "ownership": false,
+        "sourceField": "references",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/acceptance-join.py"
+        }
+      }
+    ],
+    "specId": "232-shards-are-dealt-by-measured-time",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "b08c48bec37be8f6b766248847e8315f578da81a0b6588c74faafa71bda37b7e"
+}

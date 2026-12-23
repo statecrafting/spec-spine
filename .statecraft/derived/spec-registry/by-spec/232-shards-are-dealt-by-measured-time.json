@@ -1,0 +1,101 @@
+{
+  "record": {
+    "amends": [
+      "157-the-affected-sweep-runs-in-the-merge-queue",
+      "226-the-nightly-sweep-runs-in-shards"
+    ],
+    "amendsSections": [
+      "3"
+    ],
+    "created": "2026-12-23",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "157-the-affected-sweep-runs-in-the-merge-queue",
+      "226-the-nightly-sweep-runs-in-shards"
+    ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "scripts/acceptance-deal.py"
+      }
+    ],
+    "extends": [
+      {
+        "nature": "corrective",
+        "spec": "089-nothing-reruns-a-merged-acceptance",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/verify-sweep.sh"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "089-nothing-reruns-a-merged-acceptance",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/test-verify-sweep.py"
+        }
+      }
+    ],
+    "id": "232-shards-are-dealt-by-measured-time",
+    "implementation": "complete",
+    "kind": "process",
+    "owner": "The spec-spine Authors",
+    "references": [
+      {
+        "role": "the nightly's proof of coverage, called unchanged",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/acceptance-join.py"
+        }
+      },
+      {
+        "role": "the nightly's four shards, unchanged",
+        "unit": {
+          "kind": "file",
+          "path": ".github/workflows/acceptance.yml"
+        }
+      },
+      {
+        "role": "the merge queue's four shards, unchanged",
+        "unit": {
+          "kind": "file",
+          "path": ".github/workflows/affected-acceptance.yml"
+        }
+      }
+    ],
+    "risk": "medium",
+    "sectionDigests": {
+      "1-purpose": "08a0acfaa0b8fb44c75674746a1faaa8eb0da150a07e4a5e5ea311fa2e3c56e8",
+      "2-territory": "0371aead37ea960c2c89b31b88cd8b1e01ed518eda80ecfee282f1ab7f338d59",
+      "232-shards-are-dealt-by-measured-time": "246adb51ec566808d05f71c21b8fa4c2fb1e752306b575e10d6c500e57d66c72",
+      "3-1-the-deal": "90353e83f09fce24f21016e7248a1fee30373ed7a9a41f6bdacb1fb2dee0b5cc",
+      "3-2-the-table": "834a40cb5ed61ab63fb8e9c76982c624b2a909005cc0b0138ba99065bc5958e0",
+      "3-3-the-sweep-refuses-a-bad-deal": "87ff4a237e1333acb01dfc153e5be78f2ffdbb6ec181a04621178cdfb74a2446",
+      "3-4-regressions": "b3604df590d1631fc91f48fb936d2270e2fa1304ae72dcd3b9af7472e34626f7",
+      "3-behavior": "1536341f3efce462b8fd2ac7b07f1cfa3a72538ee16c3f4384aec6da7d385fa4",
+      "4-out-of-scope": "9cac0c10795674711ea3b47bc03bfde2dcf17d7a1f9f7a9df0ab7277e19e78ee",
+      "5-resolved-decisions": "7d9a79ad223f811a170dcde68973d159699ba5593060696022e1bdfb2113397b",
+      "verification": "90d65fdc30755b49c8cff6e617b0c07d98bc5a583cc7c4c7297cc7fceebda3e1"
+    },
+    "sectionHeadings": [
+      "232: Shards are dealt by measured time",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The deal",
+      "3.2 The table",
+      "3.3 The sweep refuses a bad deal",
+      "3.4 Regressions",
+      "4. Out of scope",
+      "5. Resolved decisions",
+      "Verification"
+    ],
+    "specPath": "specs/232-shards-are-dealt-by-measured-time/spec.md",
+    "status": "draft",
+    "summary": "`verify-sweep.sh --shard` splits a selection by position, so a shard's load is whatever falls on every fourth ordinal. The first whole-corpus run in four shards took 62 minutes for one shard and 15 for another, and the merge queue, which uses the same split, allows about 60. This deals the selection by measured time from a table in the repository, and makes the sweep refuse a deal that does not cover the selection exactly once.\n",
+    "title": "Shards are dealt by measured time"
+  },
+  "shardHash": "b08c48bec37be8f6b766248847e8315f578da81a0b6588c74faafa71bda37b7e",
+  "specVersion": "1.11.0"
+}
