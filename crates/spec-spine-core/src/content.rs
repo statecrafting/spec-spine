@@ -186,10 +186,11 @@ pub fn selected_content(
 /// Bind one selector structurally, through the resolver [`selected_content`]
 /// uses, without a snapshot, a budget, or any content leaving this function
 /// (spec 169 §3.5). `Ok(Ok(()))` binds; `Ok(Err(..))` carries the omission
-/// reason a request would have reported. The caller has refused links leaving
-/// the repository, and supplies the committed registry, and the committed index
-/// and the symbol resolver when the selector needs them: one resolver serves a
-/// whole read, because building it parses every indexed source file.
+/// reason a request would have reported. `traceability()`, the only caller, has
+/// refused links leaving the repository before it binds anything. It supplies
+/// the committed registry, and the committed index and the symbol resolver when
+/// the selector needs them: one resolver serves a whole read, because building
+/// it parses every indexed source file.
 pub(crate) fn bind_selector(
     cfg: &Config,
     repo_root: &Path,

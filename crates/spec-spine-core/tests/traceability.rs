@@ -10,7 +10,7 @@ use spec_spine_core::{
     Versioning, compile, index, parse_traceability_report, read_document, traceability,
 };
 use spec_spine_types::{
-    CodebaseIndex, Config, REGISTRY_SCHEMA_VERSION, Registry, TRACEABILITY_SCHEMA_VERSION,
+    CodebaseIndex, Config, Error, REGISTRY_SCHEMA_VERSION, Registry, TRACEABILITY_SCHEMA_VERSION,
     TraceRelation, TraceState, TraceabilityRequest,
 };
 
@@ -862,6 +862,28 @@ fn a_member_outside_its_directory_does_not_stop_the_read() {
             .contains("leaves its named directory")
     );
     assert_eq!(by_id(&r.relations, "t-doc").state, TraceState::Resolved);
+}
+
+/// A link that leaves the repository refuses the read, whether or not a
+/// relation names it: the read checks once, before it binds anything.
+#[cfg(unix)]
+#[test]
+fn a_link_leaving_the_repository_refuses_the_read() {
+    let outside = tempfile::tempdir().unwrap();
+    fs::write(outside.path().join("o.md"), "# Outside\n").unwrap();
+    for named in ["docs/out.md", "docs/a.md"] {
+        let tmp = corpus_with(&one(&documented(
+            "t-doc",
+            &format!("{{ kind: file, path: \"{named}\" }}"),
+        )));
+        let (reg, idx) = registry_and_index(tmp.path());
+        std::os::unix::fs::symlink(outside.path().join("o.md"), tmp.path().join("docs/out.md"))
+            .unwrap();
+        let request = TraceabilityRequest::default();
+        let read = traceability(&Config::default(), tmp.path(), &reg, Some(&idx), &request);
+        let error = read.unwrap_err();
+        assert!(matches!(error, Error::Refused(_)), "{named}: {error}");
+    }
 }
 
 #[test]
