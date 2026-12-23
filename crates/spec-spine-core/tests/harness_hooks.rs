@@ -24,6 +24,20 @@ use std::fs;
 
 const SETTINGS: &str = include_str!("../../../.claude/settings.json");
 
+/// Give a hook its payload. A hook that decides without reading it may have
+/// ended already, and the broken pipe that leaves is not the test's subject.
+fn feed(child: &mut std::process::Child, payload: &str) {
+    match child
+        .stdin
+        .as_mut()
+        .expect("stdin")
+        .write_all(payload.as_bytes())
+    {
+        Err(e) if e.kind() == std::io::ErrorKind::BrokenPipe => {}
+        written => written.expect("payload written"),
+    }
+}
+
 /// Every hook command body in the kit, keyed by event name.
 fn hook_bodies() -> BTreeMap<String, Vec<String>> {
     let v: serde_json::Value =
@@ -523,12 +537,7 @@ fn run_pre_tool_use_on(cmd: &str, branch: &str, declared: &Declared) -> i32 {
         _ => spawn.env_remove("SPEC_SPINE_DEFAULT_BRANCH"),
     };
     let mut child = spawn.spawn().expect("sh runs");
-    child
-        .stdin
-        .as_mut()
-        .expect("stdin")
-        .write_all(payload.as_bytes())
-        .expect("payload written");
+    feed(&mut child, &payload);
     child.wait().expect("hook exits").code().unwrap_or(-1)
 }
 
@@ -686,12 +695,7 @@ fn run_pr_gate_with_report(
         .stderr(Stdio::piped())
         .spawn()
         .expect("sh runs");
-    child
-        .stdin
-        .as_mut()
-        .expect("stdin")
-        .write_all(payload.as_bytes())
-        .expect("payload written");
+    feed(&mut child, &payload);
     let out = child.wait_with_output().expect("hook exits");
     // Spec 094 D-4: the message carries the repository path twice, and an
     // assertion that a word is ABSENT from the message must not be reading a
@@ -886,12 +890,7 @@ fn run_pr_gate_derived(
         .stderr(Stdio::piped())
         .spawn()
         .expect("sh runs");
-    child
-        .stdin
-        .as_mut()
-        .expect("stdin")
-        .write_all(payload.as_bytes())
-        .expect("payload written");
+    feed(&mut child, &payload);
     let out = child.wait_with_output().expect("hook exits");
     // Spec 094 D-4: the repository path is replaced before the message is
     // asserted on, so a temporary directory whose name happens to carry one of
@@ -1651,12 +1650,7 @@ fn run_with_readers(
         "cwd": root.to_str().unwrap(),
     })
     .to_string();
-    child
-        .stdin
-        .as_mut()
-        .expect("stdin")
-        .write_all(payload.as_bytes())
-        .expect("payload written");
+    feed(&mut child, &payload);
     let out = child.wait_with_output().expect("hook exits");
     (
         out.status.code().unwrap_or(-1),
