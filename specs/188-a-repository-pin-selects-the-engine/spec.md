@@ -444,7 +444,7 @@ second start is refused.
 launcher". A probe that does not start, or that a signal ends, is now a refusal
 (exit 2): the launcher runs no file it could not ask.
 
-**D-18 (2026-12-23, review after the merge of #417): four behaviors corrected.**
+**D-18 (2026-12-23, review after the merge of #417): three behaviors corrected.**
 Each is a detail this spec was silent on.
 
 - (a) A store entry is asked its release, as §3.4 has the other two rules do.
@@ -452,8 +452,6 @@ Each is a detail this spec was silent on.
   one, and the install completes. It used to fail on every attempt.
 - (c) Where the launcher waits for the engine, it exits with the whole status.
   Windows statuses have 32 bits, and 256 was returned as 0.
-- (d) `SPEC_SPINE_FROZEN` freezes on any value but empty and `0`. `true` was
-  ignored without a word. §3.5 states the value `1`, which is unchanged.
 
 The rule that a locked repository never runs a file its lock does not name
 (D-13d) had no test. It has one.
