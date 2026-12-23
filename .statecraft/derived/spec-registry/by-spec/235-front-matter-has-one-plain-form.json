@@ -79,11 +79,11 @@
     "sectionDigests": {
       "1-purpose": "389e0ab632e51240835cc23edeec71ec96b724ec0e8a07dc60959fd11d4c6ed3",
       "2-territory": "a393b1aeb6549a4bed54f54f447b8027148b3530e3d7cadcf43f00d5eda7df60",
-      "235-front-matter-has-one-plain-form": "8aa9290c312995fc73662923829db5f7a47f223b782010d8ed7bed2169c14127",
-      "3-1-the-plain-form": "065e46a23c890868edc1c6315e1e45d3115e94c3fcf4ebfca5249d58ad023db1",
+      "235-front-matter-has-one-plain-form": "d531e06877e87401a7d55529326fad5ce7f4bae3e4bb938a29588f41509ac48d",
+      "3-1-the-plain-form": "5eb2d894bbec52cb617765adf51016227edf39cef4aa6d5340ef19c971e517fe",
       "3-2-l-020": "5d8b2cd701c292f3b2f33bc2f56455a21f0374c90ab8678a2a7e6c0f68de4d9e",
       "3-3-the-templates-are-plain": "9a1533646ea7a1a1881a8f22b65c1937fbd5027d5e8b6bd6ded05f9690f52013",
-      "3-behavior": "41bdbe693363fe9eb847b5169f59639ea56f6947011a8dae0bb868926850262b",
+      "3-behavior": "65004986b8cd3019a283e2c5bed52d1373efa2659b61e3d39564c869870552ee",
       "4-out-of-scope": "a739916ed060c3e87951a0e9cae06d02438ba2048a531a2a84f258ed6fb1d94f",
       "5-decisions": "44d22bd93b913db291dca4e379805d61776f1a2b4d7661d56e125017f64beec6",
       "verification": "cc2d664727882e56ed50c48dfe431d42b7a3a13ec9f53c040a346ea8ab0a142b"
@@ -105,6 +105,6 @@
     "summary": "YAML can write one value many ways, and the engine accepts them all. A script or a reviewer that reads the lines of a `spec.md` can then get another value than the engine does. `lint` now reports front matter that is not in one plain form, as `L-020`: a note by default, and an error where `[lint] require_plain_front_matter` is on. Both spec templates move to the plain form.\n",
     "title": "Front matter has one plain form"
   },
-  "shardHash": "bfe9d65940c6e84c9a685438ca90e78172f9b03a67031817ac616292bcd28948",
+  "shardHash": "02232d257a8052114d9f4cfc5bae296917d5bf8421e72f5d457774031870bbe5",
   "specVersion": "1.11.0"
 }

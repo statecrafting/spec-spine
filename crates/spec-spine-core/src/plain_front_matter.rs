@@ -46,7 +46,10 @@ pub(crate) fn departures(raw: &str, status: &str, implementation: Option<&str>) 
             "implementation" => &mut plain_implementation,
             _ => continue,
         };
-        if is_bare_word(value) {
+        // `n/a` is the accepted spelling of `n-a` (spec 014).
+        if key == "implementation" && value == "n/a" {
+            *slot = Some("n-a");
+        } else if is_bare_word(value) {
             *slot = Some(value);
         } else {
             found.push(format!("line {n} does not give `{key}` as one bare word"));
@@ -114,6 +117,7 @@ mod tests {
             plain.clone(),
             plain.replace('\n', "\r\n"),
             format!("\u{feff}{plain}"),
+            plain.replace("n-a", "n/a"),
         ] {
             assert_eq!(departures(&text, "approved", Some("n-a")), [""; 0]);
         }
@@ -127,10 +131,6 @@ mod tests {
             ("status:  approved", "bare word"),
             ("status: approved # note", "bare word"),
             ("status: approved ", "bare word"),
-            (
-                "status: approved\nimplementation: n/a",
-                "`implementation` as one bare word",
-            ),
             ("status: &a approved", "bare word"),
             ("status: !!str approved", "bare word"),
             ("status: >-\n  approved", "bare word"),

@@ -70,7 +70,8 @@ The front matter of a `spec.md` is in the plain form when all of these hold:
 Lines that are indented are part of the key above them and are free. A BOM,
 CRLF and CR are accepted and read as spec 001 reads them.
 
-The alias `n/a` (spec 014) is not a bare word. The plain spelling is `n-a`.
+`implementation: n/a` is plain. Spec 014 accepts it as another spelling of `n-a`
+and has it change nothing else.
 
 ### 3.2 `L-020`
 
