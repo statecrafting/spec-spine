@@ -8,15 +8,16 @@ implementation: complete
 owner: "The spec-spine Authors"
 risk: low
 summary: >
-  Two choices recorded in spec 188 were wrong. D-6 read every HTTP error as
+  Three rules of spec 188 gave wrong results. D-6 read every HTTP error as
   "this target is not published", so a server error made `launcher lock` drop a
   published target and exit 0. D-9 made the install lock the existence of a
-  file, so a killed install blocked the next one for ten minutes. This spec
-  replaces both.
+  file, so a killed install blocked the next one for ten minutes. And 3.5 names
+  only the value `1` for SPEC_SPINE_FROZEN, so `true` was ignored. This spec
+  replaces all three.
 depends_on:
   - "188-a-repository-pin-selects-the-engine"
 amends:
-  # D-6's reading of an HTTP error, and D-9's install lock.
+  # D-6's reading of an HTTP error, D-9's install lock, and 3.5's frozen value.
   - "188-a-repository-pin-selects-the-engine"
 extends:
   - { spec: "188-a-repository-pin-selects-the-engine", unit: { kind: directory, path: "crates/spec-spine-launcher/" }, nature: corrective }
@@ -27,7 +28,7 @@ extends:
 
 ## 1. Purpose
 
-A review of #417 after its merge found two recorded choices with bad results.
+A review of #417 after its merge found three rules with bad results.
 
 `launcher lock` writes the digest of every target a release publishes. It
 learned that a target is not published from any HTTP error. A 503 or a rate
@@ -37,6 +38,9 @@ next host of that kind was refused.
 The install lock was a file created exclusively and removed afterwards. An
 install that was killed left it behind. The next install waited 180 seconds and
 failed, and went on failing until the file was ten minutes old.
+
+`SPEC_SPINE_FROZEN=true` did not freeze and said nothing. A user who set it
+believed that no download could happen.
 
 ## 2. Territory
 
@@ -60,6 +64,11 @@ ends when its process does. The file stays: removing it would let two installers
 lock two different files of one name. There is no age rule. Waiting is as D-9
 has it: 50 ms between tries, at most 180 seconds, resolving on each.
 
+### 3.3 Any value freezes, except empty and `0`
+
+This widens 188 3.5. `SPEC_SPINE_FROZEN=1` keeps its meaning. Any other value
+that is not empty and not `0` MUST force the policy `never` as `1` does.
+
 ## 4. Decisions
 
 **D-1 (2026-12-23): 403 fails.** Some servers answer 403 for a file that does not
@@ -72,5 +81,6 @@ and can be repeated. A lock with a target missing is neither.
 cargo test -p spec-spine-launcher --locked --test acquire
 grep -q '^fn a_server_error_is_not_read_as_an_unpublished_target' crates/spec-spine-launcher/tests/acquire.rs
 grep -q '^fn a_lock_file_left_behind_does_not_block_an_install' crates/spec-spine-launcher/tests/acquire.rs
+grep -q '^fn frozen_is_read_by_meaning' crates/spec-spine-launcher/tests/acquire.rs
 ! grep -q 'STALE_LOCK' crates/spec-spine-launcher/src/acquire.rs
 ```

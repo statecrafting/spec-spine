@@ -32,14 +32,15 @@
     "owner": "The spec-spine Authors",
     "risk": "low",
     "sectionDigests": {
-      "1-purpose": "0251f9e6415bc841dd4f96381277b0c3935fb6e178e63efa55abb2defd6e8945",
+      "1-purpose": "ec60311177c2f2115b9a50bc4c9d485cef61faebac7917643b1223a317152580",
       "2-territory": "282f132e6bf7fb6dfc27ff94d2cbeb34fa98ac3cabce89d2f04d025d535de4f9",
-      "234-a-failed-download-is-not-an-absence-and-an-install-lock-ends-with-its-holder": "08c21d05db049fe8d9aec04e4f4632372a2870ec7af0ce2b9413bda67c1a93ea",
+      "234-a-failed-download-is-not-an-absence-and-an-install-lock-ends-with-its-holder": "16192bf7e811c4ab2a75e69009dc420646d071afd6acb42674ab479fceb97b1b",
       "3-1-only-404-and-410-mean-not-published": "11823037c2163b76c670d7a9d15b44b9c7bab254abac6d85939fb2f953efc82b",
       "3-2-the-operating-system-holds-the-install-lock": "3c0cecb76484006054b828a56055ea37858b80672d1189cde3b9bb993a3616ce",
-      "3-behavior": "9aa0a6e773b1111f78f9a93095324ab5e8fa08d6edecca9f03aa70882d7b9466",
+      "3-3-any-value-freezes-except-empty-and-0": "bc32864e38aaf66d2af4db81be04e760d593609c0ddf57c7c1daa1ce7a16e892",
+      "3-behavior": "82bd3d3641f401aef62cb899a203f5438863e678c5cbe31652ac8c383f542ce3",
       "4-decisions": "4af2cc22e1afda25e55cc7ffc672482147f60d13852de1a955996554180e24fa",
-      "verification": "56ba01b1942ac9becc30901e9dbf0bb6536f12357b75f770f3209803aef2efac"
+      "verification": "2ece5e1ab11394b1f5bf3a5a55c40695b4a32459a9c03c9b990589c63c9ceebf"
     },
     "sectionHeadings": [
       "234: A failed download is not an absence, and an install lock ends with its holder",
@@ -48,14 +49,15 @@
       "3. Behavior",
       "3.1 Only 404 and 410 mean \"not published\"",
       "3.2 The operating system holds the install lock",
+      "3.3 Any value freezes, except empty and `0`",
       "4. Decisions",
       "Verification"
     ],
     "specPath": "specs/234-a-failed-download-is-not-an-absence/spec.md",
     "status": "draft",
-    "summary": "Two choices recorded in spec 188 were wrong. D-6 read every HTTP error as \"this target is not published\", so a server error made `launcher lock` drop a published target and exit 0. D-9 made the install lock the existence of a file, so a killed install blocked the next one for ten minutes. This spec replaces both.\n",
+    "summary": "Three rules of spec 188 gave wrong results. D-6 read every HTTP error as \"this target is not published\", so a server error made `launcher lock` drop a published target and exit 0. D-9 made the install lock the existence of a file, so a killed install blocked the next one for ten minutes. And 3.5 names only the value `1` for SPEC_SPINE_FROZEN, so `true` was ignored. This spec replaces all three.\n",
     "title": "A failed download is not an absence, and an install lock ends with its holder"
   },
-  "shardHash": "a61b605e15e7f2e9e09358b246791a811f96cc9ba060b95a5ddbbdd859e5c7ba",
+  "shardHash": "951172c8340fb05a4dca939540468f339d7d5e943e86eb57a5f0a14c6aab51e7",
   "specVersion": "1.11.0"
 }
