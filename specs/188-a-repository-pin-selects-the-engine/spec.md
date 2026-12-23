@@ -444,23 +444,16 @@ second start is refused.
 launcher". A probe that does not start, or that a signal ends, is now a refusal
 (exit 2): the launcher runs no file it could not ask.
 
-**D-18 (2026-12-23, review after the merge of #417): six behaviors corrected.**
-None changes a requirement of section 3; (a), (b) and (d) replace details that
-D-6 and D-9 had chosen.
+**D-18 (2026-12-23, review after the merge of #417): four behaviors corrected.**
+Each is a detail this spec was silent on. The two corrections that replace a
+recorded choice (D-6 and D-9) are spec 234's.
 
-- (a) Only HTTP 404 and 410 read as "not published". D-6 read every HTTP error
-  that way, so a 503 or a rate limit made `launcher lock` drop a published target
-  and exit 0. Any other HTTP error now fails, exit 4, and the lock is kept.
-- (b) The install lock is an exclusive lock the operating system holds on
-  `.install.lock`, released when its holder ends. D-9's lock was the file's
-  existence, so a killed install blocked the next for ten minutes, longer than
-  the 180 seconds anyone waits. The file now stays, and there is no age rule.
-- (c) A store entry is asked its release, as §3.4 has the other two rules do.
-- (d) A store entry that lost its executable is set aside as D-8 sets aside a bad
+- (a) A store entry is asked its release, as §3.4 has the other two rules do.
+- (b) A store entry that lost its executable is set aside as D-8 sets aside a bad
   one, and the install completes. It used to fail on every attempt.
-- (e) Where the launcher waits for the engine, it exits with the whole status.
+- (c) Where the launcher waits for the engine, it exits with the whole status.
   Windows statuses have 32 bits, and 256 was returned as 0.
-- (f) `SPEC_SPINE_FROZEN` freezes on any value but empty and `0`. `true` was
+- (d) `SPEC_SPINE_FROZEN` freezes on any value but empty and `0`. `true` was
   ignored without a word. §3.5 states the value `1`, which is unchanged.
 
 The rule that a locked repository never runs a file its lock does not name

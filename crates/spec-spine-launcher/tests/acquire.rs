@@ -286,7 +286,7 @@ fn two_concurrent_installs_of_one_artifact_one_writes_and_the_other_uses_it() {
     assert_eq!(
         f.w.store_names(RELEASE),
         [".install.lock".to_string(), f.digest.clone()],
-        "one entry, no scratch directory, and the lock file, which stays (D-18)"
+        "one entry, no scratch directory, and the lock file, which stays (234 3.2)"
     );
     let exe = f.w.entry_dir(RELEASE, &f.digest).join("spec-spine");
     assert_eq!(sha256_file(&exe), f.digest);
