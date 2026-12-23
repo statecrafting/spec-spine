@@ -1243,3 +1243,68 @@ fn l019_is_silent_where_nothing_is_pinned() {
     );
     assert!(l019(&Config::default(), tmp.path()).is_empty());
 }
+
+// ---- Spec 235: `L-020`, front matter in the plain form ----
+
+fn l020(root: &Path, config: &str) -> Vec<(spec_spine_types::Severity, String)> {
+    spec_spine_core::lint(&load_config(config).unwrap(), root)
+        .unwrap()
+        .violations
+        .into_iter()
+        .filter(|v| v.code == "L-020")
+        .map(|v| (v.severity, v.message))
+        .collect()
+}
+
+const PLAIN: &str = "[lint]\nrequire_plain_front_matter = true\n";
+
+#[test]
+fn l020_is_a_note_by_default_and_an_error_on_request() {
+    use spec_spine_types::Severity;
+    let dir = tempfile::tempdir().unwrap();
+    let good = spec_with_acceptance("001-a", "", &["true"]);
+    write(dir.path(), "specs/001-a/spec.md", &good);
+    assert_eq!(l020(dir.path(), PLAIN), []);
+
+    let quoted = good.replace("status: approved", "status: \"approved\"");
+    write(dir.path(), "specs/001-a/spec.md", &quoted);
+    for (config, severity) in [("", Severity::Info), (PLAIN, Severity::Error)] {
+        let found = l020(dir.path(), config);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found[0].0, severity);
+        assert!(found[0].1.contains("line 4"), "{}", found[0].1);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn l020_reports_a_linked_spec() {
+    let dir = tempfile::tempdir().unwrap();
+    let text = spec_with_acceptance("001-a", "", &["true"]);
+    write(dir.path(), "elsewhere.md", &text);
+    std::fs::create_dir_all(dir.path().join("specs/001-a")).unwrap();
+    std::os::unix::fs::symlink("../../elsewhere.md", dir.path().join("specs/001-a/spec.md"))
+        .unwrap();
+    let found = l020(dir.path(), PLAIN);
+    assert!(
+        found.len() == 1 && found[0].1.contains("symbolic link"),
+        "{found:?}"
+    );
+}
+
+/// This repository can turn the rule on when its pin reaches a release that
+/// knows the key: every spec here is already plain.
+#[test]
+fn l020_finds_nothing_in_this_corpus() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut cfg =
+        load_config(&std::fs::read_to_string(root.join("spec-spine.toml")).unwrap()).unwrap();
+    cfg.lint.require_plain_front_matter = true;
+    let found: Vec<_> = spec_spine_core::lint(&cfg, &root)
+        .unwrap()
+        .violations
+        .into_iter()
+        .filter(|v| v.code == "L-020")
+        .collect();
+    assert!(found.is_empty(), "{found:?}");
+}

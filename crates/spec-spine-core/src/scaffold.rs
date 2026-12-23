@@ -316,6 +316,10 @@ fn config_toml_unpinned(cfg: &Config) -> String {
          # L-008 suppression: claimed paths deliberately in no content hash.\n\
          # `index check` still reports the count, so an exception stays explicit.\n\
          # unwitnessed_allowed = [\"crates/**/*.rs\"]\n\
+         # L-020: refuse front matter that is not in the plain form (each key\n\
+         # once as `key: value`, `status` and `implementation` as bare words).\n\
+         # Off to start, where it is a note.\n\
+         require_plain_front_matter = {plain_front_matter}\n\
          \n\
          [coverage]\n\
          # Paths the ownership ratchet governs whatever their extension and\n\
@@ -357,6 +361,7 @@ fn config_toml_unpinned(cfg: &Config) -> String {
         require_ownership = cfg.coupling.require_ownership,
         auto_waive = cfg.coupling.auto_waive_dependency_only,
         ordinal_monotonic = cfg.lint.require_ordinal_monotonic_depends_on,
+        plain_front_matter = cfg.lint.require_plain_front_matter,
     )
 }
 
@@ -498,8 +503,10 @@ fn spec_template(ns: &str) -> String {
         "---\n\
          id: \"NNN-slug\"                 # must equal the directory name\n\
          title: \"\"\n\
-         status: draft                  # draft | approved | superseded | retired\n\
-         implementation: pending        # pending | in-progress | complete | n-a | deferred\n\
+         # draft | approved | superseded | retired\n\
+         status: draft\n\
+         # pending | in-progress | complete | n-a | deferred\n\
+         implementation: pending\n\
          created: \"YYYY-MM-DD\"\n\
          summary: >\n\
          \u{20}\u{20}One paragraph: what this spec governs and why.\n\

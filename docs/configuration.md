@@ -206,10 +206,20 @@ Opt-in conformance conventions (spec 046).
 |---|---|---|
 | `require_ordinal_monotonic_depends_on` | `false` | Emit `L-007` for a `depends_on` entry that does not name a lower ordinal than the spec declaring it. |
 | `unwitnessed_allowed` | `[]` | Globs naming claimed paths this corpus deliberately leaves out of every content hash, suppressing `L-008` for them (spec 050). |
+| `require_plain_front_matter` | `false` | Report `L-020`, front matter that is not in the plain form, as an error (spec 235). When off, `L-020` is a note. |
 
 An unwitnessed claim is a real gap and a legitimate state. `unwitnessed_allowed`
 makes an exception explicit, never invisible: `index check` still counts every
 unwitnessed claim and reports how many of the total the list covers.
+
+**The plain form.** YAML can write one value many ways. `L-020` asks for one, so a
+script that reads lines gets the value the engine gets: the file opens and
+closes its front matter with a line that is exactly `---`; each line at the
+margin is `key: value` or `key:` with an unquoted key used once, a list item, a
+comment or blank; and `status` and `implementation` are each one bare word with
+nothing after it. `spec.md` is not a symbolic link. A BOM and CRLF are accepted.
+An engine older than the release that adds the key refuses a configuration that
+carries it, so set it once `[meta] required_version` is past that release.
 
 ## `[frontmatter]`
 

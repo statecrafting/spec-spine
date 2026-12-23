@@ -432,6 +432,43 @@ pub fn lint(cfg: &Config, repo_root: &Path) -> Result<LintReport, Error> {
         }
     }
 
+    // L-020 (spec 235): front matter that is not in the plain form. `info`, so
+    // no gate that passes today fails on upgrade; the knob makes it an error.
+    let plain = if cfg.lint.require_plain_front_matter {
+        error
+    } else {
+        info
+    };
+    for spec in &registry.specs {
+        let path = repo_root.join(&spec.spec_path);
+        let mut found = Vec::new();
+        let linked = |p: &Path| std::fs::symlink_metadata(p).is_ok_and(|m| m.is_symlink());
+        if linked(&path) || path.parent().is_some_and(linked) {
+            found.push("it is reached through a symbolic link".to_string());
+        }
+        let Ok(raw) = std::fs::read_to_string(&path) else {
+            continue;
+        };
+        found.extend(crate::plain_front_matter::departures(
+            &raw,
+            crate::attest::status_label(spec.status),
+            spec.implementation.map(crate::attest::implementation_label),
+        ));
+        if !found.is_empty() {
+            violations.push(plain(
+                "L-020",
+                format!(
+                    "spec '{}' front matter is not in the plain form ({}): write each top-level \
+                     key once as `key: value`, and `status` and `implementation` each as one \
+                     bare word, so every tool reads the same value",
+                    spec.id,
+                    found.join("; ")
+                ),
+                Some(spec.spec_path.clone()),
+            ));
+        }
+    }
+
     // L-008 (spec 050): a claimed path that exists and that no content hash
     // covers. Its contents can be rewritten end to end with `index check` and
     // `compile --check` both reporting fresh, which is the sentence this

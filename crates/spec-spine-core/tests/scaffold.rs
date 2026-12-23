@@ -264,6 +264,7 @@ fn the_scaffolded_config_names_the_knobs_adopters_needed() {
         "schemas_dir",
         "require_ordinal_monotonic_depends_on",
         "unwitnessed_allowed",
+        "require_plain_front_matter",
         "uri_schemes",
     ] {
         assert!(toml.contains(knob), "no mention of {knob}");

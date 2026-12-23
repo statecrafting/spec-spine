@@ -1,7 +1,8 @@
 ---
 id: "NNN-slug"                 # MUST equal the directory name; NNN = unique 3-digit ordinal
 title: "Short imperative title"
-status: draft                  # draft | approved | superseded | retired
+# draft | approved | superseded | retired
+status: draft
 created: "YYYY-MM-DD"
 summary: >
   One short paragraph: what territory this spec claims and why it exists.
@@ -9,7 +10,8 @@ summary: >
 # owner: "name"
 # authors: ["name"]
 # risk: medium                 # low | medium | high | critical
-implementation: pending        # pending | in-progress | complete | n-a | deferred
+# pending | in-progress | complete | n-a | deferred
+implementation: pending
 # depends_on: ["NNN-other"]
 # domain: "..."                # only if domains.allowed is configured non-empty
 # kind: "..."                  # only if kind.allowed is configured non-empty

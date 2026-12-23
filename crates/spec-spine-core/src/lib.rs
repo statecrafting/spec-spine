@@ -39,6 +39,7 @@ pub mod manifest;
 mod markdown;
 pub mod moves;
 pub mod pathutil;
+mod plain_front_matter;
 pub mod projection;
 pub mod query;
 pub mod read;
