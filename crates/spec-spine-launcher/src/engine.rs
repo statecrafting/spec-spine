@@ -130,6 +130,17 @@ fn reported_release(path: &Path) -> Res<String> {
         .to_string())
 }
 
+fn check_release(path: &Path, release: &str) -> Res<()> {
+    let reported = reported_release(path)?;
+    if reported == release {
+        return Ok(());
+    }
+    Err(Failure::refused(format!(
+        "{} reports release {reported:?} but the pin is {release}; no other release is substituted",
+        path.display()
+    )))
+}
+
 fn refuse_launcher(path: &Path) -> Failure {
     Failure::internal(format!(
         "{} is itself a launcher (it answers `launcher --version`); the launcher never executes a launcher",
@@ -170,13 +181,7 @@ fn check_external(
     if is_launcher(path)? {
         return Err(refuse_launcher(path));
     }
-    let reported = reported_release(path)?;
-    if reported != release {
-        return Err(Failure::refused(format!(
-            "{} reports release {reported:?} but the pin is {release}; no other release is substituted",
-            path.display()
-        )));
-    }
+    check_release(path, release)?;
     Ok(Selection {
         path: path.to_path_buf(),
         digest,
@@ -276,6 +281,8 @@ fn resolve_store(req: &Req<'_>, expected: Option<&str>) -> Res<Found> {
     if is_launcher(&path)? {
         return Err(refuse_launcher(&path));
     }
+    // The directory name says which release this is; the engine is asked too.
+    check_release(&path, req.release)?;
     Ok(Found::Engine(Selection {
         path,
         digest,
@@ -284,7 +291,7 @@ fn resolve_store(req: &Req<'_>, expected: Option<&str>) -> Res<Found> {
 }
 
 /// Rename a bad entry to a sibling `<sha256>.quarantined-<n>`.
-fn quarantine(dir: &Path, name: &str) -> Res<PathBuf> {
+pub fn quarantine(dir: &Path, name: &str) -> Res<PathBuf> {
     for n in 1..1000 {
         let to = dir.join(format!("{name}.quarantined-{n}"));
         if !to.exists() {

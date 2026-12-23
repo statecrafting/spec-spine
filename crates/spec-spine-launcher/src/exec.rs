@@ -39,16 +39,18 @@ pub fn run(engine: &Path, args: &[OsString]) -> Res<u8> {
     )))
 }
 
-/// Elsewhere the launcher waits and exits with the engine's status. A console
-/// interrupt reaches the engine directly, being delivered to the whole process
-/// group, and the launcher waits for it rather than dying first.
+/// Elsewhere the launcher waits and exits with the engine's status, all of it:
+/// a Windows status has 32 bits, and cutting it to 8 would turn 256 into a
+/// success. A console interrupt reaches the engine directly, being delivered to
+/// the whole process group, and the launcher waits for it rather than dying
+/// first.
 #[cfg(not(unix))]
 pub fn run(engine: &Path, args: &[OsString]) -> Res<u8> {
     let status = command(engine, args)
         .status()
         .map_err(|e| Failure::io(format!("cannot execute {}: {e}", engine.display())))?;
-    Ok(status
-        .code()
-        .and_then(|c| u8::try_from(c & 0xff).ok())
-        .unwrap_or(4))
+    match status.code() {
+        Some(code) => std::process::exit(code),
+        None => Ok(4),
+    }
 }

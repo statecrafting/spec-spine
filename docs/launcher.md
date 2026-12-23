@@ -64,7 +64,8 @@ release, and `PATH` is never consulted.
    fixed; the lock does not name it. A
    file that is present but fails them is refused rather than skipped (D-13).
 3. **User store.** `<data root>/engines/<release>/<target>/<sha256>/spec-spine`.
-   Entries are immutable and named by the SHA-256 of the executable. When a lock
+   Entries are immutable and named by the SHA-256 of the executable, which must
+   answer `--version` with the pinned release. When a lock
    is present only the entry it names is eligible. Without a lock, exactly one
    entry may exist; several are refused as ambiguous.
 4. **Nothing else.** If no candidate answers, acquisition runs when the policy
@@ -94,7 +95,8 @@ or a signal ended it, is refused, exit 2.
 Acquisition inside an ordinary invocation happens only under a policy set
 outside the repository. In precedence order:
 
-1. `SPEC_SPINE_FROZEN=1` forces `never`, above everything else.
+1. `SPEC_SPINE_FROZEN=1` forces `never`, above everything else. Any value but
+   empty and `0` does the same.
 2. `--acquire=never|auto` on the invocation (the launcher removes this flag; the
    engine never sees it).
 3. `SPEC_SPINE_ACQUIRE=never|auto`.
@@ -119,9 +121,13 @@ checked against its sidecar and extracted with `tar` (a `.zip` needs a `tar`
 that reads zip, or `unzip`). The extracted engine is then digested; when a lock
 exists its digest must match, otherwise the install is refused naming both
 digests and nothing is placed. Placement is one rename, under a per-artifact
-lock file (`.install.lock` in the release and target directory, created
-exclusively). A concurrent installer waits and then uses the winner's entry. A
-lock file older than ten minutes is treated as abandoned.
+lock (an operating-system lock on `.install.lock` in the release and target
+directory). A concurrent installer waits and then uses the winner's entry. The
+lock ends with the process that holds it; the file stays.
+
+A target counts as not published only when the server answers 404 or 410. Any
+other HTTP error is a failed download, exit 4, and `launcher lock` leaves the
+existing lock as it was.
 
 Publisher identity (the build-provenance attestation of spec 019) is not
 verified; which trust root to use is the owner's decision (spec 188 D-4). The
@@ -199,7 +205,7 @@ unchanged, so an engine exit of 1, 2, 3 or 4 is the invocation's.
 | `SPEC_SPINE_REPO` | Names the repository (the `--repo` flag wins). |
 | `SPEC_SPINE_ENGINE` | Absolute path of an override engine. |
 | `SPEC_SPINE_ACQUIRE` | `never` or `auto`. |
-| `SPEC_SPINE_FROZEN` | `1` forces policy `never`. |
+| `SPEC_SPINE_FROZEN` | `1`, or any value but empty and `0`, forces policy `never`. |
 | `SPEC_SPINE_HOME` | Replaces the data root and the configuration directory. |
 | `SPEC_SPINE_RELEASE_BASE` | Where release archives come from. |
 | `SPEC_SPINE_LAUNCHED` | Set for the child; refused when already set. |

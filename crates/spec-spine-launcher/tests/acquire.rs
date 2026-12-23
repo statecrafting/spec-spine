@@ -285,8 +285,8 @@ fn two_concurrent_installs_of_one_artifact_one_writes_and_the_other_uses_it() {
     assert_eq!(f.w.store_entries(RELEASE), vec![f.digest.clone()]);
     assert_eq!(
         f.w.store_names(RELEASE),
-        vec![f.digest.clone()],
-        "no lock file or scratch directory is left behind"
+        [".install.lock".to_string(), f.digest.clone()],
+        "one entry, no scratch directory, and the lock file, which stays (D-18)"
     );
     let exe = f.w.entry_dir(RELEASE, &f.digest).join("spec-spine");
     assert_eq!(sha256_file(&exe), f.digest);
@@ -330,4 +330,92 @@ fn lock_records_the_engine_digest_of_every_published_target() {
     assert_eq!(v["report"]["lock"], "matched");
     assert_eq!(v["report"]["trust"], "lock");
     assert_eq!(v["report"]["digest"], format!("sha256:{}", f.digest));
+}
+
+/// A server that answers every request with one status line, for the few
+/// seconds a test needs it. Loopback only.
+fn http_status(line: &'static str) -> String {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            let mut stream = stream;
+            let _ = stream.read(&mut [0; 4096]);
+            let _ = write!(
+                stream,
+                "HTTP/1.1 {line}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            );
+        }
+    });
+    base
+}
+
+/// Only "it does not exist" reads as not published. A server error says nothing
+/// about the release, so `launcher lock` keeps the lock it has.
+#[test]
+fn a_server_error_is_not_read_as_an_unpublished_target() {
+    let f = fx();
+    f.w.write_lock(&f.repo, RELEASE, &f.digest, "");
+    let lock = f.repo.join("spec-spine.lock");
+    let before = fs::read_to_string(&lock).unwrap();
+    for (line, expected, message) in [
+        ("503 Service Unavailable", 4, "HTTP 503"),
+        ("403 Forbidden", 4, "HTTP 403"),
+        ("404 Not Found", 2, "publishes no archive"),
+    ] {
+        let o =
+            f.w.cmd(&f.repo)
+                .env("SPEC_SPINE_RELEASE_BASE", http_status(line))
+                .args(["launcher", "lock"])
+                .output()
+                .unwrap();
+        assert_eq!(code(&o), expected, "{line}: {}", stderr(&o));
+        assert!(stderr(&o).contains(message), "{line}: {}", stderr(&o));
+        assert_eq!(fs::read_to_string(&lock).unwrap(), before, "{line}");
+    }
+}
+
+/// Any spelling that means yes freezes. Empty and `0` do not.
+#[test]
+fn frozen_is_read_by_meaning() {
+    let f = fx();
+    for (value, expected) in [("1", 2), ("true", 2), ("yes", 2), ("0", 0), ("", 0)] {
+        let o = f
+            .cmd()
+            .env("SPEC_SPINE_FROZEN", value)
+            .args(["--acquire=auto", "check"])
+            .output()
+            .unwrap();
+        assert_eq!(code(&o), expected, "{value:?}: {}", stderr(&o));
+        let _ = fs::remove_dir_all(&f.w.home);
+    }
+}
+
+/// The lock file an ended installer left behind holds nothing: the lock went
+/// with the process, so the next install does not wait.
+#[test]
+fn a_lock_file_left_behind_does_not_block_an_install() {
+    let f = fx();
+    let dir = f.w.home.join("engines").join(RELEASE).join(host_target());
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join(".install.lock"), "4242\n").unwrap();
+    let started = std::time::Instant::now();
+    let o = f.cmd().args(["launcher", "install"]).output().unwrap();
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert!(started.elapsed().as_secs() < 30, "it waited");
+}
+
+/// An entry that lost its executable is set aside and replaced.
+#[test]
+fn an_entry_without_its_executable_is_installed_again() {
+    let f = fx();
+    let entry = f.w.entry_dir(RELEASE, &f.digest);
+    fs::create_dir_all(&entry).unwrap();
+    fs::write(entry.join("leftover"), "x").unwrap();
+    let o = f.cmd().args(["launcher", "install"]).output().unwrap();
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert!(entry.join("spec-spine").is_file());
+    let kept = format!("{}.quarantined-1", f.digest);
+    assert!(f.w.store_names(RELEASE).contains(&kept));
 }
