@@ -1,0 +1,19 @@
+# region: secret-scan
+# The region has no end marker, so it runs to the end of the file and covers
+# anything appended here.
+#
+# Spec 231. The default rules stay in force. The one exemption is a digest line
+# spec-spine writes into a registry shard: a heading anchor containing a word
+# such as "key" or "token" makes the SHA-256 beside it read as an API key.
+# The rule, the path and the whole line must all match.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "spec-spine section digests: a heading anchor and the SHA-256 of its text, in a generated registry shard"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "line"
+paths = ['''^\.statecraft/derived/spec-registry/by-spec/[^/]+\.json$''']
+regexes = ['''^\s*"[a-z0-9-]+": "[0-9a-f]{64}",?\s*$''']
