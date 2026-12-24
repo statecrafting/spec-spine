@@ -11,6 +11,7 @@ mod envelope;
 mod exec;
 mod failure;
 mod hash;
+mod nesting;
 mod paths;
 mod repo;
 mod target;

@@ -230,7 +230,7 @@ fn resolve_json_answers_the_family_envelope() {
     assert!(order.windows(2).all(|p| p[0] < p[1]), "{text}");
 
     let v = json(&o);
-    assert_eq!(v["schemaVersion"], "0.1.0");
+    assert_eq!(v["schemaVersion"], "0.2.0");
     assert_eq!(v["verb"], "launcher.resolve");
     assert_eq!(v["outcome"], "ok");
     assert_eq!(v["exitCode"], 0);

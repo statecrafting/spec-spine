@@ -147,7 +147,7 @@ passed to the selected engine unchanged.
 
 ### `launcher resolve --json`
 
-One envelope, on the launcher's own schema axis (`schemaVersion` `0.1.0`).
+One envelope, on the launcher's own schema axis (`schemaVersion` `0.2.0`).
 Header members, in sorted order like every family document: `exitCode`,
 `outcome`, `report` or `error`, `schemaVersion`, `summary`, `tool`
 (`spec-spine-launcher`), `verb` (`launcher.resolve`). The engine's identity is
@@ -162,7 +162,7 @@ carried under `report`:
 | `digest` | `sha256:` and the SHA-256 of that file, verified now |
 | `rule` | `override`, `tool-dir` or `store` |
 | `lock` | `matched` or `absent` |
-| `trust` | `lock` or `published-digest` |
+| `trust` | what the digest was compared with: `lock`; `published-digest`, for a store entry without a lock, checked when it was installed; or `none`, for an override or the tool directory without a lock |
 
 When there is no `report`, `error` carries `kind` and `message`. Kinds used:
 `not-found` (exit 1), `config` and `refused` (exit 2), `usage` (exit 3), `io`
@@ -171,13 +171,21 @@ and `internal` (exit 4).
 ## Execution
 
 The engine runs with the original arguments, working directory, environment and
-standard streams, plus `SPEC_SPINE_LAUNCHED=<launcher version>`. On Unix the
+standard streams, plus `SPEC_SPINE_LAUNCHED=<launcher version>` and
+`SPEC_SPINE_LAUNCH_DEPTH`. On Unix the
 launcher replaces its process with the engine's; elsewhere it waits and exits
 with the engine's status. The engine's exit status is the invocation's.
 
-The launcher refuses, exit 4, to run when `SPEC_SPINE_LAUNCHED` is already set.
-It sets the variable for the version questions it asks a candidate too, so a
-candidate that leads back to a launcher stops at the second start.
+An engine may call the launcher, as a `verify` block does. Two things stop a
+launcher that would start itself without end, both with exit 4:
+
+- `SPEC_SPINE_LAUNCH_DEPTH` counts the launches a run is below. A launcher that
+  receives `8` or more, or a value that is not a number, refuses.
+- `SPEC_SPINE_LAUNCHER_PROBE` is set for the version questions the launcher asks
+  a candidate. A launcher that finds it set refuses before it reads a repository,
+  so a candidate that leads back to a launcher stops at the second start. Only
+  `launcher --version` and `launcher --help` still answer.
+
 When it found the repository somewhere other than the working directory (an
 ancestor, or `SPEC_SPINE_REPO`) and no `--repo` was given, it prepends
 `--repo <root>` so the engine judges the repository the launcher chose the
@@ -208,4 +216,6 @@ unchanged, so an engine exit of 1, 2, 3 or 4 is the invocation's.
 | `SPEC_SPINE_FROZEN` | `1`, or any value but empty and `0`, forces policy `never`. |
 | `SPEC_SPINE_HOME` | Replaces the data root and the configuration directory. |
 | `SPEC_SPINE_RELEASE_BASE` | Where release archives come from. |
-| `SPEC_SPINE_LAUNCHED` | Set for the child; refused when already set. |
+| `SPEC_SPINE_LAUNCHED` | Set for the engine: the launcher's version. |
+| `SPEC_SPINE_LAUNCH_DEPTH` | Set for the engine: how many launches it is below. `8` or more is refused. |
+| `SPEC_SPINE_LAUNCHER_PROBE` | Set only while a candidate is asked its version; a launcher that finds it refuses. |

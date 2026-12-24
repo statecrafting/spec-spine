@@ -65,15 +65,17 @@ pub fn store_dir(data_root: &Path, release: &str, target: &str) -> PathBuf {
     data_root.join("engines").join(release).join(target)
 }
 
-/// Ask a candidate one question. The probe carries `SPEC_SPINE_LAUNCHED`, as the
-/// engine's own run does, so a candidate that reaches a launcher again is refused
-/// at its first start instead of resolving, and probing, itself without end.
+/// Ask a candidate one question. The probe carries the marker that makes a
+/// launcher refuse (spec 233 section 3.3), so a candidate that reaches a launcher
+/// again is stopped at its first start instead of resolving, and probing, itself
+/// without end.
 fn run_probe(path: &Path, args: &[&str]) -> io::Result<Output> {
     let mut last = None;
     for _ in 0..20 {
         match Command::new(path)
             .args(args)
             .env("SPEC_SPINE_LAUNCHED", crate::VERSION)
+            .env(crate::nesting::PROBE, "1")
             .stdin(Stdio::null())
             .stderr(Stdio::null())
             .output()

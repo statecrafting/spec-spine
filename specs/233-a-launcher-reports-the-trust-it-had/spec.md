@@ -4,7 +4,7 @@ title: "The launcher reports the trust it had, and runs from inside an engine"
 status: approved
 kind: "tooling"
 created: "2026-12-23"
-implementation: pending
+implementation: complete
 owner: "The spec-spine Authors"
 risk: medium
 summary: >
@@ -20,7 +20,7 @@ amends:
   # 3.6's refusal on an inherited marker, and 3.7's `trust` values.
   - "188-a-repository-pin-selects-the-engine"
 establishes:
-  - { kind: file, path: "crates/spec-spine-launcher/tests/trust_and_nesting.rs", planned: true }
+  - { kind: file, path: "crates/spec-spine-launcher/tests/trust_and_nesting.rs" }
 extends:
   - { spec: "188-a-repository-pin-selects-the-engine", unit: { kind: directory, path: "crates/spec-spine-launcher/" }, nature: corrective }
   - { spec: "188-a-repository-pin-selects-the-engine", unit: { kind: file, path: "docs/launcher.md" }, nature: corrective }
@@ -127,6 +127,17 @@ until it repeats without end.
 or three are a script that runs one. Eight leaves room above any nesting seen
 here and ends a loop quickly. A setting for it would be one more thing to
 inherit.
+
+**D-4 (2026-12-24, build): the two verbs that only describe the launcher still
+answer.** `launcher --version` and `launcher --help` read no repository and start
+nothing, so 3.3 leaves them open. The first must answer a probe: it is how a
+launcher is recognized, and 188 3.6 refuses one with exit 4. The probe marker and
+the depth are checked for everything else, `launcher resolve`, `install` and
+`lock` included, because each of them asks a candidate its version.
+
+**D-5 (2026-12-24, build): a probe carries both variables.** It keeps
+`SPEC_SPINE_LAUNCHED` (188 D-17), which a launcher built before this change
+refuses on.
 
 **2026-12-23: ratification of the design.** This pull request flips the spec from
 `draft` to `approved` before it is built. The flip takes effect only through the
