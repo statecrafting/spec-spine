@@ -1,7 +1,7 @@
 ---
 id: "233-a-launcher-reports-the-trust-it-had"
 title: "The launcher reports the trust it had, and runs from inside an engine"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-23"
 implementation: pending
@@ -127,6 +127,13 @@ until it repeats without end.
 or three are a script that runs one. Eight leaves room above any nesting seen
 here and ends a loop quickly. A setting for it would be one more thing to
 inherit.
+
+**2026-12-23: ratification of the design.** This pull request flips the spec from
+`draft` to `approved` before it is built. The flip takes effect only through the
+owner's approval of the `review-exception` environment on this pull request's
+run, which the gate enforces and which is the ratification of record. This entry
+records that mechanism; it is not itself evidence of the approval. The build is
+a separate change and moves `implementation`.
 
 ## Verification
 
