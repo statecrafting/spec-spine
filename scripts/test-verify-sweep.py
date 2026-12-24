@@ -10,7 +10,8 @@ real release-mode sweeps. The last are spec 150's: one case per rule of the
 158 moved the selector into `spec-spine verify --affected-by`, and these cases
 now drive it through the script. Then
 spec 157's: --shard partitions the selection, and refuses a bad value. Then
-spec 226's: the nightly's join proves the shards are the whole corpus.
+spec 226's: the nightly's join proves the shards are the whole corpus. Spec
+232's: the deal behind --shard, and the sweep's refusal of a bad one.
 
 Build target/release/spec-spine first, then run python3 scripts/test-verify-sweep.py.
 Use --sweep-script PATH to test an exported historical script as a negative
@@ -37,6 +38,7 @@ BIN = Path(os.environ.get("SPEC_SPINE_BIN", SOURCE / "target/release/spec-spine"
 SCRIPT = SOURCE / "scripts/verify-sweep.sh"
 REPORTER = SOURCE / "scripts/acceptance-report.py"
 JOINER = SOURCE / "scripts/acceptance-join.py"
+DEALER = SOURCE / "scripts/acceptance-deal.py"
 
 
 def ledger_closed_at(script):
@@ -107,10 +109,11 @@ class SweepRegressions(unittest.TestCase):
         checked(["git", "commit", "-qm", "fixture"], self.repo)
         self.sha = checked(["git", "rev-parse", "HEAD"], self.repo)
 
-    def sweep(self, ledger_text="", extra=(), out=True, env=None, bin=None):
+    def sweep(self, ledger_text="", extra=(), out=True, env=None, bin=None,
+              script=None):
         ledger = self.root / "exempt.txt"
         ledger.write_text(ledger_text, encoding="utf-8")
-        args = ["bash", SCRIPT, "--repo", self.repo, "--trusted-ref", "main",
+        args = ["bash", script or SCRIPT, "--repo", self.repo, "--trusted-ref", "main",
                 "--exempt-file", ledger, "--timeout", "5", *extra]
         if out:
             args += ["--out", self.out]
@@ -735,6 +738,87 @@ class SweepRegressions(unittest.TestCase):
         self.assertEqual(result.returncode, 3, result.stderr)
         self.assertIn("--shard", result.stderr)
         self.assertFalse(self.out.exists())
+
+    # --- spec 232: the deal behind --shard ----------------------------------
+
+    def deal(self, ids, n):
+        result = run([sys.executable, DEALER, "--shards", n], input="\n".join(ids) + "\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [line.split("\t") for line in result.stdout.splitlines()]
+        self.assertEqual([sid for _, sid in rows], ids)
+        return {sid: int(shard) for shard, sid in rows}
+
+    def test_the_deal_spreads_the_slow_specs(self):
+        # The four slowest specs of the nightly's first sharded run share a
+        # residue modulo 4, so the position rule put them all in one shard.
+        slow = [
+            "056-the-contract-records-the-lifecycle-table",
+            "064-compile-warnings-reach-the-gate",
+            "092-the-engine-ships-governance-not-an-environment",
+            "120-a-scoped-sweep-judges-the-binary-the-blocks-name",
+        ]
+        self.assertEqual({int(sid[:3]) % 4 for sid in slow}, {0})
+        self.assertEqual(sorted(self.deal(slow, 4).values()), [1, 2, 3, 4])
+        # Over every timed spec, no two shards differ by more than the slowest
+        # spec. The position rule fails the same check.
+        rows = re.findall(r"^(\d+)\t(\S+)$", DEALER.read_text(encoding="utf-8"), re.M)
+        seconds = {sid: int(value) for value, sid in rows}
+        ids = sorted(seconds)
+
+        def spread(shard_of):
+            load = dict.fromkeys(range(1, 5), 0)
+            for sid in ids:
+                load[shard_of[sid]] += seconds[sid]
+            return max(load.values()) - min(load.values())
+
+        self.assertLessEqual(spread(self.deal(ids, 4)), max(seconds.values()))
+        by_position = {sid: k % 4 + 1 for k, sid in enumerate(ids)}
+        self.assertGreater(spread(by_position), max(seconds.values()))
+
+    def test_an_untimed_spec_is_dealt_as_slow(self):
+        # Two one-second specs share the shard the untimed one is not in. Dealt
+        # as a fast spec, it would have taken the third.
+        fast = re.findall(r"^1\t(\S+)$", DEALER.read_text(encoding="utf-8"), re.M)[:2]
+        dealt = self.deal(["000-untimed", *fast], 2)
+        self.assertEqual(dealt[fast[0]], dealt[fast[1]])
+        self.assertNotEqual(dealt["000-untimed"], dealt[fast[0]])
+
+    def test_shard_refuses_a_bad_deal(self):
+        ids = ["001-a", "002-b", "003-c"]
+        self.fixture({sid: ["true"] for sid in ids})
+        self.commit()
+        # The sweep finds the deal beside itself, so a copy takes a planted one.
+        tools = self.root / "tools"
+        tools.mkdir()
+        sweep = tools / "verify-sweep.sh"
+        shutil.copy(SCRIPT, sweep)
+        planted = tools / "acceptance-deal.py"
+        good = "1\t001-a\n2\t002-b\n1\t003-c\n"
+        plant = "import sys\nsys.stdout.write({!r})\nsys.exit({})\n"
+        # The control: a planted deal that covers the selection is obeyed.
+        planted.write_text(plant.format(good, 0), encoding="utf-8")
+        result = self.sweep(extra=("--shard", "1/2"), script=sweep)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads((self.out / "sweep.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["shard"]["specs"], ["001-a", "003-c"])
+        for name, text, code in (
+            ("dropped", "1\t001-a\n2\t002-b\n", 0),
+            ("doubled", good + "2\t001-a\n", 0),
+            ("swapped for a double", "1\t001-a\n2\t002-b\n2\t002-b\n", 0),
+            ("invented", good + "2\t004-d\n", 0),
+            ("outside", good.replace("2\t", "3\t"), 0),
+            ("shard zero", good.replace("2\t", "0\t"), 0),
+            ("malformed", good.replace("2\t", "2 "), 0),
+            ("empty", "", 0),
+            ("failed", good, 1),
+        ):
+            with self.subTest(name):
+                shutil.rmtree(self.out)
+                planted.write_text(plant.format(text, code), encoding="utf-8")
+                result = self.sweep(extra=("--shard", "1/2"), script=sweep)
+                self.assertEqual(result.returncode, 3, result.stderr)
+                self.assertIn("deal", result.stderr)
+                self.assertFalse((self.out / "sweep.json").exists())
 
     # --- spec 226: the join over the nightly's shards -----------------------
 

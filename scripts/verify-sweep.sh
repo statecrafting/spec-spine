@@ -44,9 +44,10 @@
 # `merge_group`, not to the session: `.github/workflows/affected-acceptance.yml`
 # runs this script on the merge-group commit with `--shard <i>/<n>` across a job
 # matrix. `--shard` computes the selection exactly as it would without it, then
-# runs only the specs whose position in that selection, in corpus order, is
-# congruent to i - 1 modulo n, so the n shards partition one selection and each
-# computes the same partition on its own (157 D-3). A session may still run it
+# runs only the specs `acceptance-deal.py` deals to shard i, by measured time
+# (spec 232). The deal is a pure function of the selection, so the n shards
+# partition one selection and each computes the same partition on its own
+# (157 D-3). A session may still run it
 # locally, `--shard` included, to find a failure before queuing.
 #
 # The plan read is `verify <id> --plan` at <rev>, so a block carried under
@@ -156,8 +157,8 @@ usage: $PROG [options]
                         Pre-merge, on a pull request's head:
                         --affected-by <base> --rev <head> --trusted-ref <head>
   --shard <i>/<n>       run only the i-th of n disjoint parts of the
-                        selection: the specs whose position in it, in corpus
-                        order, is i - 1 modulo n (spec 157). Not with --only.
+                        selection, dealt by measured time so the parts take
+                        about as long (specs 157, 232). Not with --only.
   --release             exit with the release verdict: judged over the specs
                         whose implementation is built, with pending work
                         reported and not counted (spec 119)
@@ -174,6 +175,8 @@ usage: $PROG [options]
                         version provably matches the revision under test.
 USAGE
 }
+
+script_dir=$(cd "$(dirname "$0")" && pwd -P)
 
 die() { printf '%s: %s\n' "$PROG" "$*" >&2; exit 3; }
 say() { printf '%s\n' "$*" >&2; }
@@ -561,22 +564,23 @@ for row in doc["selected"]:
   done < "$out/selection.tsv"
 fi
 
-# --- the shard (spec 157 3.2) ----------------------------------------------
+# --- the shard (specs 157 3.2, 232) ----------------------------------------
 #
 # Applied after the selection is complete, so every shard sees the same
-# selection and the same order, and the union of the n shards is that
-# selection exactly once.
+# selection and computes the same deal. The merge queue has no join job, so the
+# deal is checked here, by comparison with the selection and not by trust in
+# the script that made it: each selected spec once, to a shard that exists.
 selection_size=$(printf '%s\n' $selected | grep -c . | tr -d ' ')
 if [ -n "$shard_n" ]; then
-  pos=0; picked=""
-  for id in $selected; do
-    if [ $((pos % shard_n)) -eq $((shard_i - 1)) ]; then
-      picked="$picked$id
-"
-    fi
-    pos=$((pos + 1))
-  done
-  selected=$(printf '%s' "$picked")
+  deal="$out/deal.tsv"
+  printf '%s\n' $selected | python3 "$script_dir/acceptance-deal.py" --shards "$shard_n" > "$deal" \
+    || die "cannot deal the selection into $shard_n shards"
+  awk -F '\t' -v n="$shard_n" 'NF != 2 || $1 !~ /^[1-9][0-9]*$/ || $1 + 0 > n + 0 { exit 1 }' "$deal" \
+    || die "the deal is malformed or names a shard outside 1..$shard_n; see $deal"
+  # No `sort -u`: a spec dealt twice must show as a difference.
+  [ "$(cut -f2 "$deal" | LC_ALL=C sort)" = "$(printf '%s\n' $selected | LC_ALL=C sort)" ] \
+    || die "the deal does not cover the selection exactly once; see $deal"
+  selected=$(awk -F '\t' -v i="$shard_i" '$1 + 0 == i + 0 { print $2 }' "$deal")
   say "$PROG: shard $shard_i/$shard_n: $(printf '%s\n' $selected | grep -c . | tr -d ' ') of $selection_size selected specs"
 fi
 
