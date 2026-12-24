@@ -1,7 +1,7 @@
 ---
 id: "230-reference-pages-read-as-pages"
 title: "Reference pages read as pages"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-22"
 implementation: complete
@@ -155,6 +155,12 @@ page change without having asked. The refusal is exit 3 and names both versions.
 **D-5 (2026-12-22, build): 227's acceptance is carried here with one line
 changed.** Its last command pins the page version at `1.0.0`, which this spec
 moves. 227's file gains only the note that its block no longer runs (082 3.4).
+
+**2026-12-22: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through the owner's approval of the
+`review-exception` environment on this pull request's run, which the gate
+enforces and which is the ratification of record. This entry records that
+mechanism; it is not itself evidence of the approval.
 
 ## Verification
 
