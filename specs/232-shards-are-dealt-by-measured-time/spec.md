@@ -1,7 +1,7 @@
 ---
 id: "232-shards-are-dealt-by-measured-time"
 title: "Shards are dealt by measured time"
-status: draft
+status: approved
 kind: "process"
 created: "2026-12-23"
 implementation: complete
@@ -143,6 +143,12 @@ the fastest runs stay close to the sequential times.
 **D-4 (2026-12-23): the table is in the script.** A separate data file would
 need a new entry in `spec-spine.toml` to be hashed, and the policy guard keeps
 that file out of a pull request that changes anything else.
+
+**2026-12-24: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through the owner's approval of the
+`review-exception` environment on this pull request's run, which the gate
+enforces and which is the ratification of record. This entry records that
+mechanism; it is not itself evidence of the approval.
 
 ## Verification
 

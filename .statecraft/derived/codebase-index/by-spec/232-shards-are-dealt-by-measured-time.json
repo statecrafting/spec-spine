@@ -103,8 +103,8 @@
       }
     ],
     "specId": "232-shards-are-dealt-by-measured-time",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "bb7f7f5c47b880974b403935770e6bcd3d34e5e4fc8ae5495388264df95aab55"
+  "shardHash": "a714980c614a7dcfd895e7d6b160cd4e0097d469dbe90999ccf739b3e952fc2a"
 }
