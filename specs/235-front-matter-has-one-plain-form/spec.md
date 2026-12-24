@@ -1,7 +1,7 @@
 ---
 id: "235-front-matter-has-one-plain-form"
 title: "Front matter has one plain form"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-23"
 implementation: complete
@@ -111,6 +111,12 @@ ones read by line. A title or a summary needs quotes and blocks.
 
 **D-3 (2026-12-23): refusal is a setting, not a change to the grammar.** Refusing
 another spelling at compile would make specs invalid that approved specs accept.
+
+**2026-12-23: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through the owner's approval of the
+`review-exception` environment on this pull request's run, which the gate
+enforces and which is the ratification of record. This entry records that
+mechanism; it is not itself evidence of the approval.
 
 ## Verification
 

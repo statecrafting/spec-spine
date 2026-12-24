@@ -146,8 +146,8 @@
       }
     ],
     "specId": "235-front-matter-has-one-plain-form",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "a8e19e9b156e19ac854b85deae62d85499b65fad40f04d706e45069be3e819cc"
+  "shardHash": "faf11a3048aca97550515dd56badaa24df200633ec48d0e61569b0064cf4d7e8"
 }
