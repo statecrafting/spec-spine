@@ -34,12 +34,12 @@
     "sectionDigests": {
       "1-purpose": "ec60311177c2f2115b9a50bc4c9d485cef61faebac7917643b1223a317152580",
       "2-territory": "282f132e6bf7fb6dfc27ff94d2cbeb34fa98ac3cabce89d2f04d025d535de4f9",
-      "234-a-failed-download-is-not-an-absence-and-an-install-lock-ends-with-its-holder": "16192bf7e811c4ab2a75e69009dc420646d071afd6acb42674ab479fceb97b1b",
+      "234-a-failed-download-is-not-an-absence-and-an-install-lock-ends-with-its-holder": "cd8b622219ccf45ade76323897991ad08f8d96e5ee85a293546b36b9dee6646f",
       "3-1-only-404-and-410-mean-not-published": "11823037c2163b76c670d7a9d15b44b9c7bab254abac6d85939fb2f953efc82b",
       "3-2-the-operating-system-holds-the-install-lock": "3c0cecb76484006054b828a56055ea37858b80672d1189cde3b9bb993a3616ce",
       "3-3-any-value-freezes-except-empty-and-0": "bc32864e38aaf66d2af4db81be04e760d593609c0ddf57c7c1daa1ce7a16e892",
       "3-behavior": "82bd3d3641f401aef62cb899a203f5438863e678c5cbe31652ac8c383f542ce3",
-      "4-decisions": "4af2cc22e1afda25e55cc7ffc672482147f60d13852de1a955996554180e24fa",
+      "4-decisions": "d48801fe38506007d0793fe093b46d0d34bfef32ccc65dccbcab7952254d7611",
       "verification": "2ece5e1ab11394b1f5bf3a5a55c40695b4a32459a9c03c9b990589c63c9ceebf"
     },
     "sectionHeadings": [
@@ -54,10 +54,10 @@
       "Verification"
     ],
     "specPath": "specs/234-a-failed-download-is-not-an-absence/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "Three rules of spec 188 gave wrong results. D-6 read every HTTP error as \"this target is not published\", so a server error made `launcher lock` drop a published target and exit 0. D-9 made the install lock the existence of a file, so a killed install blocked the next one for ten minutes. And 3.5 names only the value `1` for SPEC_SPINE_FROZEN, so `true` was ignored. This spec replaces all three.\n",
     "title": "A failed download is not an absence, and an install lock ends with its holder"
   },
-  "shardHash": "951172c8340fb05a4dca939540468f339d7d5e943e86eb57a5f0a14c6aab51e7",
+  "shardHash": "e74d835f2d3c93ae09df38fbc9d695fb49513f69b5f0cb8ef334ba1d298b479f",
   "specVersion": "1.11.0"
 }
