@@ -12,13 +12,25 @@
         "source": "spec-edge"
       },
       {
+        "path": "crates/spec-spine-launcher/src/nesting.rs",
+        "source": "comment-header"
+      },
+      {
+        "path": "crates/spec-spine-launcher/tests/trust_and_nesting.rs",
+        "source": "multiple"
+      },
+      {
         "path": "docs/launcher.md",
         "source": "spec-edge"
       }
     ],
     "resolvedUnits": [
       {
-        "locations": [],
+        "locations": [
+          {
+            "file": "crates/spec-spine-launcher/tests/trust_and_nesting.rs"
+          }
+        ],
         "ownership": true,
         "sourceField": "establishes",
         "unit": {
@@ -57,5 +69,5 @@
     "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "6a7cc4e227f1c77e87e7d479241bda5a0ea7a25e3287fb932970e6fb852d3b45"
+  "shardHash": "3d619363a7df151d39a385d3129737426f479336622cf643ffe37c00ff2b346a"
 }

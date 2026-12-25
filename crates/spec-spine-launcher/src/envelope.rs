@@ -10,8 +10,9 @@ use serde_json::{Map, Value, json};
 
 use crate::failure::Failure;
 
-/// The launcher's own envelope schema axis (spec 188 section 3.7).
-pub const SCHEMA_VERSION: &str = "0.1.0";
+/// The launcher's own envelope schema axis (spec 188 section 3.7). `0.2.0`:
+/// `trust` may be `none` (spec 233 section 3.2).
+pub const SCHEMA_VERSION: &str = "0.2.0";
 pub const VERB_RESOLVE: &str = "launcher.resolve";
 
 fn outcome(code: u8) -> &'static str {

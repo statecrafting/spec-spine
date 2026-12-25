@@ -124,22 +124,6 @@ fn the_child_is_told_it_was_launched() {
 }
 
 #[test]
-fn recursion_is_refused_with_exit_4() {
-    let (w, r) = engine_world();
-    let out = w.path("out.txt");
-    let o = w
-        .cmd(&r)
-        .env("SPEC_SPINE_LAUNCHED", "0.1.0")
-        .env("STUB_OUT", &out)
-        .arg("check")
-        .output()
-        .unwrap();
-    assert_eq!(code(&o), 4, "{}", stderr(&o));
-    assert!(stderr(&o).contains("SPEC_SPINE_LAUNCHED"), "{}", stderr(&o));
-    assert!(!out.exists(), "the engine must not run");
-}
-
-#[test]
 fn an_override_naming_a_launcher_is_refused_with_exit_4() {
     let (w, r) = engine_world();
     let out = w.path("out.txt");

@@ -9,10 +9,11 @@ use serde_json::json;
 
 use crate::acquire::{self, Installed, Policy};
 use crate::cli::{self, Parsed};
-use crate::engine::{self, Found, Req, Selection};
+use crate::engine::{self, Found, Req, Rule, Selection};
 use crate::envelope;
 use crate::exec;
 use crate::failure::{Failure, Res};
+use crate::nesting;
 use crate::paths;
 use crate::repo::{self, Lock, Repo};
 use crate::target;
@@ -48,6 +49,7 @@ fn run_inner(args: Vec<OsString>) -> Res<u8> {
     if let Some(words) = cli::launcher_words(&parsed.own_args) {
         return launcher_verb(&parsed, &words);
     }
+    let depth = nesting::admit()?;
     let cwd = cwd()?;
     let found = repo::discover(&cwd, parsed.repo_flag.as_deref(), env_repo());
     let repo = match found {
@@ -66,7 +68,7 @@ fn run_inner(args: Vec<OsString>) -> Res<u8> {
             };
         }
     };
-    execute(&parsed, &cwd, repo)
+    execute(&parsed, &cwd, repo, depth)
 }
 
 fn cwd() -> Res<PathBuf> {
@@ -134,13 +136,7 @@ fn not_installed(p: &Prepared) -> String {
     )
 }
 
-fn execute(parsed: &Parsed, cwd: &std::path::Path, repo: Repo) -> Res<u8> {
-    if let Some(v) = std::env::var_os("SPEC_SPINE_LAUNCHED") {
-        return Err(Failure::internal(format!(
-            "SPEC_SPINE_LAUNCHED is already set ({}); the launcher refuses to run from inside an engine it launched",
-            v.to_string_lossy()
-        )));
-    }
+fn execute(parsed: &Parsed, cwd: &std::path::Path, repo: Repo, depth: u32) -> Res<u8> {
     // The engine defaults its repository to the working directory. When the
     // launcher found the repository elsewhere (an ancestor, or
     // SPEC_SPINE_REPO), name it so the engine judges the repository the
@@ -162,7 +158,7 @@ fn execute(parsed: &Parsed, cwd: &std::path::Path, repo: Repo) -> Res<u8> {
         args.insert(0, root.into_os_string());
         args.insert(0, OsString::from("--repo"));
     }
-    exec::run(&selection.path, &args)
+    exec::run(&selection.path, &args, depth)
 }
 
 fn launcher_verb(parsed: &Parsed, words: &[String]) -> Res<u8> {
@@ -201,6 +197,7 @@ fn launcher_verb(parsed: &Parsed, words: &[String]) -> Res<u8> {
 }
 
 fn discover(parsed: &Parsed) -> Res<Repo> {
+    nesting::admit()?;
     repo::discover(&cwd()?, parsed.repo_flag.as_deref(), env_repo())
 }
 
@@ -210,6 +207,19 @@ struct Resolution {
     target: String,
     lock: bool,
     selection: Selection,
+}
+
+impl Resolution {
+    /// What the engine's digest was compared with (spec 233 section 3.1). Only a
+    /// store entry was checked against the release's published digest, when it
+    /// was installed.
+    fn trust(&self) -> &'static str {
+        match (self.lock, self.selection.rule) {
+            (true, _) => "lock",
+            (false, Rule::Store) => "published-digest",
+            (false, Rule::Override | Rule::ToolDir) => "none",
+        }
+    }
 }
 
 /// Writes nothing and downloads nothing, whatever the policy.
@@ -239,7 +249,7 @@ fn resolve_output(out: Res<Resolution>, json: bool) -> Res<u8> {
                     "digest": format!("sha256:{}", r.selection.digest),
                     "rule": r.selection.rule.token(),
                     "lock": if r.lock { "matched" } else { "absent" },
-                    "trust": if r.lock { "lock" } else { "published-digest" },
+                    "trust": r.trust(),
                 });
                 let summary = format!(
                     "engine {} resolved by {}",
@@ -264,10 +274,7 @@ fn resolve_output(out: Res<Resolution>, json: bool) -> Res<u8> {
     println!("digest: sha256:{}", r.selection.digest);
     println!("rule: {}", r.selection.rule.token());
     println!("lock: {}", if r.lock { "matched" } else { "absent" });
-    println!(
-        "trust: {}",
-        if r.lock { "lock" } else { "published-digest" }
-    );
+    println!("trust: {}", r.trust());
     Ok(0)
 }
 
