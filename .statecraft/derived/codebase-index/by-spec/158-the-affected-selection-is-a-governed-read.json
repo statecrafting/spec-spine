@@ -26,6 +26,10 @@
         "source": "spec-edge"
       },
       {
+        "path": "crates/spec-spine-cli/tests/affected_read.rs",
+        "source": "multiple"
+      },
+      {
         "path": "crates/spec-spine-cli/tests/content.rs",
         "source": "spec-edge"
       },
@@ -107,6 +111,19 @@
       }
     ],
     "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-cli/tests/affected_read.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/affected_read.rs"
+        }
+      },
       {
         "locations": [
           {
@@ -424,5 +441,5 @@
     "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "6d467fcd6ff31fa531696737d9cc9bc64ae1daa656ae4e1e32817059d05e6160"
+  "shardHash": "90ca266968422c4821b3d20cba2608546a366e1b2f0f2838129c683f19ae5995"
 }
