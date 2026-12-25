@@ -120,9 +120,7 @@ pub fn run(repo: &Path, args: &CoupleArgs) -> Result<u8, Error> {
                 open.len()
             );
         }
-        for v in &open {
-            eprintln!("  {} {}", v.code, v.message);
-        }
+        eprint!("{}", render_refusals(&open));
         if waivers_worth_reporting(&report) {
             eprint!("{}", render_waivers(&report));
         }
@@ -161,6 +159,56 @@ pub fn run(repo: &Path, args: &CoupleArgs) -> Result<u8, Error> {
     }
 
     Ok(report.exit_code())
+}
+
+/// How many owners a refusal names before it counts the rest (spec 242 3.2).
+const OWNERS_NAMED: usize = 8;
+
+/// The refused paths, with the owners named once for every path that shares
+/// them (spec 242).
+///
+/// Grouping changes the text and nothing else: `violations` in the `--json`
+/// form keeps one entry per path, each with its whole `owners` list.
+fn render_refusals(open: &[Violation]) -> String {
+    let mut groups: Vec<Vec<&Violation>> = Vec::new();
+    for v in open {
+        // Only `C-001` carries owners (spec 045 3.1), so a `C-002` never joins
+        // a group. The report is sorted by path, and a group stands where its
+        // first path does.
+        match groups
+            .iter_mut()
+            .find(|g| !v.owners.is_empty() && g[0].owners == v.owners)
+        {
+            Some(group) => group.push(v),
+            None => groups.push(vec![v]),
+        }
+    }
+    let mut text = String::new();
+    for group in &groups {
+        let first = group[0];
+        if group.len() == 1 && first.owners.len() <= OWNERS_NAMED {
+            text.push_str(&format!("  {} {}\n", first.code, first.message));
+            continue;
+        }
+        for v in group {
+            let path = v.path.as_deref().unwrap_or("-");
+            text.push_str(&format!("  {} '{path}'\n", v.code));
+        }
+        let named = &first.owners[..first.owners.len().min(OWNERS_NAMED)];
+        text.push_str(&format!(
+            "        changed without an authoring edit to any owning spec ({}",
+            named.join(", ")
+        ));
+        let more = first.owners.len() - named.len();
+        if more > 0 {
+            text.push_str(&format!(
+                ", and {more} more: `spec-spine index owner {}` lists them",
+                first.path.as_deref().unwrap_or("<path>")
+            ));
+        }
+        text.push_str(")\n");
+    }
+    text
 }
 
 /// How many tracked paths differ from `HEAD` and were left out of the verdict
