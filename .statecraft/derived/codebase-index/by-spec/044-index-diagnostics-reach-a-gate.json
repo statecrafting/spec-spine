@@ -15,6 +15,10 @@
         "source": "spec-edge"
       },
       {
+        "path": "crates/spec-spine-cli/tests/stale_counts.rs",
+        "source": "multiple"
+      },
+      {
         "path": "crates/spec-spine-core/src/diagnostics.rs",
         "source": "spec-edge"
       },
@@ -32,6 +36,19 @@
       }
     ],
     "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-cli/tests/stale_counts.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/stale_counts.rs"
+        }
+      },
       {
         "locations": [
           {
@@ -141,5 +158,5 @@
     "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "5cce0c60a5be6a87abc805cde60f6ab8745db0eabfed1fb5d5cda907ffdc3dc0"
+  "shardHash": "b02dcf6f75b2b3c04fc34ed9e7060803e4fe7ca3ca8cf725974229c647484cbf"
 }

@@ -6,6 +6,10 @@
     ],
     "implementingPaths": [
       {
+        "path": "crates/spec-spine-cli/tests/pin_sources.rs",
+        "source": "multiple"
+      },
+      {
         "path": "crates/spec-spine-core/src/lint.rs",
         "source": "spec-edge"
       },
@@ -15,6 +19,19 @@
       }
     ],
     "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-cli/tests/pin_sources.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/pin_sources.rs"
+        }
+      },
       {
         "locations": [
           {
@@ -46,5 +63,5 @@
     "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "f539076561426603750fa04966192e54433e49ba156c6218c378c559e75197a4"
+  "shardHash": "fabc9aca339dc38aee342c46fb8571f076de1739c6f7d534ee57700471d328fc"
 }

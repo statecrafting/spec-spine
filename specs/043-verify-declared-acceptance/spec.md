@@ -15,6 +15,7 @@ establishes:
   - "crates/spec-spine-core/src/verify.rs"
   - "crates/spec-spine-core/tests/verify.rs"
   - "crates/spec-spine-cli/src/cmd_verify.rs"
+  - "crates/spec-spine-cli/tests/verify_boundary.rs"
 extends:
   - { spec: "001-compile-registry", unit: "crates/spec-spine-core/src/lib.rs", nature: additive }
   - { spec: "001-compile-registry", unit: "crates/spec-spine-cli/src/main.rs", nature: additive }

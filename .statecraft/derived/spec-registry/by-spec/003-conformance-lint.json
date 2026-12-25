@@ -12,6 +12,10 @@
       {
         "kind": "file",
         "path": "crates/spec-spine-cli/src/cmd_lint.rs"
+      },
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/lint_tiers.rs"
       }
     ],
     "id": "003-conformance-lint",
@@ -39,6 +43,6 @@
     "summary": "The conformance lint: corpus well-formedness checks beyond compile's structural validation, emitted as L-codes with error/warning/info tiers. Error-tier always fails; warning-tier fails under --fail-on-warn; info-tier under --fail-on-info. Establishes the lint engine and the `spec-spine lint` CLI subcommand.\n",
     "title": "Corpus conformance lint"
   },
-  "shardHash": "47ee7fb563e0969b59bd74e4a3d351440552fe475a0e9f70bbf05416bc1c9e04",
+  "shardHash": "0cf7cc892d596e8c49e3498ec6f509538b596c8129bca51a2564e0779b234ad2",
   "specVersion": "1.11.0"
 }

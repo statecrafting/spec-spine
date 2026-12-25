@@ -1,0 +1,25 @@
+{
+  "mapping": {
+    "dependsOn": [
+      "031-references-non-owning-paths",
+      "048-the-ledger-answers-what-consumers-rebuild",
+      "072-two-ready-specs-can-collide"
+    ],
+    "implementingPaths": [],
+    "resolvedUnits": [
+      {
+        "locations": [],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/overlap.rs"
+        }
+      }
+    ],
+    "specId": "244-two-specs-can-be-compared-by-territory",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "9ed730d147759a7ef32ce8e391e57528bf76b7a2c6eea4088cb34d8a6532acc7"
+}
