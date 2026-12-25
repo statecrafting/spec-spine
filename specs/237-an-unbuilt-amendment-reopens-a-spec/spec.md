@@ -1,7 +1,7 @@
 ---
 id: "237-an-unbuilt-amendment-reopens-a-spec"
 title: "An unbuilt amendment made in place reopens a complete spec"
-status: draft
+status: approved
 kind: "governance"
 created: "2026-12-25"
 implementation: complete
@@ -94,6 +94,12 @@ unresolved units warn instead of refusing (spec 041), and the acceptance sweep
 reports a failure of its block without refusing the change (spec 157). The parts
 already built are held less strictly until the build lands, which is a reason to
 keep that time short or to use a separate amending spec.
+
+**2026-12-25: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through the owner's approval of the
+`review-exception` environment on this pull request's run, which the gate
+enforces and which is the ratification of record. This entry records that
+mechanism; it is not itself evidence of the approval.
 
 ## Verification
 
