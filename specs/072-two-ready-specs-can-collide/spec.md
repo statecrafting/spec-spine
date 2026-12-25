@@ -23,6 +23,8 @@ depends_on:
   - "035-registry-plan-ready-set"
   - "053-plan-answers-the-whole-question"
   - "063-planned-territory-is-declared-not-inferred"
+establishes:
+  - "crates/spec-spine-cli/tests/plan_overlap_edges.rs"
 extends:
   # 3.1 to 3.5: the computation and the `overlaps` field on `Plan`.
   - { spec: "035-registry-plan-ready-set", unit: "crates/spec-spine-core/src/query.rs", nature: additive }

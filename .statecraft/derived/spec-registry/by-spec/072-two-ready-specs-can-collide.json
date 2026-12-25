@@ -7,6 +7,12 @@
       "053-plan-answers-the-whole-question",
       "063-planned-territory-is-declared-not-inferred"
     ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/plan_overlap_edges.rs"
+      }
+    ],
     "extends": [
       {
         "nature": "additive",
@@ -88,6 +94,6 @@
     "summary": "`registry plan` answers \"what can be worked on now\", and a scheduler fans that answer out. Readiness is computed from `depends_on` alone, so two specs with no edge between them are both offered even when they claim the same files. The corpus has the case standing today: drafts 084 and 085 both extend `crates/spec-spine-cli/src/verify_attestation.rs`, `attest.rs` and `lib.rs`, neither depends on the other, and `plan` lists both as ready with no way to say so. This spec adds the overlap report: for every pair on the ready set, the units both claim. It is a report and never a refusal, and it is a lower bound rather than a safety verdict: disjoint territory does not prove independence, because a shared lockfile, a regenerated shard or a consumed API are collisions no frontmatter declares. `plan` keeps exiting 0.\n",
     "title": "Two ready specs can collide"
   },
-  "shardHash": "59fd01696408f760dde9a4a29e01ca1770f012b8ea2bbf02a2611320e93aa660",
+  "shardHash": "73be4b5fcbcd5724972487a80b0747b94b40ebed2d9e1d9aef25460fc1101568",
   "specVersion": "1.11.0"
 }

@@ -22,6 +22,8 @@ amends:
 # One flat list for both targets: 3.3 is the class table in 071 and the
 # findings table in 108; 3.4 is 071's per-class detail.
 amends_sections: ["3.3", "3.4"]
+establishes:
+  - "crates/spec-spine-cli/tests/planned_near_cases.rs"
 extends:
   # 3.2 to 3.4 the classification, the class and its detail.
   - { spec: "071-a-change-is-classified-under-the-bases-rules", unit: "crates/spec-spine-core/src/delta.rs", nature: additive }
@@ -168,7 +170,9 @@ resolved directory claim covers it at the base.
 
 ## 2. Territory
 
-No new files.
+This spec claims one file itself,
+`crates/spec-spine-cli/tests/planned_near_cases.rs`, added on 2026-12-25 to test
+near cases of sections 3.2 and 3.3. The build changed:
 
 - `crates/spec-spine-core/src/delta.rs`, `crates/spec-spine-types/src/delta.rs`
   and `crates/spec-spine-cli/src/cmd_delta.rs` (071's): the two rules, the
