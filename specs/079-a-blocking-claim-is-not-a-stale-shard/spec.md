@@ -26,6 +26,8 @@ depends_on:
   - "044-index-diagnostics-reach-a-gate"
   - "062-one-name-one-freshness-verb"
   - "069-the-committed-index-is-compared-not-trusted"
+establishes:
+  - "crates/spec-spine-cli/tests/capped_claims.rs"
 extends:
   # 3.2, 3.5: the partition exists here already and is flattened away.
   - { spec: "004-codebase-index", unit: "crates/spec-spine-core/src/index.rs", nature: corrective }
@@ -124,7 +126,7 @@ people, and one of them is not addressed by running a command.
 
 ## 2. Territory
 
-No new files. Six existing units, each already owned:
+The build added no file. It changed six existing units, each already owned:
 
 | Unit | Owner | This spec |
 |---|---|---|
