@@ -194,6 +194,7 @@ fn render_refusals(open: &[Violation]) -> String {
             let path = v.path.as_deref().unwrap_or("-");
             text.push_str(&format!("  {} '{path}'\n", v.code));
         }
+        // Sorted already: the gate fills `owners` from a `BTreeSet` (045 3.1).
         let named = &first.owners[..first.owners.len().min(OWNERS_NAMED)];
         text.push_str(&format!(
             "        changed without an authoring edit to any owning spec ({}",

@@ -75,7 +75,8 @@ fn paths_with_the_same_owners_are_listed_together() {
     );
 }
 
-/// 3.2: eight owners are all named; a ninth is counted, and the read that lists
+/// 3.2: eight owners are all named, in sorted order though the specs are written
+/// in reverse; a ninth is counted, and the read that lists
 /// every one is given with the path in it.
 #[test]
 fn a_long_owner_set_is_counted_past_eight() {
@@ -83,18 +84,22 @@ fn a_long_owner_set_is_counted_past_eight() {
     let specs = |n: usize| -> Vec<(&str, &[&str])> {
         ids[..n]
             .iter()
+            .rev()
             .map(|id| (id.as_str(), &["src/a.rs"] as &[&str]))
             .collect()
     };
+    let first_eight = ids[..8].join(", ");
     let eight = corpus(&specs(8), &["src/a.rs"]);
     let err = text(&spine(eight.path(), &COUPLE).stderr);
-    assert!(err.contains("007-s, 008-s)\n"), "{err}");
+    assert!(err.contains(&format!("({first_eight})\n")), "{err}");
     assert!(!err.contains(" more: "), "{err}");
 
     let nine = corpus(&specs(9), &["src/a.rs"]);
     let err = text(&spine(nine.path(), &COUPLE).stderr);
     assert!(
-        err.contains("007-s, 008-s, and 1 more: `spec-spine index owner src/a.rs` lists them)\n"),
+        err.contains(&format!(
+            "({first_eight}, and 1 more: `spec-spine index owner src/a.rs` lists them)\n"
+        )),
         "{err}"
     );
 }
