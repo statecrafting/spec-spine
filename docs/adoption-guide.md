@@ -24,13 +24,20 @@ cargo install spec-spine-cli      # yields a `spec-spine` binary on your PATH
 ### Prebuilt binary (no Rust toolchain)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/statecrafting/spec-spine/main/install.sh | sh
+V=vX.Y.Z   # a published release tag
+curl -fsSL --retry 5 --retry-delay 2 -o spec-spine-install.sh \
+  "https://raw.githubusercontent.com/statecrafting/spec-spine/$V/install.sh" &&
+  SPEC_SPINE_VERSION="$V" sh spec-spine-install.sh
 ```
 
 The script detects your platform/arch, downloads the matching release archive
 and its `.sha256` sidecar, verifies the checksum, and drops `spec-spine` on your
-`PATH`. Pin a version with `SPEC_SPINE_VERSION=vX.Y.Z` (a published release tag) and a target dir with
-`SPEC_SPINE_BIN_DIR=~/.local/bin`.
+`PATH`. Set a target dir with `SPEC_SPINE_BIN_DIR=~/.local/bin`; without
+`SPEC_SPINE_VERSION` it installs the latest release.
+
+Save the script before running it, as above. In `curl ... | sh` a failed
+download hands `sh` an empty script, which exits 0 unless the shell sets
+`pipefail`, so the step passes with nothing installed.
 
 ### From source
 

@@ -9,6 +9,10 @@
         "source": "spec-edge"
       },
       {
+        "path": "crates/spec-spine-cli/tests/installer_retries.rs",
+        "source": "comment-header"
+      },
+      {
         "path": "docs/releasing.md",
         "source": "spec-edge"
       },
@@ -103,5 +107,5 @@
     "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "5de1056c4207d934466ce6f08a911b251c52acb4ef53dbbb7e8bb5ee2eb12b84"
+  "shardHash": "7855b3ff467b9d09efe96c1b1150e5a9b4b34c61f4ae35c7266fc98908c5d8c5"
 }
