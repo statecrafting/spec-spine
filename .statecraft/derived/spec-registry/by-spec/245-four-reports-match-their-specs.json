@@ -1,0 +1,58 @@
+{
+  "record": {
+    "amends": [
+      "032-stdout-closed-reader"
+    ],
+    "created": "2026-12-25",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "082-an-amended-acceptance-is-the-one-that-runs",
+      "100-a-deleted-path-is-judged-where-it-lived",
+      "132-one-exit-contract-for-the-family"
+    ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/reports_match.rs",
+        "planned": true
+      }
+    ],
+    "id": "245-four-reports-match-their-specs",
+    "implementation": "pending",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "risk": "low",
+    "sectionDigests": {
+      "1-purpose": "dbf799312bd0133477addeb2a1c71ca60fd8b51b0898f57ab21f952df2e5e5d9",
+      "2-territory": "1ec083f26cb200ce5fc1a0edf80f7b8936c2fab55360740fcee32fd301328481",
+      "245-four-reports-match-the-specs-that-define-them": "ca2524477c4fd4af7e7c3deaa647ad0f845a4d31500b0cd749673a270cbfa713",
+      "3-1-verify-names-the-acceptance-it-ran-in-every-form": "96078ec4dba343e0b09c6d88fc3550d30f6cd58d07cd9a27716df003ecd51f05",
+      "3-2-summary-is-one-line": "f9a8f246c0ae58ea840a63cb995cd6b46594ffe35db961583771dd596954f29b",
+      "3-3-a-failed-write-exits-4-amends-032": "46c117f6a3a68b22352afbfa1f53b8296fd0060164a32142275ecb8615333be5",
+      "3-4-couple-says-in-text-which-snapshot-judged-a-deletion": "46f9840ea9bf4766f66b6db1280a182c6de7bd6527d87b7acd8c2ce37a92349e",
+      "3-behavior": "2a44a62c404efd929c0669102fcbde9b9ebfda6c8df2168211770ed6edc8610c",
+      "4-out-of-scope": "ea0139c1ad832d451a2cff245e7b76b853f739abbfa2cf6ee99b1f4faded6145",
+      "5-resolved-decisions": "19a21e095508ece950aaa00459fcde7a60f053cfec52a81612615c7a75456357",
+      "verification": "d3853ed5fc5ce66fc78d97728ecf4bb5fca0938af4fe79dae27489a99d4bccb5"
+    },
+    "sectionHeadings": [
+      "245: Four reports match the specs that define them",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 `verify` names the acceptance it ran in every form",
+      "3.2 `summary` is one line",
+      "3.3 A failed write exits 4 (amends 032)",
+      "3.4 `couple` says in text which snapshot judged a deletion",
+      "4. Out of scope",
+      "5. Resolved decisions",
+      "Verification"
+    ],
+    "specPath": "specs/245-four-reports-match-their-specs/spec.md",
+    "status": "draft",
+    "summary": "Four approved sentences about what a command reports are not met by the code: `verify --json` does not say which spec's acceptance ran, `summary` can span several lines, a failed write to standard output exits 3 and not 4, and the text form of `couple` does not say which snapshot judged a deleted path. This spec brings the code to those sentences. No verdict changes.\n",
+    "title": "Four reports match the specs that define them"
+  },
+  "shardHash": "181972a060a48c8037885dedb6d5d9fbe9dec9305d67e06e7d641738c11aeccb",
+  "specVersion": "1.11.0"
+}

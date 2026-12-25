@@ -53,6 +53,7 @@ establishes:
   - { kind: file, path: "crates/spec-spine-core/src/affected.rs" }
   - { kind: file, path: "crates/spec-spine-core/tests/affected.rs" }
   - { kind: file, path: "crates/spec-spine-types/schemas/affected.schema.json" }
+  - "crates/spec-spine-cli/tests/affected_read.rs"
 obligations:
   - { id: "R-1", kind: requirement, text: "verify --affected-by <base> --plan --json names every spec whose acceptance the change can break, the rule that selected it and its effective plan, and runs nothing.", anchor: "3-1-the-read" }
   - { id: "R-2", kind: requirement, text: "Selection is a pure function of the configuration, the corpus at the head and the changed paths; the core runs no git.", anchor: "3-2-selection-is-pure" }

@@ -1,0 +1,59 @@
+{
+  "record": {
+    "created": "2026-12-25",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "031-references-non-owning-paths",
+      "048-the-ledger-answers-what-consumers-rebuild",
+      "072-two-ready-specs-can-collide"
+    ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/overlap.rs",
+        "planned": true
+      }
+    ],
+    "id": "244-two-specs-can-be-compared-by-territory",
+    "implementation": "pending",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "risk": "low",
+    "sectionDigests": {
+      "1-purpose": "1f17a6b1d66ba163cb6136443dd971c5384795746171d253eb7aa848b0579af8",
+      "2-territory": "0f962f06d9981192bd849bd950980f5784b96ee71493ce48177c6906a5ff0c54",
+      "244-two-specs-can-be-compared-by-territory": "f19187d137ddd6e19996878829791fb318f1ee158bcda88ae575b23908e13ddc",
+      "3-1-the-command": "65150885de3dca52fcb3147f3fd8665784458612bb86c6af7b545cdc61c88732",
+      "3-2-what-is-compared": "d45030e60f398f0e5da1a93ca4f3b54136e9f15819ca23cca1529ddfcedd3f85",
+      "3-3-what-it-answers": "f25fc00798f4dd374dfdeb77ce4e22e4cca727cd436ab4622b68be499246ca45",
+      "3-4-what-it-does-not-say": "55e42a4e2ad5580a8e1356850c95c726998ff478f35f3e92ef7b64cbcf6a8a79",
+      "3-5-the-document": "0a733149aea6183b695fb0a5b27817b277939ee3753fcedea43c255d7567c33f",
+      "3-6-plan-keeps-its-report": "8e96f783bd4cddfba97a7427e3f99f0e2d23e151404b5c7a9bf42b384c73a867",
+      "3-behavior": "75dd6e58f2e1edb315bf277d205167185e639b4e49f4eac65ed0e36c20da0b67",
+      "4-out-of-scope": "bf4259c9d29f968882f0fae77606e655f670fe9b6e6ae4ade8cb28e9e8168994",
+      "5-resolved-decisions": "52069cb839d1b970b4f15a25d2ffb011fe659548fdbd4b4fd850d5b92b976ca2",
+      "verification": "b7cf71808bd4a1b34409d91fd759f3aa7230cb3d4896552c24aac16d683e5579"
+    },
+    "sectionHeadings": [
+      "244: Two specs can be compared by territory",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The command",
+      "3.2 What is compared",
+      "3.3 What it answers",
+      "3.4 What it does not say",
+      "3.5 The document",
+      "3.6 `plan` keeps its report",
+      "4. Out of scope",
+      "5. Resolved decisions",
+      "Verification"
+    ],
+    "specPath": "specs/244-two-specs-can-be-compared-by-territory/spec.md",
+    "status": "draft",
+    "summary": "`registry plan` reports overlapping territory between ready specs, and calls the answer a lower bound because it leaves out blocked specs and never compares a symbol with a file. A person deciding which of two specs lands first reads both front matters by hand. `index overlap <A> <B>` compares any two specs through the resolved index, names every shared unit, and names every claim it could not compare. It is a read and refuses nothing.\n",
+    "title": "Two specs can be compared by territory"
+  },
+  "shardHash": "9ed730d147759a7ef32ce8e391e57528bf76b7a2c6eea4088cb34d8a6532acc7",
+  "specVersion": "1.11.0"
+}

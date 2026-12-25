@@ -25,6 +25,7 @@ establishes:
   - { kind: file, path: "crates/spec-spine-core/tests/delta.rs" }
   # 3.1: the verb: git, the two exports, and the envelope.
   - { kind: file, path: "crates/spec-spine-cli/src/cmd_delta.rs" }
+  - "crates/spec-spine-cli/tests/delta_keys.rs"
 extends:
   # 3.3: the body outside `## Verification`, split by 043's own heading grammar.
   - { spec: "043-verify-declared-acceptance", unit: "crates/spec-spine-core/src/verify.rs", nature: additive }

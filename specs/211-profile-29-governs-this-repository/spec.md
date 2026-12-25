@@ -108,6 +108,18 @@ The engine pin, the aggregate's required jobs and the merge queue declaration
 stay as section 3.1 records them. Spec 218's block states each revision as an
 agreement, so no acceptance is carried again.
 
+**D-3 (2026-12-25): a clean review admits a completion, on trial.** The owner
+decided on 2026-12-25 that `project.review.completion` is `review` here, as a
+trial through release 0.34.0, to be looked at again at that tag. A pull request
+that moves a spec to `implementation: complete` no longer needs the owner's
+signature when the AI review of its head reported `no-findings`. Without that
+result it still does. Ratifications, authority changes and reviews with findings
+need the owner as before.
+
+This gives something up: a completion that is wrong, and that the review does
+not see, lands with no person having read it. The review reads the change and
+does not run the spec's acceptance.
+
 ## Verification
 
 > **Superseded acceptance (2026-11-30).** This block no longer runs.

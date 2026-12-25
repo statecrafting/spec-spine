@@ -21,6 +21,8 @@ amends:
   - "005-coupling-gate"   # 3.1's single loaded index; the gate may now refuse (exit 3)
   - "081-coupling-sees-the-change-being-committed"  # 3.1's union says nothing about which snapshot answers
 amends_sections: ["3.1", "3.2"]
+establishes:
+  - "crates/spec-spine-cli/tests/prior_roots.rs"
 extends:
   - spec: "005-coupling-gate"
     paths:
@@ -121,8 +123,10 @@ the gate's inputs from git (`cmd_couple.rs`), the JSON facade entry in `lib.rs`,
 the verdict schema constant, the two documentation files that record the request
 member and the schema bump, and the acceptance in both `couple.rs` test files.
 
-It claims no new file. Everything it changes is territory another spec
-established and this spec extends or amends.
+Everything the build changed is territory another spec established and this
+spec extends or amends. The one file it claims itself is
+`crates/spec-spine-cli/tests/prior_roots.rs`, added on 2026-12-25 to test the
+request member of section 3.8.
 
 ## 3. Behavior
 

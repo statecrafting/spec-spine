@@ -22,6 +22,10 @@
       {
         "kind": "file",
         "path": "crates/spec-spine-types/schemas/affected.schema.json"
+      },
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/affected_read.rs"
       }
     ],
     "extends": [
@@ -265,6 +269,6 @@
     "summary": "Spec 150's selector, which names every spec whose acceptance a change can break, lives in an embedded Python block of `scripts/verify-sweep.sh`, a script only this repository carries. Spec 157 moves the pre-merge sweep into the merge queue across every Statecraft-governed repository, and the Statecraft owner decided (2026-09-27) that spec-spine owns selection: the profile's sweep job calls a spec-spine read and shards the plan it returns. This spec adds that read, `verify --affected-by <base> --plan --json`: the CLI turns the Git range into changed paths, the core selects as a pure function of the configuration, the corpus and those paths, and the answer names each selected spec, the rule that selected it and its effective plan. The whole-corpus trigger becomes configuration rather than this repository's layout, and `verify-sweep.sh` calls the read instead of keeping a second selector.\n",
     "title": "The affected selection is a governed read"
   },
-  "shardHash": "6d467fcd6ff31fa531696737d9cc9bc64ae1daa656ae4e1e32817059d05e6160",
+  "shardHash": "90ca266968422c4821b3d20cba2608546a366e1b2f0f2838129c683f19ae5995",
   "specVersion": "1.11.0"
 }

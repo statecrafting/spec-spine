@@ -28,6 +28,10 @@
         "source": "spec-edge"
       },
       {
+        "path": "crates/spec-spine-cli/tests/delta_keys.rs",
+        "source": "multiple"
+      },
+      {
         "path": "crates/spec-spine-core/src/delta.rs",
         "source": "spec-edge"
       },
@@ -80,6 +84,19 @@
         "unit": {
           "kind": "file",
           "path": "crates/spec-spine-cli/src/cmd_delta.rs"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-cli/tests/delta_keys.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/delta_keys.rs"
         }
       },
       {
@@ -295,5 +312,5 @@
     "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "cd5644d6b43c0d523c2ea36fb03445ee1664ae9bb985581c891c787b8986088b"
+  "shardHash": "37328f293173b71ea91c6ff7d65e3296ef52488a8db3e5111d5d55e9b4637ac2"
 }

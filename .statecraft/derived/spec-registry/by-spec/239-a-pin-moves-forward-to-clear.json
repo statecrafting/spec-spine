@@ -47,7 +47,7 @@
     "sectionDigests": {
       "1-purpose": "e25c86da479e50a1bfe235bd323086d285dcfd5823cb13d4ba922fd9edf1c83d",
       "2-territory": "e3d90e4c07fc7e2a9394f4b1eac153b195e6bc13470ff09d9132f5b790e1d561",
-      "239-a-pin-clears-the-gate-only-when-its-version-moves-forward": "c953a028adb37c850ffbbe49b239ef8fd49739a694af201fd53ac88b114ec6d1",
+      "239-a-pin-clears-the-gate-only-when-its-version-moves-forward": "d45b402696cfecf54ee95288a57551c8621f747509e66b037fa8a747fd19b16e",
       "3-1-the-toolchain-channel-amends-214-3-1": "7ca07efc5d712b36cab410260d3e15e9683e92db541df2c209e30cebb78e50dd",
       "3-2-the-engine-pin-amends-214-3-2": "6e8281abd26412fddfe8729b3dd1d26d4eef35cd2ed61363e6a9314244129b72",
       "3-3-a-vet-exemption-s-version-amends-214-3-3": "5d774e44513c83d0b40859d18ac3643fbe2b1f03aa66b7c95e55e177e03e2acf",
@@ -57,7 +57,7 @@
       "3-behavior": "3acbeaa5f5fe2c3ba541527dde2bd2ca853bb1ee49fe6afb647dfd78a871d4ed",
       "4-consequences": "e1055ecb45a9ed587233d697ea4a16916bc37ed93a33f2abd78f6181a3ecce78",
       "5-out-of-scope": "915a59455200dc80e9f3f3d743e6931a76cb8b08dcdceda2c86f0e82aa6f38a0",
-      "6-decisions": "9eae733f00ddde0ce0159664f0fe43b17c39be8fa745af1f2050783743f26fb7",
+      "6-decisions": "119557d73224fd5a78e2d2647cc0f2f88a876c25f9beb63c276f5cd536c43be7",
       "verification": "85285fba1c085eb6fbb80f6dfbb9c8d97d577261327ac5fdeee62d8257945061"
     },
     "sectionHeadings": [
@@ -77,10 +77,10 @@
       "Verification"
     ],
     "specPath": "specs/239-a-pin-moves-forward-to-clear/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "Spec 214 lets a change through the coupling gate without a spec edit when it only moves a pin: the toolchain channel, the engine's `required_version` or the version of a cargo-vet exemption. It compares strings, so a move to `nightly`, to an older version or from an exact engine pin to a range clears too. This spec narrows it to an ordinary move: a plain release version on both sides, and the new one higher. Everything else needs the owning spec, as it did before 214.\n",
     "title": "A pin clears the gate only when its version moves forward"
   },
-  "shardHash": "9555f9fd2c5068f4d9938aa968535fe7ef18f37ba1fd4d7f0bc9ca6df4ecc17a",
+  "shardHash": "d1ba1b829e54bf8c79e8f75eda231cd90588564fdf1cac587b27697c8b9848a1",
   "specVersion": "1.11.0"
 }

@@ -1,0 +1,28 @@
+{
+  "mapping": {
+    "amends": [
+      "032-stdout-closed-reader"
+    ],
+    "dependsOn": [
+      "082-an-amended-acceptance-is-the-one-that-runs",
+      "100-a-deleted-path-is-judged-where-it-lived",
+      "132-one-exit-contract-for-the-family"
+    ],
+    "implementingPaths": [],
+    "resolvedUnits": [
+      {
+        "locations": [],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/reports_match.rs"
+        }
+      }
+    ],
+    "specId": "245-four-reports-match-their-specs",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "181972a060a48c8037885dedb6d5d9fbe9dec9305d67e06e7d641738c11aeccb"
+}

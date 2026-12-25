@@ -36,14 +36,14 @@
     "sectionDigests": {
       "1-purpose": "134059d8b56d162296a85256d10929d3e5ff69b59c57804bbf62d9fd5aa1d16a",
       "2-territory": "1d0466c6ba398159bfa0c7526443050e0969dede99d1c99d2a48263e8dcebaf6",
-      "238-npm-publishes-through-trusted-publishing-only-on-a-supported-node": "17a60d735c8a33193fe74d0055a01c9b6e8bb078205c6ea39829455f4e8c906c",
+      "238-npm-publishes-through-trusted-publishing-only-on-a-supported-node": "822d28b412ef4f68aa773a37058b41186027c588de20f8d355ed24b9460a2a83",
       "3-1-no-stored-npm-credential-amends-209-3-1-4-3-1-5-and-4-and-006-3-6": "0cfe6a82eb5e45b5709fdb55dc7ad667d8d649b9f445d15f5f4bb4c494bd2bf3",
       "3-2-a-supported-node": "5e17a3e97c844c2bd8087790812d50f4bad452db6c8bb84db73a518c1d7b3688",
       "3-3-the-runbook-says-how-to-recover": "9ab4cf66dd7615388486cf065784587a23d2c6214c2b7a9837c5d00628ce885f",
       "3-behavior": "6d2ccf0b17e4d3e9e515f85efaa6d4fe4a14b334005971ea4dcb8956deda4b46",
       "4-what-this-gives-up": "eaa354032685ad8d1e678830307f929ec06e0e49eb4004f725b0490baf3534ed",
       "5-out-of-scope": "b42d43afe2ad8ed9ee24bc544229b5067886d6e4085ae2d9ed10c5aba5f83c43",
-      "6-decisions": "f957a35edf031ede61497c0b8f527b867aa966d4868216951fb1f45ce260aeb6",
+      "6-decisions": "2f75b048a3d225f515a33dd72e059ef4299f80b2fcfc67944b6748fa7f0c1e02",
       "verification": "23892b8f9e5f55c4fc4f94f7076982d184fa440b64e039b749cc2a94b0c1d435"
     },
     "sectionHeadings": [
@@ -60,10 +60,10 @@
       "Verification"
     ],
     "specPath": "specs/238-npm-publishes-without-a-stored-token/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "0.33.0 was the first release whose npm packages were published through trusted publishing, all six of them. The stored `NPM_TOKEN` that spec 209 kept as a fallback had failed in the same release, because npm asked it for a one-time password. This spec removes the fallback, so no long-lived npm credential can publish from this repository's release, and moves the job from Node 20, which is past its end of life, to Node 24.\n",
     "title": "npm publishes through trusted publishing only, on a supported Node"
   },
-  "shardHash": "85bba44b8cbe655d7ea6d31432c64b915d664548a35ca5f115ac0eb5476c562c",
+  "shardHash": "8ac7d8261bfa6484780d516ded06cbb33dc03c97b69bfdb2f7cdebc46b6b2cba",
   "specVersion": "1.11.0"
 }
