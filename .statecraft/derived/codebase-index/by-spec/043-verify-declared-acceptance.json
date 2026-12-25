@@ -18,6 +18,10 @@
         "source": "spec-edge"
       },
       {
+        "path": "crates/spec-spine-cli/tests/verify_boundary.rs",
+        "source": "multiple"
+      },
+      {
         "path": "crates/spec-spine-core/src/lib.rs",
         "source": "spec-edge"
       },
@@ -62,6 +66,19 @@
         "unit": {
           "kind": "file",
           "path": "crates/spec-spine-cli/src/cmd_verify.rs"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-cli/tests/verify_boundary.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/verify_boundary.rs"
         }
       },
       {
@@ -225,5 +242,5 @@
     "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "d0b7f941aae19138d093ba4d258c3b7adb834d57dac3775df93d1a3339ae44e3"
+  "shardHash": "1175cc9e8b60a45aff25518a864ff4a8be94ee89cddf68533b58b237640cd19e"
 }
