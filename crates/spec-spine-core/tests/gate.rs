@@ -1113,9 +1113,11 @@ fn the_one_gate_definition_serves_both_legs_through_explicit_controls() {
 #[test]
 fn the_governance_mode_refuses_on_every_governed_read() {
     use std::os::unix::fs::PermissionsExt;
-    const READS: [&str; 4] = [
+    const READS: [&str; 6] = [
         "check --fail-on-warn",
         "lint --fail-on-warn",
+        "registry list --json",
+        "config show --json",
         "index coverage --fail-on-untraced",
         "index check --fail-on-unresolved",
     ];
@@ -1128,7 +1130,7 @@ fn the_governance_mode_refuses_on_every_governed_read() {
         for (path, body) in [
             (
                 ".bin/spec-spine",
-                "#!/bin/sh\n[ \"$1\" = --version ] && { echo 'spec-spine 9.9.9'; exit 0; }\necho \"$*\" >> \"$CALLS\"\n[ \"$*\" != \"$FAILING\" ]\n",
+                "#!/bin/sh\n[ \"$1\" = --version ] && { echo 'spec-spine 9.9.9'; exit 0; }\necho \"$*\" >> \"$CALLS\"\n[ \"$*\" != \"$FAILING\" ] || exit 1\ncase \"$*\" in\n  'registry list --json') echo '{\"items\":[]}' ;;\n  'config show --json') echo '{\"layout\":{\"derived_dir\":\".derived\"}}' ;;\nesac\n",
             ),
             (
                 "scripts/check-authored-content.sh",

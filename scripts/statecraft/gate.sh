@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rendered by Statecraft from profile github-actions-rust revision 29.
+# Rendered by Statecraft from profile github-actions-rust revision 49.
 # The one definition of this repository's gate: `make gate` and `make code`
 # run it locally, and CI runs the same script, so the two cannot drift. Only
 # the repository-local .bin/spec-spine is used; a spec-spine elsewhere
@@ -47,7 +47,7 @@ FAIL_ON_UNRESOLVED=true
 REQUIRE_RATIFIED=false
 
 usage() {
-  echo "usage: gate.sh governance|preflight|code|couple|couple-group|base|text|commits|pin" >&2
+  echo "usage: gate.sh governance|extra|preflight|code|couple|couple-group|base|text|commits|pin|toolchain" >&2
   leave 3
 }
 
@@ -270,8 +270,55 @@ external_code() {
   [ "$code_rc" -eq 0 ] || leave 1
 }
 
+# Revision 49: the toolchain file of the tree under judgement may name a
+# released toolchain and nothing else. rustup runs whatever a `path` names as
+# cargo, so a file this reader does not know whole is refused, as is the
+# legacy file, which can hold a bare path. $1 is the tree. No file is fine.
+released_toolchain() {
+  if [ -e "$1/rust-toolchain" ] || [ -L "$1/rust-toolchain" ]; then
+    echo "gate.sh: rust-toolchain is not read by this gate; state a released toolchain in rust-toolchain.toml" >&2
+    return 1
+  fi
+  if [ ! -e "$1/rust-toolchain.toml" ] && [ ! -L "$1/rust-toolchain.toml" ]; then return 0; fi
+  if [ -f "$1/rust-toolchain.toml" ] && [ ! -L "$1/rust-toolchain.toml" ] && awk '
+    function bad() { rejected = 1; exit 1 }
+    { l = $0; sub(/\r$/, "", l); sub(/^[ \t]+/, "", l); sub(/[ \t]*(#[^"]*)?$/, "", l) }
+    l == "" { next }
+    list { if (l !~ /^("[A-Za-z0-9_.-]+"[ \t]*,?[ \t]*)*\]?$/) bad(); if (l ~ /\]$/) list = 0; next }
+    l == "[toolchain]" { if (table++) bad(); next }
+    !table { bad() }
+    l ~ /^profile[ \t]*=[ \t]*"(minimal|default|complete)"$/ { next }
+    l ~ /^(components|targets)[ \t]*=[ \t]*\[[ \t]*("[A-Za-z0-9_.-]+"[ \t]*,?[ \t]*)*\]?$/ { if (l !~ /\]$/) list = 1; next }
+    l ~ /^channel[ \t]*=[ \t]*"[^"]*"$/ {
+      sub(/^[^"]*"/, "", l); sub(/"$/, "", l)
+      if (l !~ /^(stable|beta|nightly|[0-9]+\.[0-9]+(\.[0-9]+)?)(-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])?$/) bad()
+      channel++; next
+    }
+    { bad() }
+    END { exit (rejected || list || table != 1 || channel != 1) ? 1 : 0 }
+  ' "$1/rust-toolchain.toml"; then
+    return 0
+  fi
+  echo "gate.sh: rust-toolchain.toml must be a regular file whose [toolchain] table names one released channel, with components, targets and profile at most; a path or any other key is refused" >&2
+  return 1
+}
+
+# Revision 49: `cargo fmt` over this tree, run from a directory holding only
+# its judged toolchain file: cargo reads .cargo/config.toml from the working
+# directory up, and an alias there named fmt would run the tree's own code.
+format_check() {
+  released_toolchain . || leave 1
+  fc_tree=$(pwd)
+  fc_at=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/statecraft-fmt.XXXXXX") || leave 4
+  if [ -f rust-toolchain.toml ]; then cp rust-toolchain.toml "$fc_at/" || leave 4; fi
+  fc_rc=0
+  (cd "$fc_at" && cargo fmt --all --check --manifest-path "$fc_tree/Cargo.toml") || fc_rc=$?
+  rm -rf "$fc_at"
+  return "$fc_rc"
+}
+
 commit_code() {
-  if [ -n "$CODE_SCRIPT" ]; then external_code; else cargo fmt --all --check; fi
+  if [ -n "$CODE_SCRIPT" ]; then external_code; else format_check; fi
 }
 
 # The exact pin a spec-spine.toml states, read as install-spec-spine.sh reads
@@ -283,11 +330,98 @@ pin_of() {
   ' "$1" 2>/dev/null | sed -n 's/^[^=]*=[[:space:]]*"=\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)"[[:space:]]*$/\1/p'
 }
 
+# Revision 49: what ci-gate reads a spec's status and implementation to be is
+# what spec-spine compiled them to. ci-gate decides from the text, without the
+# engine, whether a change ratifies or completes a spec; here, where the engine
+# is trusted, every spec whose two readings differ is refused, whoever approves.
+specs_read_alike() {
+  # A folder of this run's own: two gates on one machine share the parent.
+  sr_dir=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/statecraft-readings.XXXXXX") || leave 4
+  sr_at="$sr_dir/readings"
+  if ! command -v jq > /dev/null 2>&1; then
+    echo "gate.sh: jq is not on PATH; the specs' two readings are compared with it" >&2
+    leave 2
+  fi
+  spec_spine registry list --json > "$sr_at.json"
+  jq -r '.items[] | [.specPath, .status, (.implementation // "-")] | @tsv' "$sr_at.json" > "$sr_at" || leave 4
+  sr_rc=0
+  while IFS="$(printf '\t')" read -r sr_path sr_status sr_impl; do
+    sr_text="no regular file"
+    if [ -f "$sr_path" ] && [ ! -L "$sr_path" ]; then
+      sr_text=$(awk '
+        NR == 1 { if ($0 != "---") exit; next }
+        $0 == "---" { closed = 1; exit }
+        /^(status|implementation): / { k = $1; n[k]++; v = $0; sub(/^[a-z]+: */, "", v); sub(/ +$/, "", v); if (v ~ /^".*"$/) v = substr(v, 2, length(v) - 2); val[k] = v }
+        END {
+          if (!closed || n["status:"] != 1 || n["implementation:"] > 1) print "unreadable"
+          else print val["status:"] " " (n["implementation:"] ? val["implementation:"] : "-")
+        }' "$sr_path") || leave 4
+    fi
+    if [ "$sr_text" != "$sr_status $sr_impl" ]; then
+      echo "gate.sh: $sr_path: spec-spine reads status and implementation as '$sr_status $sr_impl', and its text says '$sr_text'; write each as one plain line, \`status: <word>\`" >&2
+      sr_rc=1
+    fi
+  done < "$sr_at"
+  if [ "$sr_rc" -ne 0 ]; then leave 1; fi
+  echo "every spec's status and implementation read alike in its text and in spec-spine"
+}
+
+# Revision 49: the derived directory the reviewer, policy isolation and ci-gate
+# read from spec-spine.toml by its lines is the one spec-spine itself uses. A
+# directory they took for generated and spec-spine did not would be a place no
+# reviewer is shown.
+layout_reads_alike() {
+  lr_at=$(mktemp "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/statecraft-layout.XXXXXX") || leave 4
+  spec_spine config show --json > "$lr_at"
+  lr_engine=$(jq -r '.layout.derived_dir // empty' "$lr_at") || leave 4
+  lr_text=$(awk '
+    /^[ \t]*\[/ { t = $0; gsub(/[ \t]/, "", t); sub(/#.*/, "", t); table = t; next }
+    !seen && table == "[layout]" && /^[ \t]*derived_dir[ \t]*=[ \t]*"[^"]*"[ \t]*(#.*)?$/ {
+      v = $0; sub(/^[^"]*"/, "", v); sub(/".*$/, "", v); print v; seen = 1
+    }' spec-spine.toml) || leave 4
+  if [ "${lr_text:-.derived}" != "$lr_engine" ]; then
+    echo "gate.sh: spec-spine uses the derived directory '$lr_engine', and spec-spine.toml says '${lr_text:-.derived}' to a reader of its lines; write derived_dir = \"<directory>\" on its own line under [layout]" >&2
+    leave 1
+  fi
+}
+
+# Revision 49: waived <base> <head>: after coupling passed, whether a waiver in
+# the pull request's body is what let it pass, and over what. The engine says
+# so, asked again with no body: a path it then refuses is one the waiver
+# covers. A dependency manifest or a lock file needs no one; any other path
+# asks for the owner's exception, which ci-gate requires on the output
+# `waiver`. An answer that cannot be read counts as such a path.
+waived() {
+  wd=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/statecraft-waived.XXXXXX") || leave 4
+  : > "$wd/statecraft-no-body"
+  "$SS" couple --base "$1" --head "$2" --pr-body "$wd/statecraft-no-body" --json > "$wd/statecraft-unwaived.json" 2> /dev/null || true
+  jq -er 'if .outcome == "ok" and .exitCode == 0 then "" elif .outcome == "finding" and (.report.violations | type == "array" and length > 0) then .report.violations[] | (.path | strings) // "(a finding that names no path)" else error("unread") end' \
+    "$wd/statecraft-unwaived.json" > "$wd/statecraft-waived" 2> /dev/null \
+    || echo "(what the waiver covers could not be read)" > "$wd/statecraft-waived"
+  waiver=false
+  while IFS= read -r path; do
+    case "${path##*/}" in
+      "" | Cargo.toml | Cargo.lock | package.json | package-lock.json | npm-shrinkwrap.json | pnpm-lock.yaml | yarn.lock | bun.lock | bun.lockb) continue ;;
+    esac
+    [ "$waiver" = true ] || echo "a waiver covers more than dependency manifests and lock files, so the owner exception is required:"
+    waiver=true
+    printf '  %s\n' "$path"
+  done < "$wd/statecraft-waived"
+  if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "waiver=$waiver" >> "$GITHUB_OUTPUT"; fi
+}
+
 # Revision 12 (spec 024): ratification is a merge condition. Every path in
 # the file $1 names is looked up with the pinned spec-spine at the
 # candidate's tree (`index owner`, the coupling gate's own derivation), and a
 # path a `draft` spec owns is a finding (1). The pull request that moves the
 # spec to approved passes here; ci-gate requires the owner's exception for it.
+# Revision 45 (spec 158): a draft that owns the path only by `extends` is a
+# finding only when the change also changes that draft's spec.md, the one
+# route its own code could land by; otherwise the approved owners' coupling
+# governs the path. Each owner record's edge is its typed `edge` member when
+# spec-spine gives one, else establishes for a floor record and its claim's
+# trailing (establishes) or (extends) for a unit record; a record whose edge
+# cannot be read is treated as establishes.
 ratified() {
   if [ "$REQUIRE_RATIFIED" != true ]; then
     echo "gate.sh: governance.require_ratified is false; a path a draft spec owns is not refused"
@@ -304,13 +438,38 @@ ratified() {
     echo "no spec is draft: every changed path's owner is ratified"
     return 0
   fi
+  jq -r '(.items // [])[] | select(.status == "draft") | [.id, (.specPath // "" | tostring)] | @tsv' "$rt/statecraft-registry.json" > "$rt/statecraft-draft-specs"
   unratified=0
   while IFS= read -r path; do
     [ -n "$path" ] || continue
     spec_spine index owner "$path" --json > "$rt/statecraft-owner.json"
-    for id in $(jq -r '(.owners // [])[].specId' "$rt/statecraft-owner.json" | sort -u); do
-      if grep -qxF -- "$id" "$rt/statecraft-drafts"; then
-        echo "gate.sh: $path is owned by $id, which is draft: the owner ratifies it (status: approved) in this pull request, with the owner exception, before this change merges" >&2
+    jq -r '(.owners // [])[] | [.specId, (
+        if .edge != null then
+          (if .edge == "establishes" or .edge == "extends" then .edge else "unreadable" end)
+        elif .kind == "floor" then "establishes"
+        elif (.claim | type) == "string" and (.claim | endswith(" (extends)")) then "extends"
+        elif (.claim | type) == "string" and (.claim | endswith(" (establishes)")) then "establishes"
+        else "unreadable" end)] | @tsv' "$rt/statecraft-owner.json" > "$rt/statecraft-owner-edges"
+    for id in $(cut -f1 "$rt/statecraft-owner-edges" | sort -u); do
+      grep -qxF -- "$id" "$rt/statecraft-drafts" || continue
+      edges=$(awk -F '\t' -v id="$id" '$1 == id { print $2 }' "$rt/statecraft-owner-edges" | sort -u)
+      if [ "$edges" = extends ]; then
+        spec=$(awk -F '\t' -v id="$id" '$1 == id && !seen { print $2; seen = 1 }' "$rt/statecraft-draft-specs")
+        if [ -z "$spec" ]; then
+          echo "gate.sh: $path is owned by $id, which is draft, by extends, and the registry names no spec.md for it, so whether this change also changes it cannot be read: the owner ratifies it (status: approved) before this change merges" >&2
+          unratified=1
+        elif grep -qxF -- "$spec" "$1"; then
+          echo "gate.sh: $path is owned by $id, which is draft, by extends, and this change also changes $spec: a draft's own code waits for its ratification (status: approved), with the owner exception, before it merges" >&2
+          unratified=1
+        else
+          echo "$path: $id is draft and owns it only by extends, and $spec is unchanged: the approved owners' coupling governs it"
+        fi
+      else
+        case "$edges" in
+          *establishes*) edge=establishes ;;
+          *) edge="an edge that cannot be read, treated as establishes" ;;
+        esac
+        echo "gate.sh: $path is owned by $id, which is draft, by $edge: the owner ratifies it (status: approved) in this pull request, with the owner exception, before this change merges" >&2
         unratified=1
       fi
     done
@@ -342,11 +501,135 @@ judge_base() {
   echo "the base is the default branch $DEFAULT_BRANCH"
 }
 
+# Revision 43 (spec 144): the extra governance checks. The entries are read
+# from the policy at the base, as every rule is, never from the candidate; a
+# local run names no base and reads the working tree's policy. Each entry is
+# one verb of a closed list with its one argument in a closed form, judged
+# here again by the shape the plan admits, and run as the pinned spec-spine
+# with an argument vector built word by word: no entry reaches a shell, and
+# none carries a flag or a path outside the repository. Every entry runs
+# whatever an earlier one returned, and the step leaves with the worst result.
+EXTRA_CHECKS_MAX=8
+EXTRA_POLICY=.statecraft/setup/github-actions-rust.json
+
+# A plain repository-relative path: letters, digits, '.', '_', '-' and '/';
+# not absolute, not beginning with '-', no '..' segment and no empty one.
+plain_path() {
+  case "$1" in
+    "" | /* | -* | */ | *//* | *[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._/-]*) return 1 ;;
+  esac
+  case "/$1/" in */../*) return 1 ;; esac
+  return 0
+}
+
+# One line of the step's report, on the log and in the job summary.
+extra_say() {
+  echo "$1"
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    echo "- $1" >> "$GITHUB_STEP_SUMMARY"
+  fi
+}
+
+extra_checks() {
+  if ! command -v jq > /dev/null 2>&1; then
+    echo "gate.sh: jq is not on PATH; the extra checks are read from the policy with it" >&2
+    leave 2
+  fi
+  xt=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/statecraft-extra.XXXXXX") || leave 4
+  if [ -n "$BASE_SHA" ]; then
+    if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+      echo "gate.sh: cannot read the base commit $BASE_SHA" >&2
+      leave 2
+    fi
+    if [ -n "$(git ls-tree "$BASE_SHA" -- "$EXTRA_POLICY")" ]; then
+      git show "$BASE_SHA:$EXTRA_POLICY" > "$xt/policy.json" || leave 4
+    else
+      # The adoption: the base carries no policy, so it declares none.
+      echo '{}' > "$xt/policy.json"
+    fi
+  elif [ -f "$EXTRA_POLICY" ]; then
+    cat "$EXTRA_POLICY" > "$xt/policy.json" || leave 4
+  else
+    echo '{}' > "$xt/policy.json"
+  fi
+  if ! xt_count=$(jq -r '.parameters.extraChecks // [] | if type == "array" then length else "not-a-list" end' "$xt/policy.json" 2>/dev/null); then
+    echo "gate.sh: the policy the extra checks are read from is not JSON" >&2
+    leave 2
+  fi
+  case "$xt_count" in
+    0)
+      extra_say "no extra governance check is declared (governance.extra_checks)"
+      rm -rf "$xt"
+      return 0 ;;
+    "" | *[!0-9]*)
+      echo "gate.sh: parameters.extraChecks in the policy is not a list; no extra check is run" >&2
+      leave 2 ;;
+  esac
+  if [ "$xt_count" -gt "$EXTRA_CHECKS_MAX" ]; then
+    echo "gate.sh: parameters.extraChecks in the policy names $xt_count entries, over the $EXTRA_CHECKS_MAX allowed; no extra check is run" >&2
+    leave 2
+  fi
+  need_spec_spine
+  xt_worst=0
+  xt_i=0
+  : > "$xt/seen"
+  while [ "$xt_i" -lt "$xt_count" ]; do
+    xt_n=$((xt_i + 1))
+    # Exactly the keys verb and request, both strings; anything else reads
+    # as an entry with no verb.
+    xt_shape='.parameters.extraChecks[$i] | if type == "object" and (keys == ["request", "verb"]) and (.verb | type == "string") and (.request | type == "string") then . else {verb: "", request: ""} end'
+    xt_verb=$(jq -r --argjson i "$xt_i" "$xt_shape | .verb" "$xt/policy.json") || leave 4
+    xt_request=$(jq -r --argjson i "$xt_i" "$xt_shape | .request" "$xt/policy.json") || leave 4
+    xt_rc=0
+    if [ "$xt_verb" != "reference check" ] || ! plain_path "$xt_request"; then
+      echo "gate.sh: extra check $xt_n in the policy is not an entry this gate runs (a verb of its closed list with a plain repository-relative request); it is not run" >&2
+      extra_say "extra check $xt_n: not run, refused (not an entry this gate runs)"
+      xt_rc=2
+    elif grep -qxF "$xt_verb $xt_request" "$xt/seen"; then
+      echo "gate.sh: extra check $xt_n repeats $xt_verb --request $xt_request; it is not run again" >&2
+      extra_say "extra check $xt_n: $xt_verb --request $xt_request: not run, refused (a repeated entry)"
+      xt_rc=2
+    elif [ -L "$xt_request" ] || [ ! -f "$xt_request" ] || ! git ls-files --error-unmatch -- "$xt_request" > /dev/null 2>&1; then
+      echo "gate.sh: extra check $xt_n names $xt_request, which is not a regular file git tracks here; it is not run" >&2
+      extra_say "extra check $xt_n: $xt_verb --request $xt_request: not run, refused (the request is not a regular tracked file)"
+      xt_rc=2
+    else
+      echo "$xt_verb $xt_request" >> "$xt/seen"
+      # The subshell keeps this script running after spec_spine leaves with
+      # the translated code, so every entry runs.
+      (spec_spine reference check --request "$xt_request") || xt_rc=$?
+      case "$xt_rc" in
+        0) xt_word=ok ;;
+        1) xt_word=finding ;;
+        2) xt_word=refused ;;
+        *) xt_word=failed ;;
+      esac
+      extra_say "extra check $xt_n: $xt_verb --request $xt_request: $xt_word"
+    fi
+    if [ "$xt_rc" -gt "$xt_worst" ]; then xt_worst=$xt_rc; fi
+    xt_i=$xt_n
+  done
+  rm -rf "$xt"
+  if [ "$xt_worst" -ne 0 ]; then
+    echo "gate.sh: an extra governance check did not pass (gate exit $xt_worst)" >&2
+    case "$xt_worst" in
+      1) leave 1 ;;
+      2) leave 2 ;;
+      *) leave 4 ;;
+    esac
+  fi
+}
+
 case "$MODE" in
+  extra)
+    extra_checks
+    ;;
   governance)
     need_spec_spine
     spec_spine check --fail-on-warn
     spec_spine lint --fail-on-warn
+    specs_read_alike
+    layout_reads_alike
     if [ "$ENFORCE_COVERAGE" = true ]; then
       spec_spine index coverage --fail-on-untraced
     else
@@ -371,9 +654,14 @@ case "$MODE" in
       echo "gate.sh: no authored-content script is declared (governance.authored_content), so none runs"
     fi
     ;;
+  toolchain)
+    released_toolchain . || leave 1
+    echo "the toolchain file, if any, names a released toolchain"
+    ;;
   preflight)
     # Revision 18: what fails an expensive job anyway, judged before it
     # starts. Each check here runs again in governance or code.
+    released_toolchain . || leave 1
     need_spec_spine
     need_env EVENT_NAME
     if [ "$EVENT_NAME" = pull_request ]; then
@@ -385,7 +673,10 @@ case "$MODE" in
     fi
     spec_spine check --fail-on-warn
     if [ -z "$CODE_SCRIPT" ] && [ -f Cargo.toml ] && command -v cargo > /dev/null 2>&1; then
-      cargo_verb fmt --all --check
+      if ! format_check; then
+        echo "gate.sh: cargo fmt did not pass (gate exit 1)" >&2
+        leave 1
+      fi
     else
       echo "gate.sh: no Rust code selection here; formatting is judged by code"
     fi
@@ -404,6 +695,7 @@ case "$MODE" in
       echo "gate.sh: cargo is not on PATH; install the toolchain rust-toolchain.toml names" >&2
       leave 2
     fi
+    released_toolchain . || leave 1
     meta=$(cargo metadata --no-deps --format-version 1) || leave 4
     meta=$(printf '%s' "$meta" | tr -d ' \t\r\n')
     case "$meta" in
@@ -426,6 +718,23 @@ case "$MODE" in
     if [ -z "$version" ]; then
       echo "gate.sh: spec-spine.toml [meta] states no exact required_version (=X.Y.Z)" >&2
       leave 2
+    fi
+    # Revision 49: an older engine is a weaker judge, and the pin is read from
+    # the tree under judgement, so a pin below the base's is refused.
+    if [ -n "$BASE_SHA" ]; then
+      git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null || { echo "gate.sh: cannot read the base commit $BASE_SHA" >&2; leave 2; }
+      base_toml=$(mktemp "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/statecraft-base-pin.XXXXXX") || leave 4
+      git show "$BASE_SHA:spec-spine.toml" > "$base_toml" 2>/dev/null || : > "$base_toml"
+      was=$(pin_of "$base_toml")
+      rm -f "$base_toml"
+      step=0
+      [ -z "$was" ] || step="$(printf '%s.%s\n' "$was" "$version" | awk -F. '
+        { for (i = 1; i <= 3; i++) if (!step) step = ($(i + 3) + 0 > $i + 0) - ($(i + 3) + 0 < $i + 0) }
+        END { print step + 0 }')"
+      if [ "$step" != 0 ] && [ "$step" != 1 ]; then
+        echo "gate.sh: spec-spine.toml pins $version, below $was at the base; an older engine never judges this change" >&2
+        leave 1
+      fi
     fi
     echo "version=$version"
     ;;
@@ -487,6 +796,7 @@ case "$MODE" in
     if [ "$GATE_EACH_COMMIT" = true ]; then
       echo "each commit's tree is judged by the running gate.sh ($SELF), never by the commit's own copy"
     fi
+    released_toolchain . || leave 1
     fail=0
     for c in $commits; do
       short=$(git rev-parse --short "$c")
@@ -525,10 +835,14 @@ case "$MODE" in
           bin="$here/$SS"
         else
           root="$tmp/statecraft-spec-spine-$pin"
-          [ -x "$root/bin/spec-spine" ] || cargo install spec-spine-cli --version "=$pin" --locked --root "$root"
+          [ -x "$root/bin/spec-spine" ] || (mkdir -p "$root/at" && cd "$root/at" && cargo install spec-spine-cli --version "=$pin" --locked --root "$root")
           bin="$root/bin/spec-spine"
         fi
         script="$SELF"
+        if [ -n "$(git ls-tree -r --name-only "$c" -- .bin)" ]; then
+          echo "gate.sh: $short tracks a path under .bin, where the engine is installed" | tee "$log" >&2
+          bin=""
+        fi
         # The binary is copied into the commit's own tree, never linked
         # (revision 11, spec 023): a link from the worktree resolves outside
         # it, and spec-spine refuses to read a repository through a link that
@@ -562,7 +876,8 @@ case "$MODE" in
     body="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/statecraft-pr-body.txt"
     printf '%s' "${PR_BODY:-}" > "$body"
     spec_spine couple --base "$BASE_SHA" --head "$HEAD_SHA" --pr-body "$body"
-    git -c core.quotePath=false diff --name-only "$BASE_SHA...$HEAD_SHA" > "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/statecraft-pr-changed"
+    waived "$BASE_SHA" "$HEAD_SHA"
+    git -c core.quotePath=false diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA" > "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/statecraft-pr-changed"
     ratified "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/statecraft-pr-changed"
     ;;
   couple-group)
@@ -583,7 +898,7 @@ case "$MODE" in
     # Each read is its own command, never the left side of a pipe: this shell
     # has no pipefail, and a read that failed into `sort` would be an empty
     # list the waiver rule then trusts (revision 7).
-    git diff --name-only "$BASE_SHA" "$HEAD_SHA" > "$tmp/statecraft-group-paths.raw"
+    git -c core.quotePath=false diff --no-renames --name-only "$BASE_SHA" "$HEAD_SHA" > "$tmp/statecraft-group-paths.raw"
     sort -u "$tmp/statecraft-group-paths.raw" > "$tmp/statecraft-group-paths"
     gh api --paginate "repos/$REPO/pulls/$pr/files" \
       --jq '.[] | .filename, (.previous_filename // empty)' > "$tmp/statecraft-pr-paths.raw"
@@ -599,6 +914,7 @@ case "$MODE" in
       printf '%s\n' "$extra"
     fi
     spec_spine couple --base "$BASE_SHA" --head "$HEAD_SHA" --pr-body "$body"
+    waived "$BASE_SHA" "$HEAD_SHA"
     ratified "$tmp/statecraft-group-paths"
     ;;
   *)

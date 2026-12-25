@@ -1,0 +1,66 @@
+{
+  "record": {
+    "amends": [
+      "091-an-unclassified-review-failure-blocks-the-merge"
+    ],
+    "amendsSections": [
+      "3-6-class-5-recognized-transient"
+    ],
+    "created": "2026-12-25",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "091-an-unclassified-review-failure-blocks-the-merge",
+      "156-statecraft-profile-10-governs-this-repository",
+      "211-profile-29-governs-this-repository"
+    ],
+    "extends": [
+      {
+        "nature": "corrective",
+        "spec": "091-an-unclassified-review-failure-blocks-the-merge",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/ai_review_policy.rs"
+        }
+      }
+    ],
+    "id": "236-a-spent-review-limit-blocks",
+    "implementation": "complete",
+    "kind": "governance",
+    "owner": "The spec-spine Authors",
+    "risk": "medium",
+    "sectionDigests": {
+      "1-purpose": "2272c936e19a2fc30612120d047267522cee9183fba58328d0ac501452607c4d",
+      "2-territory": "f7da0761f6de9acaafc1e701f09844518c75b5ce8a32848401a4a7188c262eee",
+      "236-a-spent-review-limit-blocks-and-a-skipped-review-does-not-pass-alone": "d2c2cdef0b102c8f25561041b34f9dcd1ece96328ecfbb475afa51a2bc0a36dc",
+      "3-1-the-rule": "072128e1bc2f67ca2fff74662dc8b77d9f31c5bcc3eed60e4b66056ec6d8ef8c",
+      "3-2-which-signals-move-and-which-stay": "860765cb566537d3bbaf3e6c1d645879f2a96dbc8645f291cf3b8f3ff90d3818",
+      "3-3-a-skip-does-not-pass-alone": "af4d9f2c4ce4b84be279cc9f2aaabf3538645a33c81bbd1008e52adefb80d975",
+      "3-4-how-a-pull-request-with-a-spent-limit-recovers": "c28de0a4be72a836cbad12374e689c053ab58e6fc8365c3e4caa43a261be43fd",
+      "3-5-what-it-costs": "c377aae04e8b19786bcf2b73d4dd61a9fbf572c5a45c06d436f79ba26c7aaf0d",
+      "3-behavior": "047b2bcae65930b1197a9a854f40199b96b3e8abe2a2a7bb83745ac032363294",
+      "4-out-of-scope": "a888f0ca2abe5a793922ef69bb00c8bb80d4fd1cf9a94a3017ec1a17e6ff539d",
+      "5-decisions": "801a4380efcc878dbe31c82738aeda359331518212e130648f8dc5bf3654fb65",
+      "verification": "9e7978d29a6ef3fc68bd3f9c653a695d2bf99ac1bf9d6cb3d19ab0ec873bf0be"
+    },
+    "sectionHeadings": [
+      "236: A spent review limit blocks, and a skipped review does not pass alone",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The rule",
+      "3.2 Which signals move, and which stay",
+      "3.3 A skip does not pass alone",
+      "3.4 How a pull request with a spent limit recovers",
+      "3.5 What it costs",
+      "4. Out of scope",
+      "5. Decisions",
+      "Verification"
+    ],
+    "specPath": "specs/236-a-spent-review-limit-blocks/spec.md",
+    "status": "approved",
+    "summary": "Spec 091 section 3.6 reads a reviewer that ran out of its account limit as a passing outage: the review is skipped, a notice is posted, and the job passes. A spent limit lasts hours and stops every review in that time, so pull requests could merge unread one after another. Under revision 49 of the managed profile it blocks. An outage of the provider stays a visible skip, but the merge gate no longer passes a skipped review without the owner's exception. This amends 3.6 for both.\n",
+    "title": "A spent review limit blocks, and a skipped review does not pass alone"
+  },
+  "shardHash": "4b93b6e45f714bd76c5826e4ea415fbd4fba88d9a4a39c591658707a670fdde6",
+  "specVersion": "1.11.0"
+}

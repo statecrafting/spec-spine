@@ -1,6 +1,6 @@
 # Review guide
 
-Rendered by Statecraft from profile github-actions-rust revision 29.
+Rendered by Statecraft from profile github-actions-rust revision 49.
 A managed file, verified by digest, identical in every repository the profile
 sets up (spec 056 section 3.1). It is read by the AI review as governance
 context from the base commit, with the repository's own `REVIEW.md` beside it
@@ -31,6 +31,20 @@ not what any one repository's rules are.
    wrong, that a value is illegal or that an act did not happen. Do not
    report an absence the evidence does not show, and never claim to have
    verified an external source or an owner act that was not inspected.
+6. **The base text of a changed file is what the change replaces.** When a
+   change rewrites a document, a configuration or a comment, the base copy is
+   the subject of the change, not a source of truth about it. That the new
+   text disagrees with the old is what a rewrite is; it is a finding only
+   when other supplied evidence (another file, a rule in the governance
+   context, the change's own text) shows the new text is wrong.
+7. **A claim about the world outside the repository needs evidence from
+   outside the diff.** A change may state what a registry holds, which
+   release exists, what a hosted service does or what another repository
+   contains. Report such a claim at `medium` or `high` only when supplied
+   evidence beyond the diff contradicts it. Otherwise, if it is worth
+   raising, report it as a `low` finding in the category `other`, worded as a
+   question. This lowers no finding about the repository's own content, and
+   none in the categories `security`, `authority` or `ratification`.
 
 ## What a finding is
 

@@ -710,6 +710,7 @@ fn operations() -> Vec<Operation> {
             &["047-effective-config-is-a-governed-read"],
         )
         .cli("config show", "read-document", &["--json"])
+        .authority(&["gate-verdict"])
         .reads(&["config"])
         .response(None, "config", "effective-config", None)
         .example("config-show", Some("corpus"), &["config", "show", "--json"], 0, &["\"bypass_prefixes\""])

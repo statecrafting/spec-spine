@@ -95,6 +95,19 @@ approval.
 repository. Revision 29 changes only the policy-isolation guard, so the move
 is one pull request.
 
+**D-2 (2026-12-25): revision 49 follows revision 29.** The render of
+`github-actions-rust` revision 49 by statecraft-cli 0.3.1 `env upgrade`, not by
+hand. Under it the judging jobs take their tools and the tools' configuration from the base
+commit or from a verified release, install the pinned spec-spine from its
+attested release without a cache, and give their verdicts before anything of
+the change runs. A waiver that covers more than dependency manifests and lock
+files asks for the owner. `governance.owner_signers` is recorded, which every
+revision since 37 requires: a reserved act is then the owner's signature over
+the pull request's head, beside the environment approval.
+The engine pin, the aggregate's required jobs and the merge queue declaration
+stay as section 3.1 records them. Spec 218's block states each revision as an
+agreement, so no acceptance is carried again.
+
 ## Verification
 
 > **Superseded acceptance (2026-11-30).** This block no longer runs.

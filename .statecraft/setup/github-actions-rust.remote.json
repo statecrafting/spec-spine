@@ -45,8 +45,8 @@
   },
   "profile": {
     "id": "github-actions-rust",
-    "identity": "9d5bb0e25975598a07bcb7ed7f0466a25dd725508cd050dbdbbec6f4950dcebe",
-    "revision": 29
+    "identity": "041f78eff1cd5794d5bdc76c38729de217c49cee2599f75d19d9070392a6c7bb",
+    "revision": 49
   },
   "requiredChecks": [
     {
