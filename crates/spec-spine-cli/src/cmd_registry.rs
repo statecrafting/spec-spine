@@ -8,7 +8,7 @@ use std::path::Path;
 use clap::Subcommand;
 use spec_spine_core::query::acceptance_sources;
 use spec_spine_core::{
-    ListFilter, MoveLookup, Plan, Versioning, flattened_moves, list, list_ids,
+    ListFilter, MoveLookup, Plan, ReadySpec, Versioning, flattened_moves, list, list_ids,
     load_committed_registry, lookup_move, plan, read_document, relationships, shard_content_hash,
     show, status_report,
 };
@@ -297,7 +297,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
                     pick if *json => {
                         print_json(&serde_json::json!({ "next": pick }))?;
                     }
-                    Some(pick) => outln!("{}  {}", pick.id, pick.title),
+                    Some(pick) => outln!("{}  {}{}", pick.id, pick.title, draft_mark(pick)),
                     None => outln!("(nothing ready)"),
                 }
             } else if *json {
@@ -566,7 +566,7 @@ fn print_plan(plan: &Plan) {
         outln!("ready ({}):", plan.ready.len());
         let w = id_width(plan.ready.iter().map(|r| r.id.as_str()));
         for r in &plan.ready {
-            outln!("  {:<w$}  {}", r.id, r.title, w = w);
+            outln!("  {:<w$}  {}{}", r.id, r.title, draft_mark(r), w = w);
         }
     }
     if !plan.blocked.is_empty() {
@@ -627,6 +627,16 @@ fn print_plan(plan: &Plan) {
         plan.blocked.len(),
         plan.not_schedulable
     );
+}
+
+/// What follows a ready spec's title when nobody has approved it (spec 240).
+/// Only the exception is marked: `approved` is what a reader assumes.
+fn draft_mark(ready: &ReadySpec) -> &'static str {
+    if ready.status == "draft" {
+        " (draft: not approved)"
+    } else {
+        ""
+    }
 }
 
 /// Column width for an id list, so titles line up. Per group, because the two

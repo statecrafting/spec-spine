@@ -1,0 +1,53 @@
+{
+  "mapping": {
+    "amends": [
+      "053-plan-answers-the-whole-question"
+    ],
+    "dependsOn": [
+      "053-plan-answers-the-whole-question",
+      "102-a-ready-spec-carries-its-status"
+    ],
+    "implementingPaths": [
+      {
+        "path": "crates/spec-spine-cli/src/cmd_registry.rs",
+        "source": "spec-edge"
+      },
+      {
+        "path": "crates/spec-spine-cli/tests/plan_status.rs",
+        "source": "multiple"
+      }
+    ],
+    "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-cli/tests/plan_status.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/plan_status.rs"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-cli/src/cmd_registry.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/cmd_registry.rs"
+        }
+      }
+    ],
+    "specId": "240-a-draft-is-marked-in-the-plan",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "d327ff704fe200a93fe39e4f9f41979c05b63d0a34cfd531da4b58016028ebd3"
+}
