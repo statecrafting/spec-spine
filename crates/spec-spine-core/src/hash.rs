@@ -27,7 +27,15 @@ pub fn content_hash(mut pieces: Vec<(String, String)>) -> String {
         hasher.update([0u8]);
         hasher.update(normalize(content).as_bytes());
     }
-    let digest = hasher.finalize();
+    hex(&hasher.finalize())
+}
+
+/// SHA-256 (lowercase hex) over bytes as they are, for a file that is not text.
+pub fn bytes_hash(bytes: &[u8]) -> String {
+    hex(&Sha256::digest(bytes))
+}
+
+fn hex(digest: &[u8]) -> String {
     let mut hex = String::with_capacity(digest.len() * 2);
     for byte in digest {
         let _ = write!(hex, "{byte:02x}");

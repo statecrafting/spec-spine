@@ -117,9 +117,12 @@ fn holders_of(sources: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     let parsed: Vec<(&str, spec_spine_types::Frontmatter)> = sources
         .iter()
         .filter_map(|(id, raw)| {
-            spec_spine_types::parse_frontmatter(raw)
-                .ok()
-                .map(|fm| (id.as_str(), fm))
+            let mut fm = spec_spine_types::parse_frontmatter(raw).ok()?;
+            // As compile resolves it, so both readers name the same holder.
+            for target in &mut fm.amends_verification {
+                *target = crate::spec_id::resolve_spec_ref(target, sources.keys());
+            }
+            Some((id.as_str(), fm))
         })
         .collect();
     holders_from(

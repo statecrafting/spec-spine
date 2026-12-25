@@ -369,43 +369,41 @@ const INPUT_VERSION_PLACEHOLDER: &str = "<version>";
 pub fn cargo_input_projection(content: &str) -> Option<String> {
     let mut doc: toml::Value = toml::from_str(content).ok()?;
     doc.as_table()?;
-    blank_cargo_dep_versions(&mut doc);
+    blank_cargo_dep_versions(&mut doc, &mut Vec::new());
     serde_json::to_string(&toml_to_json(&doc)).ok()
 }
 
-/// Walk tables and arrays as `cargo_value_eq_except_versions` does; a table
-/// under a dependency-table key is blanked and not descended into further.
-fn blank_cargo_dep_versions(value: &mut toml::Value) {
-    match value {
-        toml::Value::Table(table) => {
-            for (key, v) in table.iter_mut() {
-                if crate::dep_only::CARGO_DEPENDENCY_TABLES.contains(&key.as_str()) {
-                    // A non-table value is kept verbatim: the waiver refuses
-                    // any change to it, and so does this (spec 192 3.2).
-                    if let toml::Value::Table(deps) = v {
-                        for (_, entry) in deps.iter_mut() {
-                            match entry {
-                                toml::Value::String(req) => {
+/// Walk tables as `cargo_value_eq_except_versions` does; a table under a
+/// dependency-table key, where cargo reads one, is blanked and not descended into further.
+fn blank_cargo_dep_versions(value: &mut toml::Value, at: &mut Vec<String>) {
+    if let toml::Value::Table(table) = value {
+        for (key, v) in table.iter_mut() {
+            if crate::dep_only::holds_dependency_tables(at)
+                && crate::dep_only::CARGO_DEPENDENCY_TABLES.contains(&key.as_str())
+            {
+                // A non-table value is kept verbatim: the waiver refuses
+                // any change to it, and so does this (spec 192 3.2).
+                if let toml::Value::Table(deps) = v {
+                    for (_, entry) in deps.iter_mut() {
+                        match entry {
+                            toml::Value::String(req) => {
+                                *req = INPUT_VERSION_PLACEHOLDER.to_string();
+                            }
+                            toml::Value::Table(fields) => {
+                                if let Some(toml::Value::String(req)) = fields.get_mut("version") {
                                     *req = INPUT_VERSION_PLACEHOLDER.to_string();
                                 }
-                                toml::Value::Table(fields) => {
-                                    if let Some(toml::Value::String(req)) =
-                                        fields.get_mut("version")
-                                    {
-                                        *req = INPUT_VERSION_PLACEHOLDER.to_string();
-                                    }
-                                }
-                                _ => {}
                             }
+                            _ => {}
                         }
                     }
-                } else {
-                    blank_cargo_dep_versions(v);
                 }
+            } else {
+                at.push(key.clone());
+                blank_cargo_dep_versions(v, at);
+                at.pop();
             }
         }
-        toml::Value::Array(items) => items.iter_mut().for_each(blank_cargo_dep_versions),
-        _ => {}
     }
 }
 

@@ -78,27 +78,37 @@ pub fn global_input_pieces(cfg: &Config, repo_root: &Path) -> Vec<(String, Strin
             if cfg.layout.is_state_path(&rel) {
                 continue;
             }
-            if let Ok(content) = fs::read_to_string(&file) {
-                // Spec 060 3.1: a workflow folds as its governance projection,
-                // not as raw bytes, so a one-character action-ref bump leaves
-                // the ledger fresh and the bot that made it is not walled.
-                // Unparseable falls back to raw bytes, as the npm and cargo
-                // projections do.
-                // Spec 192 3.1: a hashed Cargo.toml or package.json folds as
-                // its input projection, which blanks exactly the dependency
-                // versions the coupling waiver forgives, so a bot's version
-                // bump leaves the inputs record fresh as well.
-                let piece = if crate::dep_only::is_workflow_yaml(&rel) {
-                    crate::manifest::workflow_hash_projection(&content).unwrap_or(content)
-                } else if crate::dep_only::is_cargo_toml(&rel) {
-                    crate::manifest::cargo_input_projection(&content).unwrap_or(content)
-                } else if crate::dep_only::is_package_json(&rel) {
-                    crate::manifest::npm_input_projection(&content).unwrap_or(content)
-                } else {
-                    content
-                };
-                pieces.push((rel, piece));
-            }
+            let Ok(bytes) = fs::read(&file) else {
+                continue;
+            };
+            let content = match String::from_utf8(bytes) {
+                Ok(text) => text,
+                // Not text, so no projection and no newline rule applies: the
+                // digest of the bytes stands for the file.
+                Err(e) => {
+                    pieces.push((rel, format!("sha256:{}", hash::bytes_hash(e.as_bytes()))));
+                    continue;
+                }
+            };
+            // Spec 060 3.1: a workflow folds as its governance projection,
+            // not as raw bytes, so a one-character action-ref bump leaves
+            // the ledger fresh and the bot that made it is not walled.
+            // Unparseable falls back to raw bytes, as the npm and cargo
+            // projections do.
+            // Spec 192 3.1: a hashed Cargo.toml or package.json folds as
+            // its input projection, which blanks exactly the dependency
+            // versions the coupling waiver forgives, so a bot's version
+            // bump leaves the inputs record fresh as well.
+            let piece = if crate::dep_only::is_workflow_yaml(&rel) {
+                crate::manifest::workflow_hash_projection(&content).unwrap_or(content)
+            } else if crate::dep_only::is_cargo_toml(&rel) {
+                crate::manifest::cargo_input_projection(&content).unwrap_or(content)
+            } else if crate::dep_only::is_package_json(&rel) {
+                crate::manifest::npm_input_projection(&content).unwrap_or(content)
+            } else {
+                content
+            };
+            pieces.push((rel, piece));
         }
     }
     pieces.sort_by(|a, b| a.0.cmp(&b.0));

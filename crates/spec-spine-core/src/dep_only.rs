@@ -185,9 +185,9 @@ pub fn is_cargo_toml(path: &str) -> bool {
 
 /// True iff `base` and `head` parse as TOML documents equal everywhere except
 /// the **version specifiers of existing dependencies**. A dependency table is
-/// recognized by key name ([`CARGO_DEPENDENCY_TABLES`]) at any depth, so this
-/// covers top-level `[dependencies]`, `[workspace.dependencies]`, and
-/// `[target.<cfg>.dependencies]` alike. Inside a dependency table the package
+/// recognized by key name ([`CARGO_DEPENDENCY_TABLES`]) where cargo reads one:
+/// top-level `[dependencies]`, `[workspace.dependencies]`, and
+/// `[target.<cfg>.dependencies]`. Inside a dependency table the package
 /// key sets must match; each entry is either a bare version string on both
 /// sides (which may differ) or a table on both sides with an identical field
 /// set where only `version` may differ (both sides strings). Any add/remove of
@@ -209,14 +209,30 @@ pub fn cargo_dependency_only_change(base: &str, head: &str) -> bool {
     ) {
         return false; // a Cargo.toml is a table document
     }
-    cargo_value_eq_except_versions(&base, &head)
+    cargo_value_eq_except_versions(&base, &head, &mut Vec::new())
+}
+
+/// True where cargo reads a dependency table: the top level, `[workspace]` and
+/// `[target.<cfg>]`. A table of that name anywhere else is some tool's setting.
+pub(crate) fn holds_dependency_tables(at: &[String]) -> bool {
+    match at {
+        [] => true,
+        [one] => one == "workspace",
+        [first, _cfg] => first == "target",
+        _ => false,
+    }
 }
 
 /// Structural equality over two TOML values, treating any table entry whose
-/// key is a [`CARGO_DEPENDENCY_TABLES`] name as a dependency table (compared by
+/// key is a [`CARGO_DEPENDENCY_TABLES`] name, in a place cargo reads one (`at` is
+/// the path of the table), as a dependency table (compared by
 /// [`cargo_dep_table_versions_only`]) rather than requiring exact equality.
-fn cargo_value_eq_except_versions(base: &toml::Value, head: &toml::Value) -> bool {
-    use toml::Value::{Array, Table};
+fn cargo_value_eq_except_versions(
+    base: &toml::Value,
+    head: &toml::Value,
+    at: &mut Vec<String>,
+) -> bool {
+    use toml::Value::Table;
     match (base, head) {
         (Table(b), Table(h)) => {
             if b.len() != h.len() {
@@ -226,24 +242,23 @@ fn cargo_value_eq_except_versions(base: &toml::Value, head: &toml::Value) -> boo
                 let Some(hv) = h.get(key) else {
                     return false;
                 };
-                if CARGO_DEPENDENCY_TABLES.contains(&key.as_str()) {
+                if holds_dependency_tables(at) && CARGO_DEPENDENCY_TABLES.contains(&key.as_str()) {
                     let (Table(bt), Table(ht)) = (bv, hv) else {
                         return false;
                     };
                     if !cargo_dep_table_versions_only(bt, ht) {
                         return false;
                     }
-                } else if !cargo_value_eq_except_versions(bv, hv) {
-                    return false;
+                } else {
+                    at.push(key.clone());
+                    let same = cargo_value_eq_except_versions(bv, hv, at);
+                    at.pop();
+                    if !same {
+                        return false;
+                    }
                 }
             }
             true
-        }
-        (Array(b), Array(h)) => {
-            b.len() == h.len()
-                && b.iter()
-                    .zip(h)
-                    .all(|(bv, hv)| cargo_value_eq_except_versions(bv, hv))
         }
         (b, h) => b == h,
     }
@@ -1489,6 +1504,9 @@ base64 = "0.22.0"
 [target.'cfg(unix)'.dependencies]
 libc = { version = "0.2.150", default-features = false }
 
+[package.metadata.tool.dependencies]
+setting = "on"
+
 [profile.release]
 lto = true
 "#;
@@ -1510,6 +1528,11 @@ lto = true
                 "a target table version bump",
                 CARGO_BASE.replace("0.2.150", "0.2.151"),
                 true,
+            ),
+            (
+                "a tool's own table named dependencies",
+                CARGO_BASE.replace("\"on\"", "\"off\""),
+                false,
             ),
             (
                 "a reformat",
@@ -1670,7 +1693,7 @@ lto = true
     #[test]
     fn a_non_table_dependency_key_is_refused_by_both() {
         use crate::manifest::{cargo_input_projection, npm_input_projection};
-        let cargo = "[package]\nname = \"a\"\ndependencies = \"x\"\n";
+        let cargo = "dependencies = \"x\"\n\n[package]\nname = \"a\"\n";
         let cargo_edit = cargo.replace("\"x\"", "\"y\"");
         assert!(!cargo_dependency_only_change(cargo, cargo));
         assert!(!cargo_dependency_only_change(cargo, &cargo_edit));

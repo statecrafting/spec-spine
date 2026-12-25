@@ -1,0 +1,137 @@
+{
+  "record": {
+    "amends": [
+      "005-coupling-gate"
+    ],
+    "amendsSections": [
+      "3.2"
+    ],
+    "created": "2026-12-25",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "005-coupling-gate",
+      "142-a-relocation-is-proven"
+    ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/judged_changes.rs"
+      }
+    ],
+    "extends": [
+      {
+        "nature": "corrective",
+        "spec": "005-coupling-gate",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/couple.rs"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "005-coupling-gate",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/cmd_couple.rs"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "005-coupling-gate",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/dep_only.rs"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "004-codebase-index",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/manifest.rs"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "001-compile-registry",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/hash.rs"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "022-index-sharding",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/shard.rs"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "004-codebase-index",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/index.rs"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "001-compile-registry",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/compile.rs"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "043-verify-declared-acceptance",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/verify.rs"
+        }
+      }
+    ],
+    "id": "246-the-gate-judges-what-changed",
+    "implementation": "complete",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "risk": "high",
+    "sectionDigests": {
+      "1-purpose": "9d3d25262c7cefbdc55313ea6e1015a2e833288dfcd6425ae714dfd2b18d093e",
+      "2-territory": "14a69ce532efac3d37aa5a1a37ce52dacb0167a08b5964a3820cbd99aa410a3a",
+      "246-the-gate-judges-what-changed": "9ca0a14f630926353bf236569995e3afe76d4e39479e7a7e6377756e5973db24",
+      "3-1-a-section-or-symbol-claim-owns-its-lines": "72ba939e8f4b95f94912b0761c7d6b44479f07bf569a800955d49b36fddfebe0",
+      "3-2-the-dependency-waiver-reads-what-is-judged": "ab6d23ac70668ad7c172e6369714435bacf3d266636af3ba098f116840ada62a",
+      "3-3-a-dependency-table-is-one-cargo-reads": "a7d6284f0ad2a6ef3c31af24bcef9771c48323e73c55d7055003e295d55f8cc8",
+      "3-4-a-hashed-input-that-is-not-text-is-hashed": "e0d041f2ae1838f363175fe089628ba978fe41171ade46ceecc59a956014d986",
+      "3-5-a-unit-handed-over-twice-has-one-owner": "c4414850c5176004493e6c873369a027d78b20a2723aea48704d39249cfab44c",
+      "3-6-a-short-id-in-an-amendment-is-resolved": "f4c036a26887d82402447a2b863a78f1a3e63e3f1bbaea7b35c21f2ba07eb7c1",
+      "3-behavior": "29e5c8808acc35c3f9813d6151a34936fe5807ca1ed9cb824de619efc0f0cb51",
+      "4-out-of-scope": "669eb6bef5e4e6aa945773e914b8230b4803ad7805f7f91363ddcdf11987783b",
+      "5-decisions": "3c7c9b94f09814753cce2ccf7c233a105df41bdbe64b5bfad862968c4c163d4b",
+      "verification": "e68e441902594d20c64f78590fea9d3f6d42d57ad50e206be45b36077f5169fa"
+    },
+    "sectionHeadings": [
+      "246: The gate judges what changed",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 A section or symbol claim owns its lines",
+      "3.2 The dependency waiver reads what is judged",
+      "3.3 A dependency table is one cargo reads",
+      "3.4 A hashed input that is not text is hashed",
+      "3.5 A unit handed over twice has one owner",
+      "3.6 A short id in an amendment is resolved",
+      "4. Out of scope",
+      "5. Decisions",
+      "Verification"
+    ],
+    "specPath": "specs/246-the-gate-judges-what-changed/spec.md",
+    "status": "draft",
+    "summary": "States what the coupling gate, the index and `verify` read when they judge a change: the lines a section claims, the tree under judgment, the dependency tables cargo reads, the bytes of a hashed file, the last owner of a unit handed over, and the spec a short id names. Amends 005 section 3.2 by one sentence.\n",
+    "title": "The gate judges what changed"
+  },
+  "shardHash": "a6de24e92783f05804aea616a2e6631315737e54ab6f27e5fcb3dda9241f097b",
+  "specVersion": "1.11.0"
+}

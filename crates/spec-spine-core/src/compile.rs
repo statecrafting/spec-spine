@@ -188,6 +188,11 @@ pub fn compile(cfg: &Config, repo_root: &Path) -> Result<CompileOutcome, Error> 
         if let Some(by) = p.fm.superseded_by.as_mut() {
             *by = resolve_spec_ref(by, &all_ids);
         }
+        // An amended spec too (spec 246 3.6): `amends_verification` decides
+        // which acceptance runs.
+        for id in p.fm.amends.iter_mut().chain(&mut p.fm.amends_verification) {
+            *id = resolve_spec_ref(id, &all_ids);
+        }
         // The predecessor named by a `supersedes` item may use a short id too
         // (spec 018), so the gate's predecessor→superseder transfer keys match.
         for item in &mut p.fm.supersedes {
