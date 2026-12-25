@@ -1,0 +1,58 @@
+{
+  "record": {
+    "created": "2026-12-25",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "035-registry-plan-ready-set",
+      "037-amendment-authoring",
+      "056-the-contract-records-the-lifecycle-table"
+    ],
+    "extends": [
+      {
+        "nature": "additive",
+        "spec": "056-the-contract-records-the-lifecycle-table",
+        "unit": {
+          "kind": "file",
+          "path": "standards/spec/contract.md"
+        }
+      }
+    ],
+    "id": "237-an-unbuilt-amendment-reopens-a-spec",
+    "implementation": "complete",
+    "kind": "governance",
+    "owner": "The spec-spine Authors",
+    "risk": "low",
+    "sectionDigests": {
+      "1-purpose": "bbf2b318d17e545d0afe12b940d3d7fb2cef68331b2e328a9d74f8a597fc458a",
+      "2-territory": "017eee8dd636cac83db5394c0109dbbc3a0497c7f63613dc284f3c415685accd",
+      "237-an-unbuilt-amendment-made-in-place-reopens-a-complete-spec": "62cb5f09acb06a0ae381a36d0c4a2ab743568ac195fc1bcd08e0824b97b40334",
+      "3-1-an-in-place-amendment-that-is-not-built-reopens-the-spec": "194a4c3b74301ea031d86fd1d6f363d666f53e912b6a8b109c24684bf28a93d9",
+      "3-2-a-separate-amending-spec-does-not-reopen-the-amended-one": "8684f48db3040ea88ad7566eec085c0baea5e17efa769ed3c1d64845cc042dfc",
+      "3-3-dependents-wait-for-the-build": "2d7b515bb2f085e97ea5009afcc872bfd3dbfa507abc825ce67db81cb8c6474c",
+      "3-4-the-contract-states-it": "14d275055234b801060d1b4363d6f81588a060d1930e5d54538d49b80a75089e",
+      "3-behavior": "1e9d93eb3aa91cb2332987ea7a1368e3f5f2c212adfc8bde716abfd067f96334",
+      "4-out-of-scope": "9eb0ffa721126d8547ff1c827595abf7c6bcf14f159d87efdcc921952f3d4c77",
+      "5-decisions": "72808db2735ffed7c70174b4aa6862e375e026dc8356b6b5b9c5b61e94e82d21",
+      "verification": "107f4c688fa4130e1a6844c46c0199b134a175106944179464cbd2aa0ee18a74"
+    },
+    "sectionHeadings": [
+      "237: An unbuilt amendment made in place reopens a complete spec",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 An in-place amendment that is not built reopens the spec",
+      "3.2 A separate amending spec does not reopen the amended one",
+      "3.3 Dependents wait for the build",
+      "3.4 The contract states it",
+      "4. Out of scope",
+      "5. Decisions",
+      "Verification"
+    ],
+    "specPath": "specs/237-an-unbuilt-amendment-reopens-a-spec/spec.md",
+    "status": "draft",
+    "summary": "A spec says `implementation: complete` when what it requires is built. When its own text gains a requirement that is not built, that statement is false until the build lands, and nothing said what to do. The contract now says it: the same change moves the spec back to `in-progress`, and specs that depend on it wait. An amendment made by a separate spec does not reopen the amended one, because the amending spec carries its own state.\n",
+    "title": "An unbuilt amendment made in place reopens a complete spec"
+  },
+  "shardHash": "b5c1bd6805035b7abb7b7200f00aace390883419e1e6958107e9ea93fde33649",
+  "specVersion": "1.11.0"
+}
