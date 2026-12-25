@@ -380,6 +380,12 @@ again, against the managed files:
 Not restored: comparing `AGENTS.md` with CI flag by flag, because `AGENTS.md` now
 names the gate's modes and no flags.
 
+**D-10 (2026-12-25): the install command in the documents is spec 006's.** This
+spec claims `README.md` and `docs/adoption-guide.md` and is silent on the
+installer command they show. Spec 006 D-1 changed that command, so that a failed
+fetch of `install.sh` stops with a non-zero exit. Nothing this spec requires of
+either document changes.
+
 ## Verification
 
 > **Superseded acceptance (2026-09-29).** This block no longer runs.

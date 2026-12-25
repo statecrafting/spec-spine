@@ -183,6 +183,20 @@ The runbook step lives in `docs/releasing.md`.
   set; those hosts use `cargo install` (§3.4). Adding a triple is an additive
   change to the §3.2 map and the release matrix together.
 
+## Resolved decisions
+
+**D-1 (2026-12-25, a failed download is tried again).** The text says what
+`install.sh` downloads and not what it does when a download fails. A consumer's
+CI job failed on one 503 from GitHub. `install.sh` now makes up to four
+attempts at each of its three downloads (the latest-release lookup, the archive
+and the checksum), pausing 2, 4 and 8 seconds, then exits 1 with nothing
+installed. The loop retries any failed download, so a tag that does not exist is
+refused about 14 seconds later than before; telling a 404 from a 503 would need
+different code for `curl` and `wget`. The documented command saves the script
+to a file, pins a release tag and uses `curl --retry`, because
+`curl ... | sh` runs an empty script, and exits 0, when the fetch fails.
+`crates/spec-spine-cli/tests/installer_retries.rs` checks both.
+
 ## Release log
 
 - **0.3.0 (2026-06-12).** Grammar-completion release: specs 016 (the reserved

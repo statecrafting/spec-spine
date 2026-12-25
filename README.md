@@ -30,7 +30,10 @@ contents)`**: same inputs, byte-identical output, on every platform.
 ```sh
 cargo install spec-spine-cli                                           # from crates.io
 # or, no Rust toolchain:
-curl -fsSL https://raw.githubusercontent.com/statecrafting/spec-spine/main/install.sh | sh
+V=vX.Y.Z   # a published release tag
+curl -fsSL --retry 5 --retry-delay 2 -o spec-spine-install.sh \
+  "https://raw.githubusercontent.com/statecrafting/spec-spine/$V/install.sh" &&
+  SPEC_SPINE_VERSION="$V" sh spec-spine-install.sh
 # or, in a TS/JS repo (prebuilt binary, no Rust toolchain):
 npm i -D spec-spine
 # or, in a Python repo (prebuilt wheel, no Rust toolchain):

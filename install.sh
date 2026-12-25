@@ -1,5 +1,11 @@
 #!/bin/sh
-# spec-spine installer: curl -fsSL https://raw.githubusercontent.com/statecrafting/spec-spine/main/install.sh | sh
+# spec-spine installer. Pin a release tag and save the script before running it,
+# so a failed fetch stops there and runs nothing:
+#
+#   V=vX.Y.Z   # a published release tag
+#   curl -fsSL --retry 5 --retry-delay 2 -o spec-spine-install.sh \
+#     "https://raw.githubusercontent.com/statecrafting/spec-spine/$V/install.sh" &&
+#     SPEC_SPINE_VERSION="$V" sh spec-spine-install.sh
 #
 # Detects your platform/arch, downloads the matching release archive and its
 # .sha256 sidecar from GitHub Releases, verifies the checksum, and drops the
@@ -29,13 +35,23 @@ have() { command -v "$1" >/dev/null 2>&1; }
 # --- pick a downloader -------------------------------------------------------
 if have curl; then
   dl()      { curl -fsSL "$1" -o "$2"; }
-  dl_stdout(){ curl -fsSL "$1"; }
 elif have wget; then
   dl()      { wget -qO "$2" "$1"; }
-  dl_stdout(){ wget -qO - "$1"; }
 else
   die "need curl or wget on PATH"
 fi
+
+# fetch <url> <file>: download, trying four times in all with a growing pause.
+# The loop is here and not in curl's --retry so that wget behaves the same.
+fetch() {
+  wait_s=2
+  while ! dl "$1" "$2"; do
+    [ "$wait_s" -le 8 ] || return 1
+    say "download failed, trying again in ${wait_s}s: $1"
+    sleep "$wait_s"
+    wait_s=$((wait_s * 2))
+  done
+}
 
 # --- detect platform / arch --------------------------------------------------
 os="$(uname -s)"
@@ -61,12 +77,16 @@ case "$arch" in
 esac
 triple="${cpu}-${plat}"
 
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/spec-spine.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT INT TERM
+
 # --- resolve version ---------------------------------------------------------
 tag="${SPEC_SPINE_VERSION:-latest}"
 if [ "$tag" = "latest" ]; then
   say "resolving latest release…"
-  tag="$(dl_stdout "https://api.github.com/repos/${REPO}/releases/latest" \
-        | grep -m1 '"tag_name"' \
+  fetch "https://api.github.com/repos/${REPO}/releases/latest" "${tmp}/latest.json" \
+    || die "could not reach the releases API (set SPEC_SPINE_VERSION to skip it)"
+  tag="$(grep -m1 '"tag_name"' "${tmp}/latest.json" \
         | sed -E 's/.*"tag_name"[ ]*:[ ]*"([^"]+)".*/\1/')"
   [ -n "$tag" ] || die "could not resolve the latest release tag (set SPEC_SPINE_VERSION)"
 fi
@@ -76,12 +96,9 @@ base_url="https://github.com/${REPO}/releases/download/${tag}"
 say "installing ${BIN} ${tag} for ${triple}"
 
 # --- download archive + checksum ---------------------------------------------
-tmp="$(mktemp -d "${TMPDIR:-/tmp}/spec-spine.XXXXXX")"
-trap 'rm -rf "$tmp"' EXIT INT TERM
-
-dl "${base_url}/${archive}"         "${tmp}/${archive}" \
+fetch "${base_url}/${archive}"         "${tmp}/${archive}" \
   || die "download failed: ${base_url}/${archive}"
-dl "${base_url}/${archive}.sha256"  "${tmp}/${archive}.sha256" \
+fetch "${base_url}/${archive}.sha256"  "${tmp}/${archive}.sha256" \
   || die "checksum download failed: ${base_url}/${archive}.sha256"
 
 # --- verify checksum ---------------------------------------------------------

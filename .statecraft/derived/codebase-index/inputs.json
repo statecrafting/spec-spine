@@ -118,7 +118,7 @@
       "contentHash": "12bf1373a48a515817a961daa14994ad74479a23772c75ddd157937cacddf15e"
     },
     "README.md": {
-      "contentHash": "315209b7afee8841ea7440f5900e2e48722064faa7b295f48de2db54e1cf3099"
+      "contentHash": "af1c9dd30b5f1416273aa8666ad9d275cc633fecf1159523481f4d7b25422cb4"
     },
     "crates/spec-spine-types/schemas/affected.schema.json": {
       "contentHash": "6bb433ce87647908831488436e29fc78e290dda3e739a15288d027a46c13a05a"
@@ -172,7 +172,7 @@
       "contentHash": "d6062bf3cf97e9b8d5b01b6c47fddc4805c794b5c549bea63ccbcac3699675ef"
     },
     "docs/adoption-guide.md": {
-      "contentHash": "9529eaebd687bed492660e37bb2958efb43c90194248fd78a8dcaf414cad8284"
+      "contentHash": "77a1d35cae2a331395a61f9e97e174be1d7f28c50004d6135045f5c809468368"
     },
     "docs/api.md": {
       "contentHash": "4631e29990313acfe1225157cfdbabd5098b9dff4cd8f29488c13d7ef22cfa37"
@@ -202,7 +202,7 @@
       "contentHash": "6b2c5bf0ae589f1b7238cb650a1760abdd1775a4496f7f1417076bdd86262489"
     },
     "install.sh": {
-      "contentHash": "2050378e58698df5f1c0b3487b724b8a7dc2f703d43c04d0cce904e128d43203"
+      "contentHash": "ecc12dc953704adcfdf5cdc184d72ac9a9ff58fed1ee23c88a36617552520a56"
     },
     "py/scripts/generate_wheels.py": {
       "contentHash": "402cb8e90619141b3fb8fdb7fcd4c33d0e0dc6c022d332c39c08e86db683a3c4"
