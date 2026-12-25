@@ -76,10 +76,11 @@ refuse on either side.
 ### 3.3 A vet exemption's version (amends 214 3.3)
 
 Both sides MUST be `X.Y.Z`, optionally followed by build metadata (`+spec-1.1.0`).
-The metadata is not compared, so a change to it alone refuses. A revision
-(`1.2.3@git:...`) refuses.
+A revision (`1.2.3@git:...`) refuses.
 
-Every exemption that moved MUST move forward. Entries are still matched by position
+An exemption has moved when its version string differs in any way, and every one
+that moved MUST have a higher `X.Y.Z`, so a change to the build metadata alone is a
+move that is not forward, and refuses. Entries are still matched by position
 (214 3.3), so when a crate has several exemptions and an upgrade reorders them, the
 change refuses.
 
@@ -120,6 +121,9 @@ A repository gets the narrower rule with the engine release that carries this sp
 Until it moves its pin, 0.33.0 judges it as 214 says. The change that moves the pin to
 that release is itself judged by the new rule, and it is a forward move.
 
+A repository with `auto_waive_dependency_only` off, which is the default, is not
+affected: no pin move clears there today, and none will.
+
 ## 5. Out of scope
 
 - Whether a higher version is good. Tests, `cargo vet` and review answer that.
@@ -143,6 +147,8 @@ published. Compilers and this engine do not.
 ## Verification
 
 ```verify:cli
+# The test harness takes several names after `--exact` and matches each exactly;
+# specs 136 to 139 and 142 to 144 use the same form.
 # 3.1 to 3.4: forward clears, everything else refuses, per file.
 sh -c 'cargo test -p spec-spine-core --locked --lib -- --exact dep_only::tests::toolchain_channel_clears_only_forward dep_only::tests::engine_pin_clears_only_forward dep_only::tests::vet_exemption_clears_only_forward 2>&1 | grep -q "test result: ok. 3 passed; 0 failed"'
 # 3.6: end to end through the gate.
