@@ -170,7 +170,9 @@ resolved directory claim covers it at the base.
 
 ## 2. Territory
 
-The build added no file. It changed:
+This spec claims one file itself,
+`crates/spec-spine-cli/tests/planned_near_cases.rs`, added on 2026-12-25 to test
+near cases of sections 3.2 and 3.3. The build changed:
 
 - `crates/spec-spine-core/src/delta.rs`, `crates/spec-spine-types/src/delta.rs`
   and `crates/spec-spine-cli/src/cmd_delta.rs` (071's): the two rules, the

@@ -126,7 +126,9 @@ people, and one of them is not addressed by running a command.
 
 ## 2. Territory
 
-The build added no file. It changed six existing units, each already owned:
+This spec claims one file itself, `crates/spec-spine-cli/tests/capped_claims.rs`,
+added on 2026-12-25 to test the cap in section 3.3. The build changed six
+existing units, each already owned:
 
 | Unit | Owner | This spec |
 |---|---|---|
