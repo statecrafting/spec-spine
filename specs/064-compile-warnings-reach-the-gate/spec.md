@@ -14,6 +14,8 @@ depends_on:
   - "034-machine-readable-verdicts"
   - "044-index-diagnostics-reach-a-gate"
   - "062-one-name-one-freshness-verb"
+establishes:
+  - "crates/spec-spine-cli/tests/warning_forms.rs"
 extends:
   # 3.2 the flag, the severity gate that reads it, and the facade.
   # `warning_count()` lands on `CompileOutcome` so the CLI, the facade and
