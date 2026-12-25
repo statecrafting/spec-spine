@@ -76,7 +76,7 @@
       "contentHash": "d8039da8259f968b17c8db5f1c993ed54e87e3d9b7e59a0381de84d0d389fa8f"
     },
     ".github/workflows/release.yml": {
-      "contentHash": "e6410606819f198f42d5c9582f279d77e886cf41ef902a2dbcc16db995a15697"
+      "contentHash": "97f3a04b2e9cff4a9e9423a72308a1fcb0e60c6762ae9e8775a9f680be520caa"
     },
     ".github/workflows/scorecard.yml": {
       "contentHash": "45d59ae9eea98dfbf226d94499cf7d9efd4f01679d81e68cb221953a7751322f"
@@ -190,7 +190,7 @@
       "contentHash": "68654c2933b9c34bc01673f53205f93028da4f789597e5675791662076118192"
     },
     "docs/releasing.md": {
-      "contentHash": "dd4aef87529aa4197c8e0e5d39a1573de071c0fae8eba4b6bf0be0f225b82c5c"
+      "contentHash": "37b06b7abd8f1644fbc855eff0adfcabbc205ce74882c09b7a050e94b306d73c"
     },
     "docs/schema-versioning.md": {
       "contentHash": "0146858132f2b862eae7835a0aff9fedf0ac225806dec6f6b4f92c25db759b28"

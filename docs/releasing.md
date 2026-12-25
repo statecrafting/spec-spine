@@ -232,19 +232,26 @@ packages are never committed.
 The job publishes every package with **npm provenance** (`--provenance`) and is
 **idempotent**: a version already live is skipped only when it carries a
 provenance attestation; one without it fails the run and is never republished
-(spec 209). It authenticates through **npm trusted publishing** (OIDC) first
-and falls back to the `NPM_TOKEN` secret only when npm refuses the exchange
-(npm/cli#9969); with neither it fails. **First-time human setup (once):**
+(spec 209). It authenticates through **npm trusted publishing** (OIDC) only;
+there is no stored token to fall back to (spec 238). **First-time human setup
+(once):**
 
 ```sh
 # 1. Create the @spec-spine org on npm (Settings -> Add Organization), so the
 #    scoped platform packages @spec-spine/cli-* can be published.
 # 2. For spec-spine and each @spec-spine/cli-* package: Settings -> Trusted
 #    Publisher -> GitHub Actions: statecrafting/spec-spine, workflow
-#    release.yml, environment npm-publish.
-# 3. Fallback while npm/cli#9969 is open: a granular access token with publish
-#    rights to spec-spine and the @spec-spine scope, as the secret NPM_TOKEN.
+#    release.yml, environment npm-publish, `npm publish` allowed. npm checks
+#    nothing when you save, and a new publisher expires unless a publish
+#    succeeds through it within two days, so set it up just before a release.
 ```
+
+If npm refuses a package, the job stops there with `ENEEDAUTH` or `E403`; the
+packages before it stay published and the other registries are not affected.
+Correct that package's trusted publisher, then run
+`gh run rerun <run-id> --failed`: the packages already live with provenance are
+skipped. A rerun uses the workflow at the tag, so a token added to the workflow
+later cannot rescue a release that is already tagged.
 
 crates.io follows the same rule: `publish-crates` runs in the `crates-publish`
 Environment and exchanges its OIDC token through
@@ -287,8 +294,7 @@ archives at publish time; binaries, wheels, and the sdist are never committed.
 The job is **idempotent** (`skip-existing: true` makes re-running a tag skip
 artifacts already on PyPI) and **gated on the repository variable
 `PYPI_TRUSTED_PUBLISHING`** (a variable, not a secret: Trusted Publishing has no
-token to detect). Absent or not `'true'`, the job is a clean no-op, the same
-posture as `NPM_TOKEN`. **First-time human setup (once):**
+token to detect). Absent or not `'true'`, the job is a clean no-op. **First-time human setup (once):**
 
 ```sh
 # 1. On PyPI, register this repo as a Trusted Publisher for the `spec-spine`
