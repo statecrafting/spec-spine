@@ -70,12 +70,12 @@
     "sectionDigests": {
       "1-purpose": "1c3a506168e771a0832d373bd039ab147ee50057f7d52bd6fe759cd176b38d4d",
       "2-territory": "4f5bc410a201619b5ebf68d12de4d900e49bb24741e8e0fc991831afdb747de4",
-      "241-a-stale-verdict-names-the-unfinished-merge-behind-it": "300576de3a0b29361df2ee29f60540d4e0f6726df746bda447fd1f2e4112455b",
+      "241-a-stale-verdict-names-the-unfinished-merge-behind-it": "93ce423ad8aac867a9686857f3c54efb7c428ad086e7b5c7a1985b2104b695e2",
       "3-1-the-freshness-reads-name-the-cause": "e1ae942d3b028961b3dba4ae28b185769ea386f3518caf62f00f8463719480ce",
       "3-2-the-documentation-covers-the-verb": "81fba36a8baeef3306ccfdb621df7eb3b72b6ad5c7611af242bc8cec07128ad5",
       "3-behavior": "1616502895312849594d0a4b44334c257ee8bdb63874130ac613e48aa55fe103",
       "4-out-of-scope": "fe20e85c672e0f7fe4a0bea0d2fc89b6cd1f66c3c69adf83509f1184abfe0a3f",
-      "5-resolved-decisions": "d75f72e7dfdf4d66a80ee00ac812fcd6479b18261f353f399b500de8338a2e5e",
+      "5-resolved-decisions": "df9b6292536d486e3dff39d73f6f927936d928a511172f9678ecf160d6449fbe",
       "verification": "7eee6faf95c29c9f1c6e6c711f1ec1619a167b33c11ba777cdf65066fc076115"
     },
     "sectionHeadings": [
@@ -90,10 +90,10 @@
       "Verification"
     ],
     "specPath": "specs/241-a-stale-verdict-names-the-unfinished-merge/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "`resolve-derived` has settled shard conflicts since 0.32.0, and nothing tells anyone. Two adopter sessions resolved the same conflicts by hand every day and asked for the verb that already existed. The freshness reads now say when a stale tree is an unfinished merge and name the verb, and the documentation covers it. No verdict, exit code or document shape changes.\n",
     "title": "A stale verdict names the unfinished merge behind it"
   },
-  "shardHash": "7c2307b2578f4979a762ce83629541e0abf090c8afc21309b1ce17f8e5d50abf",
+  "shardHash": "0ba304ea7bad10c40dcb6af5c590c575ff539baee869cd69e74161df840acd87",
   "specVersion": "1.11.0"
 }

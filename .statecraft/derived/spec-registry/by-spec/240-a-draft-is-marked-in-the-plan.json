@@ -33,12 +33,12 @@
     "sectionDigests": {
       "1-purpose": "607aa3c14288f7a09bc0a79a3c2ce4fa5366a70545a0f80229b76af1639d9c21",
       "2-territory": "22e982269546490809b5e93563ede74dc967061535fe1309c4665d878bda7f74",
-      "240-a-draft-is-marked-in-the-plan": "38ec817a9661a7eecd96b44ec464b8867046197ab86b23cb672d56b98518a799",
+      "240-a-draft-is-marked-in-the-plan": "a79acb9e433ab27bc8c5d5b743bc1a49ff81494981f985e1f5a1b237c4082711",
       "3-1-the-text-form-marks-a-draft-amends-053-3-1-and-3-2": "582e337adcfdfd0c9fec1caeae170af4c537503ad089517e0c41b6b5713f66ec",
       "3-2-what-does-not-change": "d73e953fa55cfd101073465d26513f9a1d74427b3da585510570b75b0d46cef3",
       "3-behavior": "4114b7fb222ed3fa5abbfe2efa45f0d2ed274b5589c9f35f229dfe3209f4ba98",
       "4-out-of-scope": "5aa42e6b25eb0fa89e3ff881ce3dbf5a9ab71e83e51bd477fc1d519c50d4960f",
-      "5-resolved-decisions": "d1d40dbf93bb1f9b27f10fc6abb181dcd0abeaa8fefe0a32e89f3f19abac2ea2",
+      "5-resolved-decisions": "139cd358bff2a55c52d44be5259c19e58bd0198e8d8d09dfeb371c6e33eea8cd",
       "verification": "4d2983bbb8e5b95d775a2ff799f00105fe0f5825a6ace4c77b03600f4d1cf033"
     },
     "sectionHeadings": [
@@ -53,10 +53,10 @@
       "Verification"
     ],
     "specPath": "specs/240-a-draft-is-marked-in-the-plan/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "`registry plan` offers a draft beside an approved spec, by design. Its JSON form says which is which. Its text form does not, so a person reading the list opens each spec's front matter to learn whether anyone approved it. The text form now marks a draft, in the list and in the `--next` pick. Selection, order, exit codes and the JSON form do not change.\n",
     "title": "A draft is marked in the plan"
   },
-  "shardHash": "d327ff704fe200a93fe39e4f9f41979c05b63d0a34cfd531da4b58016028ebd3",
+  "shardHash": "338bad56b514c90f9dd19cfbce8cbc762978acd81e8524f02dd5f6fd091549ad",
   "specVersion": "1.11.0"
 }

@@ -1,7 +1,7 @@
 ---
 id: "240-a-draft-is-marked-in-the-plan"
 title: "A draft is marked in the plan"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-25"
 implementation: complete
@@ -80,6 +80,13 @@ nothing, as 102 3.1 requires of the JSON member.
 **D-1 (2026-12-25): the exception is marked, not the rule.** Printing a status
 on every line would make the common case longer to say nothing, and would change
 the lines existing readers match.
+
+**2026-12-25: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 
