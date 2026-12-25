@@ -25,14 +25,14 @@
     "sectionDigests": {
       "1-purpose": "bbf2b318d17e545d0afe12b940d3d7fb2cef68331b2e328a9d74f8a597fc458a",
       "2-territory": "017eee8dd636cac83db5394c0109dbbc3a0497c7f63613dc284f3c415685accd",
-      "237-an-unbuilt-amendment-made-in-place-reopens-a-complete-spec": "5de8c7a9fd23c8aeeb955c4625a8478815ee6b57dd37b82f4ea474844d36c359",
+      "237-an-unbuilt-amendment-made-in-place-reopens-a-complete-spec": "ebc447b2fce159d1d11b1f16e5b71470d1b02d8a7993d950ef5e4b62d39dc6d6",
       "3-1-an-in-place-amendment-that-is-not-built-reopens-the-spec": "194a4c3b74301ea031d86fd1d6f363d666f53e912b6a8b109c24684bf28a93d9",
       "3-2-a-separate-amending-spec-does-not-reopen-the-amended-one": "8684f48db3040ea88ad7566eec085c0baea5e17efa769ed3c1d64845cc042dfc",
       "3-3-dependents-wait-for-the-build": "2d7b515bb2f085e97ea5009afcc872bfd3dbfa507abc825ce67db81cb8c6474c",
       "3-4-the-contract-states-it": "14d275055234b801060d1b4363d6f81588a060d1930e5d54538d49b80a75089e",
       "3-behavior": "1e9d93eb3aa91cb2332987ea7a1368e3f5f2c212adfc8bde716abfd067f96334",
       "4-out-of-scope": "9eb0ffa721126d8547ff1c827595abf7c6bcf14f159d87efdcc921952f3d4c77",
-      "5-decisions": "f119d400d2cfd290cf11234b1e8853e2e6b1f6ac4af19b42e13602a619b5a819",
+      "5-decisions": "1957859f11bfbabf07383b817e9f32a1ef272d8a82354291729aeaad57e0b7c7",
       "verification": "107f4c688fa4130e1a6844c46c0199b134a175106944179464cbd2aa0ee18a74"
     },
     "sectionHeadings": [
@@ -53,6 +53,6 @@
     "summary": "A spec says `implementation: complete` when what it requires is built. When its own text gains a requirement that is not built, that statement is false until the build lands, and nothing said what to do. The contract now says it: the same change moves the spec back to `in-progress`, and specs that depend on it wait. An amendment made by a separate spec does not reopen the amended one, because the amending spec carries its own state.\n",
     "title": "An unbuilt amendment made in place reopens a complete spec"
   },
-  "shardHash": "00777705aa0c32ff622f1e86c26803cb5f25ecaaa5c113acc8f39a5ba86ae40e",
+  "shardHash": "4452c0d0f5641db40d28dfc0f5d10d9564b618ef97d3b3a8e034ebaba2790c73",
   "specVersion": "1.11.0"
 }

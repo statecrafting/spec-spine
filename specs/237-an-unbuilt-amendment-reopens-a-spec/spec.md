@@ -99,7 +99,8 @@ keep that time short or to use a separate amending spec.
 `approved`. The flip takes effect only through the owner's approval of the
 `review-exception` environment on this pull request's run, which the gate
 enforces and which is the ratification of record. This entry records that
-mechanism; it is not itself evidence of the approval.
+mechanism; it is not itself evidence of the approval. The same pull request
+regenerates and commits this spec's registry and index shards.
 
 ## Verification
 
