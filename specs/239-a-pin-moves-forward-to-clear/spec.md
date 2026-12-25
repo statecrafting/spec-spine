@@ -4,7 +4,7 @@ title: "A pin clears the gate only when its version moves forward"
 status: draft
 kind: "tooling"
 created: "2026-12-25"
-implementation: pending
+implementation: complete
 owner: "The spec-spine Authors"
 risk: medium
 depends_on:
@@ -153,6 +153,10 @@ full version. Requiring the same plain form on both sides leaves nothing to deci
 **D-3 (2026-12-25): build metadata is accepted only for exemptions.** Real crates
 publish it (`toml_edit 0.25.15+spec-1.1.0`), and cargo-vet records the version as
 published. Compilers and this engine do not.
+
+**D-4 (2026-12-25): spec 214's end-to-end test now pins exactly.** Its forward case
+moved `>=0.1.0` to `>=0.2.0`, which 3.2 refuses. The case keeps its name and its
+assertion, which 214's acceptance runs, and moves `=0.0.1` to the version under test.
 
 ## Verification
 

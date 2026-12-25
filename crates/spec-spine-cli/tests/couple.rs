@@ -564,20 +564,29 @@ fn workflow_uses_bump_auto_waives() {
     );
 }
 
-// ===== spec 214: pin files =====
+// ===== specs 214 and 239: pin files =====
 
 const PIN_TOOLCHAIN: &str = "[toolchain]\nchannel = \"1.92.0\"\ncomponents = [\"clippy\"]\n";
 const PIN_VET: &str = "[cargo-vet]\nversion = \"0.10\"\n\n[[exemptions.serde]]\n\
                        version = \"1.0.0\"\ncriteria = \"safe-to-deploy\"\n";
-const PIN_ENGINE: &str = "[meta]\nrequired_version = \">=0.1.0\"\n\n\
-                          [coupling]\nauto_waive_dependency_only = true\n";
+/// The pin the binary under test satisfies. A head must carry it (or a range it
+/// is in) for the gate to run at all; a base is only ever read.
+const RUNNING_PIN: &str = concat!("=", env!("CARGO_PKG_VERSION"));
+
+fn engine_config(pin: &str) -> String {
+    format!(
+        "[meta]\nrequired_version = \"{pin}\"\n\n\
+         [coupling]\nauto_waive_dependency_only = true\n"
+    )
+}
 
 /// The cargo fixture plus the three pin files spec 214 names, each claimed by
 /// a spec, so each one's change is a `C-001` candidate rather than a path the
-/// gate never looks at.
-fn setup_pins(root: &Path) {
+/// gate never looks at. The base commit carries `base_pin`, which need not be
+/// one the binary satisfies: the ledger is generated under `RUNNING_PIN` first.
+fn setup_pins(root: &Path, base_pin: &str) {
     setup_cargo(root, true);
-    write(root, "spec-spine.toml", PIN_ENGINE);
+    write(root, "spec-spine.toml", &engine_config(RUNNING_PIN));
     write(root, "rust-toolchain.toml", PIN_TOOLCHAIN);
     write(root, "supply-chain/config.toml", PIN_VET);
     write(
@@ -589,6 +598,7 @@ fn setup_pins(root: &Path) {
     );
     git_in(root, &["init", "-q"]);
     refresh(root);
+    write(root, "spec-spine.toml", &engine_config(base_pin));
     git_in(root, &["add", "-A"]);
     git_in(root, &["commit", "-q", "-m", "base"]);
 }
@@ -599,7 +609,7 @@ fn setup_pins(root: &Path) {
 fn a_pin_move_across_every_class_auto_waives() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path();
-    setup_pins(root);
+    setup_pins(root, "=0.0.1");
 
     write(
         root,
@@ -618,11 +628,7 @@ fn a_pin_move_across_every_class_auto_waives() {
         "rust-toolchain.toml",
         &PIN_TOOLCHAIN.replace("1.92.0", "1.100.1"),
     );
-    write(
-        root,
-        "spec-spine.toml",
-        &PIN_ENGINE.replace(">=0.1.0", ">=0.2.0"),
-    );
+    write(root, "spec-spine.toml", &engine_config(RUNNING_PIN));
     refresh(root);
     git_in(root, &["add", "-A"]);
     git_in(root, &["commit", "-q", "-m", "pins"]);
@@ -653,13 +659,13 @@ fn a_pin_file_edit_that_is_not_a_pin_move_still_drifts() {
         (
             "a coupling key beside the pin",
             "spec-spine.toml",
-            format!("{PIN_ENGINE}require_ownership = false\n"),
+            format!("{}require_ownership = false\n", engine_config(RUNNING_PIN)),
         ),
     ];
     for (what, path, head) in cases {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path();
-        setup_pins(root);
+        setup_pins(root, RUNNING_PIN);
         write(root, path, &head);
         refresh(root);
         git_in(root, &["add", "-A"]);
@@ -672,6 +678,90 @@ fn a_pin_file_edit_that_is_not_a_pin_move_still_drifts() {
             "{what} must refuse the auto-waiver: {}",
             String::from_utf8_lossy(&out.stdout)
         );
+    }
+}
+
+/// Spec 239 3.6: a forward move of all three pins needs no spec edit.
+#[test]
+fn a_forward_move_of_every_pin_auto_waives() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    setup_pins(root, "=0.0.1");
+    write(
+        root,
+        "supply-chain/config.toml",
+        &PIN_VET.replace("1.0.0", "1.0.5"),
+    );
+    write(
+        root,
+        "rust-toolchain.toml",
+        &PIN_TOOLCHAIN.replace("1.92.0", "1.100.1"),
+    );
+    write(root, "spec-spine.toml", &engine_config(RUNNING_PIN));
+    refresh(root);
+    git_in(root, &["add", "-A"]);
+    git_in(root, &["commit", "-q", "-m", "pins"]);
+
+    let out = couple_git(root);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert_eq!(code(&out), 0, "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(stdout.contains("auto-waived"), "stdout: {stdout}");
+}
+
+/// Spec 239 3.6: any other move of a pin needs the owning spec. Each row is a
+/// label, the engine pin at the base, the file that changes and its content at
+/// the head.
+#[test]
+fn a_pin_that_does_not_move_forward_still_drifts() {
+    let rows: [(&str, &str, &str, String); 5] = [
+        (
+            "a move to nightly",
+            RUNNING_PIN,
+            "rust-toolchain.toml",
+            PIN_TOOLCHAIN.replace("1.92.0", "nightly"),
+        ),
+        (
+            "a lower channel",
+            RUNNING_PIN,
+            "rust-toolchain.toml",
+            PIN_TOOLCHAIN.replace("1.92.0", "1.85.0"),
+        ),
+        (
+            "a lower engine pin",
+            "=9999.0.0",
+            "spec-spine.toml",
+            engine_config(RUNNING_PIN),
+        ),
+        (
+            "an exact engine pin to a range",
+            RUNNING_PIN,
+            "spec-spine.toml",
+            engine_config(">=0.0.1"),
+        ),
+        (
+            "a lower exemption version",
+            RUNNING_PIN,
+            "supply-chain/config.toml",
+            PIN_VET.replace("1.0.0", "0.9.9"),
+        ),
+    ];
+    for (what, base_pin, path, head) in rows {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        setup_pins(root, base_pin);
+        write(root, path, &head);
+        refresh(root);
+        git_in(root, &["add", "-A"]);
+        git_in(root, &["commit", "-q", "-m", "edit"]);
+
+        let out = couple_git(root);
+        let said = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert_eq!(code(&out), 1, "{what} must refuse the auto-waiver: {said}");
+        assert!(said.contains(path), "{what} must name {path}: {said}");
     }
 }
 

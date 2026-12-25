@@ -18,7 +18,8 @@
 //!   reference, same `owner/action` (`workflow_dependency_only_change`).
 //!
 //! Spec 214 adds three pin files, on the same terms. Each carries one pin
-//! whose move is a version move and nothing else:
+//! whose move is a version move and nothing else, and spec 239 lets it clear
+//! only when it moves forward, from one plain release version to a higher one:
 //!
 //! - `rust-toolchain.toml`: `[toolchain] channel`
 //!   (`toolchain_channel_only_change`).
@@ -362,7 +363,7 @@ fn uses_ref_only_differs(base: &YamlValue, head: &YamlValue) -> bool {
     }
 }
 
-// ===== pin files (spec 214) =====
+// ===== pin files (specs 214 and 239) =====
 
 /// `path` names a `rust-toolchain.toml` (any directory). The legacy
 /// extensionless `rust-toolchain` file is not recognized: it is not TOML in
@@ -385,40 +386,99 @@ pub fn is_vet_config(path: &str) -> bool {
 }
 
 /// True iff the two documents are equal everywhere except
-/// `[toolchain] channel`, a string on both sides. A component, target or
-/// profile edit, or a channel added or removed, refuses.
+/// `[toolchain] channel`, and that moves forward: `X.Y.Z` to a higher `X.Y.Z`,
+/// or `X.Y` to a higher `X.Y` (spec 239 3.1). A named channel on either side, a
+/// component, target or profile edit, or a channel added or removed, refuses.
 pub fn toolchain_channel_only_change(base: &str, head: &str) -> bool {
-    toml_eq_except_pins(base, head, &|path| path == ["toolchain", "channel"])
+    toml_eq_except_pins(base, head, &|path, b, h| {
+        path == ["toolchain", "channel"] && channel_moves_forward(b, h)
+    })
 }
 
 /// True iff the two documents are equal everywhere except
-/// `[meta] required_version`, a string on both sides. Every other key of the
-/// configuration decides what the gate governs, so every other edit refuses,
-/// and so does a pin added or removed.
+/// `[meta] required_version`, and that moves forward: `=X.Y.Z` to a higher
+/// `=X.Y.Z` (spec 239 3.2). Every other key of the configuration decides what
+/// the gate governs, so every other edit refuses, and so does a range or a pin
+/// added or removed.
 pub fn engine_pin_only_change(base: &str, head: &str) -> bool {
-    toml_eq_except_pins(base, head, &|path| path == ["meta", "required_version"])
+    toml_eq_except_pins(base, head, &|path, b, h| {
+        path == ["meta", "required_version"] && engine_pin_moves_forward(b, h)
+    })
 }
 
 /// True iff the two documents are equal everywhere except the `version` of
-/// exemptions that exist on both sides: the same crates, the same number of
-/// entries per crate in the same order, and every other field (`criteria`,
-/// `suggest`, `notes`) unchanged. An exemption added or removed, a criteria
-/// change, and any edit to an import, a policy or the `[cargo-vet]` table
-/// refuse.
+/// exemptions that exist on both sides, and each of those that differs moves
+/// forward (spec 239 3.3): the same crates, the same number of entries per
+/// crate in the same order, and every other field (`criteria`, `suggest`,
+/// `notes`) unchanged. An exemption added or removed, a criteria change, and
+/// any edit to an import, a policy or the `[cargo-vet]` table refuse.
 pub fn vet_exemption_versions_only_change(base: &str, head: &str) -> bool {
-    toml_eq_except_pins(base, head, &|path| {
-        matches!(path, ["exemptions", _, ARRAY_ITEM, "version"])
+    toml_eq_except_pins(base, head, &|path, b, h| {
+        matches!(path, ["exemptions", _, ARRAY_ITEM, "version"]) && exemption_moves_forward(b, h)
     })
 }
+
+/// `N` numbers joined by dots, each written plainly (digits, no leading zero).
+/// Anything else, a prerelease or a number too large to read among it, is
+/// `None`, which every caller treats as a refusal.
+fn release<const N: usize>(version: &str) -> Option<[u64; N]> {
+    let mut numbers = [0; N];
+    let mut parts = version.split('.');
+    for number in &mut numbers {
+        let part = parts.next()?;
+        let plain = !part.is_empty()
+            && part.bytes().all(|b| b.is_ascii_digit())
+            && (part == "0" || !part.starts_with('0'));
+        if !plain {
+            return None;
+        }
+        *number = part.parse().ok()?;
+    }
+    parts.next().is_none().then_some(numbers)
+}
+
+/// Both sides read, and the head's is higher.
+fn is_higher<T: PartialOrd>(base: Option<T>, head: Option<T>) -> bool {
+    matches!((base, head), (Some(b), Some(h)) if h > b)
+}
+
+fn channel_moves_forward(base: &str, head: &str) -> bool {
+    is_higher(release::<3>(base), release::<3>(head))
+        || is_higher(release::<2>(base), release::<2>(head))
+}
+
+fn engine_pin_moves_forward(base: &str, head: &str) -> bool {
+    let exact = |pin: &str| pin.strip_prefix('=').and_then(release::<3>);
+    is_higher(exact(base), exact(head))
+}
+
+fn exemption_moves_forward(base: &str, head: &str) -> bool {
+    let published = |version: &str| match version.split_once('+') {
+        Some((core, metadata)) if is_build_metadata(metadata) => release::<3>(core),
+        Some(_) => None,
+        None => release::<3>(version),
+    };
+    is_higher(published(base), published(head))
+}
+
+/// Semver build metadata: dot-separated, non-empty runs of `[0-9A-Za-z-]`.
+fn is_build_metadata(metadata: &str) -> bool {
+    metadata
+        .split('.')
+        .all(|run| !run.is_empty() && run.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'))
+}
+
+/// Whether the string at a path may change from the first value to the second.
+type PinMove<'f> = &'f dyn Fn(&[&str], &str, &str) -> bool;
 
 /// The path segment standing for "any element" of a TOML array.
 const ARRAY_ITEM: &str = "[]";
 
 /// Parse both sides as TOML table documents and compare them structurally,
-/// letting only the string values at paths `is_pin` accepts differ.
+/// letting a string value differ only where `pin_moves` accepts the change.
 /// Fail-closed on a parse error or a non-table document. A formatting-only or
 /// comment-only change is `true`: it alters no governed fact.
-fn toml_eq_except_pins(base: &str, head: &str, is_pin: &dyn Fn(&[&str]) -> bool) -> bool {
+fn toml_eq_except_pins(base: &str, head: &str, pin_moves: PinMove<'_>) -> bool {
     let (Ok(base), Ok(head)) = (
         toml::from_str::<toml::Value>(base),
         toml::from_str::<toml::Value>(head),
@@ -431,14 +491,14 @@ fn toml_eq_except_pins(base: &str, head: &str, is_pin: &dyn Fn(&[&str]) -> bool)
     ) {
         return false;
     }
-    toml_value_eq_except_pins(&base, &head, &mut Vec::new(), is_pin)
+    toml_value_eq_except_pins(&base, &head, &mut Vec::new(), pin_moves)
 }
 
 fn toml_value_eq_except_pins<'a>(
     base: &'a toml::Value,
     head: &toml::Value,
     path: &mut Vec<&'a str>,
-    is_pin: &dyn Fn(&[&str]) -> bool,
+    pin_moves: PinMove<'_>,
 ) -> bool {
     use toml::Value::{Array, Table};
     match (base, head) {
@@ -451,7 +511,7 @@ fn toml_value_eq_except_pins<'a>(
                     return false;
                 };
                 path.push(key.as_str());
-                let ok = toml_value_eq_except_pins(bv, hv, path, is_pin);
+                let ok = toml_value_eq_except_pins(bv, hv, path, pin_moves);
                 path.pop();
                 if !ok {
                     return false;
@@ -467,12 +527,15 @@ fn toml_value_eq_except_pins<'a>(
             let ok = b
                 .iter()
                 .zip(h)
-                .all(|(bv, hv)| toml_value_eq_except_pins(bv, hv, path, is_pin));
+                .all(|(bv, hv)| toml_value_eq_except_pins(bv, hv, path, pin_moves));
             path.pop();
             ok
         }
-        // A pin may differ, and only string to string.
-        (b, h) => b == h || (is_pin(path) && b.is_str() && h.is_str()),
+        // A pin may differ, only string to string, and only as it may move.
+        (b, h) => {
+            b == h
+                || matches!((b.as_str(), h.as_str()), (Some(b), Some(h)) if pin_moves(path, b, h))
+        }
     }
 }
 
@@ -1035,6 +1098,253 @@ criteria = "safe-to-run"
         ] {
             assert!(!vet_exemption_versions_only_change(VET, &head), "{what}");
         }
+    }
+
+    // ===== spec 239: a pin clears only when it moves forward =====
+
+    /// Each row is a label, the pin before, the pin after, and whether it
+    /// clears. Every row runs, and a failure names all the rows that failed.
+    fn assert_moves(
+        clears: fn(&str, &str) -> bool,
+        document: &dyn Fn(&str) -> String,
+        rows: &[(&str, &str, &str, bool)],
+    ) {
+        let wrong: Vec<_> = rows
+            .iter()
+            .filter(|(_, base, head, expected)| {
+                clears(&document(base), &document(head)) != *expected
+            })
+            .collect();
+        assert!(wrong.is_empty(), "rows judged the other way: {wrong:#?}");
+    }
+
+    #[test]
+    fn toolchain_channel_clears_only_forward() {
+        assert_moves(
+            toolchain_channel_only_change,
+            &|channel| TOOLCHAIN.replace("1.92.0", channel),
+            &[
+                ("a patch forward", "1.92.0", "1.92.1", true),
+                ("a minor forward, as a number", "1.92.0", "1.100.0", true),
+                ("a minor forward, patch lower", "1.92.3", "1.93.0", true),
+                ("a major forward", "1.92.0", "2.0.0", true),
+                ("two numbers, a minor forward", "1.92", "1.100", true),
+                ("two numbers, a major forward", "1.92", "2.0", true),
+                ("unchanged", "1.92.0", "1.92.0", true),
+                ("an unchanged named channel", "nightly", "nightly", true),
+                ("to stable", "1.92.0", "stable", false),
+                ("from stable", "stable", "1.92.0", false),
+                ("to beta", "1.92.0", "beta", false),
+                ("from beta", "beta", "1.92.0", false),
+                ("to nightly", "1.92.0", "nightly", false),
+                ("from nightly", "nightly", "1.92.0", false),
+                ("to a dated nightly", "1.92.0", "nightly-2026-12-01", false),
+                (
+                    "from a dated nightly",
+                    "nightly-2026-12-01",
+                    "1.92.0",
+                    false,
+                ),
+                (
+                    "between dated nightlies",
+                    "nightly-2026-11-01",
+                    "nightly-2026-12-01",
+                    false,
+                ),
+                (
+                    "to a version with a target",
+                    "1.92.0",
+                    "1.93.0-x86_64-unknown-linux-gnu",
+                    false,
+                ),
+                (
+                    "from a version with a target",
+                    "1.92.0-x86_64-unknown-linux-gnu",
+                    "1.93.0",
+                    false,
+                ),
+                ("two numbers to three", "1.92", "1.93.0", false),
+                ("three numbers to two", "1.92.0", "1.93", false),
+                ("a lower patch", "1.92.1", "1.92.0", false),
+                ("a lower minor", "1.100.0", "1.92.0", false),
+                ("a lower major", "2.0.0", "1.92.0", false),
+                ("two numbers, lower", "1.100", "1.92", false),
+                ("to a prerelease", "1.92.0", "1.93.0-beta.1", false),
+                ("from a prerelease", "1.92.0-beta.1", "1.92.0", false),
+                ("equal, written differently", "1.92.0", "1.092.0", false),
+                ("to a leading zero", "1.92.0", "1.93.00", false),
+                ("from a leading zero", "1.092.0", "1.93.0", false),
+                ("to build metadata", "1.92.0", "1.93.0+build", false),
+                ("from build metadata", "1.92.0+build", "1.93.0", false),
+                ("to an engine's form", "1.92.0", "=1.93.0", false),
+                ("to a non-version", "1.92.0", "latest", false),
+                ("from a non-version", "latest", "1.92.0", false),
+                ("to nothing", "1.92.0", "", false),
+                ("from nothing", "", "1.92.0", false),
+                ("to one number", "1.92.0", "2", false),
+                ("to four numbers", "1.92.0", "1.93.0.0", false),
+                ("to a signed number", "1.92.0", "1.+93.0", false),
+                ("to a padded version", "1.92.0", " 1.93.0", false),
+                (
+                    "to a number too large to read",
+                    "1.92.0",
+                    "1.99999999999999999999.0",
+                    false,
+                ),
+                (
+                    "from a number too large to read",
+                    "1.99999999999999999999.0",
+                    "2.0.0",
+                    false,
+                ),
+            ],
+        );
+    }
+
+    #[test]
+    fn engine_pin_clears_only_forward() {
+        assert_moves(
+            engine_pin_only_change,
+            &|pin| ENGINE.replace("=0.32.0", pin),
+            &[
+                ("a patch forward", "=0.32.0", "=0.32.1", true),
+                ("a minor forward, as a number", "=0.9.0", "=0.10.0", true),
+                ("a minor forward, patch lower", "=0.32.4", "=0.33.0", true),
+                ("a major forward", "=0.32.0", "=1.0.0", true),
+                ("unchanged", "=0.32.0", "=0.32.0", true),
+                ("an unchanged range", ">=0.32.0", ">=0.32.0", true),
+                ("to a range", "=0.32.0", ">=0.33.0", false),
+                ("from a range", ">=0.32.0", "=0.33.0", false),
+                ("between ranges", ">=0.32.0", ">=0.33.0", false),
+                ("to a caret range", "=0.32.0", "^0.33.0", false),
+                ("from a caret range", "^0.32.0", "=0.33.0", false),
+                ("to a bare version", "=0.32.0", "0.33.0", false),
+                ("from a bare version", "0.32.0", "=0.33.0", false),
+                ("to a list", "=0.32.0", "=0.33.0, <1.0.0", false),
+                ("from a list", "=0.32.0, <1.0.0", "=0.33.0", false),
+                ("to any version", "=0.32.0", "*", false),
+                ("from any version", "*", "=0.33.0", false),
+                ("to two numbers", "=0.32.0", "=0.33", false),
+                ("from two numbers", "=0.32", "=0.33.0", false),
+                ("a lower patch", "=0.32.1", "=0.32.0", false),
+                ("a lower minor", "=0.10.0", "=0.9.0", false),
+                ("a lower major", "=1.0.0", "=0.33.0", false),
+                ("to a prerelease", "=0.32.0", "=0.33.0-rc.1", false),
+                ("from a prerelease", "=0.33.0-rc.1", "=0.33.0", false),
+                ("equal, written differently", "=0.32.0", "= 0.32.0", false),
+                ("to a leading zero", "=0.32.0", "=0.033.0", false),
+                ("from a leading zero", "=0.032.0", "=0.33.0", false),
+                ("to build metadata", "=0.32.0", "=0.33.0+build", false),
+                ("from build metadata", "=0.32.0+build", "=0.33.0", false),
+                ("to a non-version", "=0.32.0", "=latest", false),
+                ("from a non-version", "=latest", "=0.33.0", false),
+                (
+                    "to a number too large to read",
+                    "=0.32.0",
+                    "=0.99999999999999999999.0",
+                    false,
+                ),
+                (
+                    "from a number too large to read",
+                    "=0.99999999999999999999.0",
+                    "=1.0.0",
+                    false,
+                ),
+            ],
+        );
+    }
+
+    #[test]
+    fn vet_exemption_clears_only_forward() {
+        assert_moves(
+            vet_exemption_versions_only_change,
+            &|version| VET.replace("4.6.7", version),
+            &[
+                ("a patch forward", "4.6.7", "4.6.10", true),
+                ("a minor forward, patch lower", "4.6.7", "4.10.0", true),
+                ("a major forward", "4.6.7", "5.0.0", true),
+                ("unchanged", "4.6.7", "4.6.7", true),
+                (
+                    "an unchanged revision",
+                    "4.6.7@git:0a",
+                    "4.6.7@git:0a",
+                    true,
+                ),
+                (
+                    "forward with metadata on both sides",
+                    "0.25.15+spec-1.1.0",
+                    "0.25.16+spec-1.1.0",
+                    true,
+                ),
+                (
+                    "forward, gaining metadata",
+                    "4.6.7",
+                    "4.6.8+spec-1.1.0",
+                    true,
+                ),
+                (
+                    "forward, losing metadata",
+                    "4.6.7+spec-1.1.0",
+                    "4.6.8",
+                    true,
+                ),
+                (
+                    "metadata alone changed",
+                    "4.6.7+spec-1.0.0",
+                    "4.6.7+spec-1.1.0",
+                    false,
+                ),
+                ("metadata alone added", "4.6.7", "4.6.7+spec-1.1.0", false),
+                ("metadata alone removed", "4.6.7+spec-1.1.0", "4.6.7", false),
+                ("to empty metadata", "4.6.7", "4.6.8+", false),
+                ("from empty metadata", "4.6.7+", "4.6.8", false),
+                ("to malformed metadata", "4.6.7", "4.6.8+a..b", false),
+                ("to a revision", "4.6.7", "4.6.8@git:0a1b2c", false),
+                ("from a revision", "4.6.7@git:0a1b2c", "4.6.8", false),
+                (
+                    "to a revision behind metadata",
+                    "4.6.7",
+                    "4.6.8+x@git:0a1b2c",
+                    false,
+                ),
+                ("a lower patch", "4.6.10", "4.6.7", false),
+                ("a lower minor", "4.10.0", "4.6.7", false),
+                ("a lower major", "5.0.0", "4.6.7", false),
+                ("lower with metadata", "4.6.7+b", "4.6.6+b", false),
+                ("to a prerelease", "4.6.7", "4.7.0-rc.1", false),
+                ("from a prerelease", "4.7.0-rc.1", "4.7.0", false),
+                ("equal, written differently", "4.6.7", "4.06.7", false),
+                ("to a leading zero", "4.6.7", "4.07.0", false),
+                ("from a leading zero", "4.06.7", "4.7.0", false),
+                ("to two numbers", "4.6.7", "4.7", false),
+                ("from two numbers", "4.6", "4.7.0", false),
+                ("to a requirement", "4.6.7", "=4.7.0", false),
+                ("to a non-version", "4.6.7", "latest", false),
+                ("from a non-version", "latest", "4.6.7", false),
+                (
+                    "to a number too large to read",
+                    "4.6.7",
+                    "4.99999999999999999999.0",
+                    false,
+                ),
+                (
+                    "from a number too large to read",
+                    "4.99999999999999999999.0",
+                    "5.0.0",
+                    false,
+                ),
+            ],
+        );
+
+        // Every exemption that moved must move forward, not only one of them.
+        let mixed = VET.replace("4.6.7", "4.6.9").replace("3.0.4", "3.0.3");
+        assert!(!vet_exemption_versions_only_change(VET, &mixed));
+        // Entries are matched by position, so a reorder refuses.
+        let reordered = VET
+            .replace("2.0.100", "swap")
+            .replace("3.0.4", "2.0.100")
+            .replace("swap", "3.0.4");
+        assert!(!vet_exemption_versions_only_change(VET, &reordered));
     }
 
     #[test]
