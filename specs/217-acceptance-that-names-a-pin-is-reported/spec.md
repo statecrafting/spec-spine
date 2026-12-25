@@ -10,6 +10,8 @@ risk: low
 depends_on:
   - "003-conformance-lint"
   - "082-an-amended-acceptance-is-the-one-that-runs"
+establishes:
+  - "crates/spec-spine-cli/tests/pin_sources.rs"
 extends:
   # 3.1 to 3.3 the diagnostic and the pin reader, beside the other L- codes.
   - { spec: "003-conformance-lint", unit: "crates/spec-spine-core/src/lint.rs", nature: additive }
