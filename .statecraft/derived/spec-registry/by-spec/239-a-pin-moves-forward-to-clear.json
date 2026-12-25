@@ -1,0 +1,86 @@
+{
+  "record": {
+    "amends": [
+      "214-a-pin-move-is-mechanical"
+    ],
+    "amendsSections": [
+      "3.1",
+      "3.2",
+      "3.3"
+    ],
+    "created": "2026-12-25",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "214-a-pin-move-is-mechanical"
+    ],
+    "extends": [
+      {
+        "nature": "corrective",
+        "spec": "005-coupling-gate",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/dep_only.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "005-coupling-gate",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/couple.rs"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "057-the-docs-name-what-adopters-derived",
+        "unit": {
+          "kind": "file",
+          "path": "docs/adoption-guide.md"
+        }
+      }
+    ],
+    "id": "239-a-pin-moves-forward-to-clear",
+    "implementation": "pending",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "risk": "medium",
+    "sectionDigests": {
+      "1-purpose": "e25c86da479e50a1bfe235bd323086d285dcfd5823cb13d4ba922fd9edf1c83d",
+      "2-territory": "e3d90e4c07fc7e2a9394f4b1eac153b195e6bc13470ff09d9132f5b790e1d561",
+      "239-a-pin-clears-the-gate-only-when-its-version-moves-forward": "130fc5985cbd856d2b94c083ccb3cd5692ebd6a150cf10915b13bcb13d74c2fc",
+      "3-1-the-toolchain-channel-amends-214-3-1": "7ca07efc5d712b36cab410260d3e15e9683e92db541df2c209e30cebb78e50dd",
+      "3-2-the-engine-pin-amends-214-3-2": "6e8281abd26412fddfe8729b3dd1d26d4eef35cd2ed61363e6a9314244129b72",
+      "3-3-a-vet-exemption-s-version-amends-214-3-3": "527928e3de97f4141129a2d80930b05581abcfaac443d995466a2dca8430dfe7",
+      "3-4-what-refuses-everywhere": "aa5d42acaf79f46d157d07ba09652446f7a4f88d1dcab5e0e45f6deb095b9361",
+      "3-5-what-does-not-change": "86dbac585cac812585ab3b32241ffa0339be9a386c98e97235a1c05f3a134053",
+      "3-6-tests": "f120518ce5816c3638183d4bd13bb1eadfc95f30a81120f9d79c9c2ec783089d",
+      "3-behavior": "2de4b902009973767eb2f1386d58aeebd99aa362bcda3797d1fe3e41733d0cc0",
+      "4-consequences": "54ba8649f39c590c6d74a1fa648d01e980e573747a516d8504b294d5bda71eab",
+      "5-out-of-scope": "915a59455200dc80e9f3f3d743e6931a76cb8b08dcdceda2c86f0e82aa6f38a0",
+      "6-decisions": "6d425643da4e5e7b7fb6efd9601c2103942e7396fa1f1f7e285920f5eea857a6",
+      "verification": "c4b95039f98528a006a4261bcdb74abe4fe1e6c13e04db0b251f21fc8540d307"
+    },
+    "sectionHeadings": [
+      "239: A pin clears the gate only when its version moves forward",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The toolchain channel (amends 214 3.1)",
+      "3.2 The engine pin (amends 214 3.2)",
+      "3.3 A vet exemption's version (amends 214 3.3)",
+      "3.4 What refuses everywhere",
+      "3.5 What does not change",
+      "3.6 Tests",
+      "4. Consequences",
+      "5. Out of scope",
+      "6. Decisions",
+      "Verification"
+    ],
+    "specPath": "specs/239-a-pin-moves-forward-to-clear/spec.md",
+    "status": "draft",
+    "summary": "Spec 214 lets a change through the coupling gate without a spec edit when it only moves a pin: the toolchain channel, the engine's `required_version` or the version of a cargo-vet exemption. It compares strings, so a move to `nightly`, to an older version or from an exact engine pin to a range clears too. This spec narrows it to an ordinary move: a plain release version on both sides, and the new one higher. Everything else needs the owning spec, as it did before 214.\n",
+    "title": "A pin clears the gate only when its version moves forward"
+  },
+  "shardHash": "ac66ce3a0d890587d1ca38b46ed59af3204d3578cbe93791fdb0b9aa9a24c766",
+  "specVersion": "1.11.0"
+}
