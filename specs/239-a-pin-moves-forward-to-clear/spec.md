@@ -1,7 +1,7 @@
 ---
 id: "239-a-pin-moves-forward-to-clear"
 title: "A pin clears the gate only when its version moves forward"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-25"
 implementation: pending
@@ -153,6 +153,12 @@ full version. Requiring the same plain form on both sides leaves nothing to deci
 **D-3 (2026-12-25): build metadata is accepted only for exemptions.** Real crates
 publish it (`toml_edit 0.25.15+spec-1.1.0`), and cargo-vet records the version as
 published. Compilers and this engine do not.
+
+**2026-12-25: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through the owner's approval of the
+`review-exception` environment on this pull request's run, which the gate
+enforces and which is the ratification of record. This entry records that
+mechanism; it is not itself evidence of the approval.
 
 ## Verification
 

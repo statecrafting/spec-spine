@@ -62,8 +62,8 @@
       }
     ],
     "specId": "239-a-pin-moves-forward-to-clear",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "19f9bf508ea98db920b6bb0932e2875b291e4f0c73b1fa90b3d0d3da6c276608"
+  "shardHash": "3dce0ab9491ebfdd9153a9d0ffd9884cc2e406161cc188e48a7fb0745c329193"
 }
