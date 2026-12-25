@@ -8,6 +8,12 @@
       "052-read-verbs-on-a-code-free-corpus",
       "063-planned-territory-is-declared-not-inferred"
     ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/near_miss_verdict.rs"
+      }
+    ],
     "extends": [
       {
         "nature": "additive",
@@ -127,6 +133,6 @@
     "summary": "A `// Spec: specs/<id>/spec.md` comment header claims the file it sits in, and `index.rs::scan_comment_headers` looks for it in `content.lines().take(16)`. That bound is claim eligibility, and no spec, standard or adopter-facing document records it: a header on line 17 claims nothing, the file then reads as unclaimed, and under `[coupling] require_ownership` a change to it is a `C-002` refusal for a reason nothing states. Two neighbouring failures are equally silent: a header whose reference names no spec in the corpus, and the `//!` doc-comment form, which the scanner deliberately does not accept. This spec declares the window (16, unchanged) and the recognizer exactly as it ships, and makes `index coverage` report the near misses, so a file that tried to claim itself and failed is distinguishable from a file that never tried. The recognizer is looser than the documented form in three ways, and 3.2 records them rather than correcting them: declaring a rule is not the place to change it.\n",
     "title": "A claim below the header window is not silent"
   },
-  "shardHash": "30fc77a541af97885b3ea90103e18178802a53553a7b4fd29b99827bf022d0b1",
+  "shardHash": "22b421a8b5f9e050ca99986c2a436cf2e803bc2d74734e91bb9dc6a68649f2be",
   "specVersion": "1.11.0"
 }

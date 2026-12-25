@@ -1,7 +1,7 @@
 ---
 id: "239-a-pin-moves-forward-to-clear"
 title: "A pin clears the gate only when its version moves forward"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-25"
 implementation: complete
@@ -157,6 +157,13 @@ published. Compilers and this engine do not.
 **D-4 (2026-12-25): spec 214's end-to-end test now pins exactly.** Its forward case
 moved `>=0.1.0` to `>=0.2.0`, which 3.2 refuses. The case keeps its name and its
 assertion, which 214's acceptance runs, and moves `=0.0.1` to the version under test.
+
+**2026-12-25: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 

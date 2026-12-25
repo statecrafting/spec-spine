@@ -33,6 +33,10 @@
         "source": "spec-edge"
       },
       {
+        "path": "crates/spec-spine-cli/tests/planned_near_cases.rs",
+        "source": "multiple"
+      },
+      {
         "path": "crates/spec-spine-cli/tests/scope.rs",
         "source": "spec-edge"
       },
@@ -90,6 +94,19 @@
       }
     ],
     "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-cli/tests/planned_near_cases.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/planned_near_cases.rs"
+        }
+      },
       {
         "locations": [
           {
@@ -368,5 +385,5 @@
     "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "48642084faf1f0977b7685e71839667d61efe40bbf877728356851df3388fc08"
+  "shardHash": "15b4aedd282546a12474f6139f381a61c65758d6f8d4afc2ac7857ccabea1e88"
 }

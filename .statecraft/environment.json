@@ -216,6 +216,9 @@
     "enrollment": {
       "kind": "solo"
     },
+    "review": {
+      "completion": "review"
+    },
     "setup": {
       "profile": "github-actions-rust",
       "revision": 49,

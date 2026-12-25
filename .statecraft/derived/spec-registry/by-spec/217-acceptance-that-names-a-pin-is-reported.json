@@ -6,6 +6,12 @@
       "003-conformance-lint",
       "082-an-amended-acceptance-is-the-one-that-runs"
     ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/pin_sources.rs"
+      }
+    ],
     "extends": [
       {
         "nature": "additive",
@@ -62,6 +68,6 @@
     "summary": "A `## Verification` command that writes the current value of a pin (the toolchain channel, the engine pin, the package version) passes until the pin moves and then fails, and the corpus repairs that with a new spec that carries the whole block. `lint` now reports each live acceptance block that names one of those values, as `L-019` at `info`, and says where to read the value instead.\n",
     "title": "Acceptance that names a pin as a literal is reported"
   },
-  "shardHash": "f539076561426603750fa04966192e54433e49ba156c6218c378c559e75197a4",
+  "shardHash": "fabc9aca339dc38aee342c46fb8571f076de1739c6f7d534ee57700471d328fc",
   "specVersion": "1.11.0"
 }

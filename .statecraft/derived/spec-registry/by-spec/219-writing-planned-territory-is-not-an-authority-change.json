@@ -17,6 +17,12 @@
       "130-a-planned-claim-ends-at-completion",
       "142-a-relocation-is-proven"
     ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/planned_near_cases.rs"
+      }
+    ],
     "extends": [
       {
         "nature": "additive",
@@ -252,8 +258,8 @@
     "risk": "high",
     "sectionDigests": {
       "1-purpose": "e45308b1852ea112cae2774e280ec872b8b104b3f86e37c4ca5a6f8fdb3ebacb",
-      "2-territory": "162d9651ca51ae471607841847268641886851880f7221668bf365661a5b9cdd",
-      "219-writing-planned-territory-is-not-an-authority-change": "19b921e2b747b35a989dc78bf2ba9c29d2e320cc1051a247b9dd5df5b93b56e8",
+      "2-territory": "dc5e89fe6ff64a66b3c8047561178de5d210bb3118bd054862095c517e7e896a",
+      "219-writing-planned-territory-is-not-an-authority-change": "1e3c7a4b4bad078aa0ddda85293a45830fd2d8748dad7d91611614ef73cb618d",
       "3-1-the-authored-form-does-not-change": "ed2a329bcb0f6c11cd7579c8f8c9447de2b1addfd4da99b4df5b18f835bc1cf7",
       "3-2-a-path-written-under-a-planned-claim": "eba167c43bd17664aa3694bb508abace09019103d0f78aaf6e36524c5ccadb17",
       "3-3-a-flag-dropped-from-a-unit-that-is-written": "f594b8ed679449cb5e263b7ad2367341536aefde383902b5f64b0c19b6d87d64",
@@ -287,6 +293,6 @@
     "summary": "A spec can already claim a path that does not exist: spec 063's `planned: true`, bounded at completion by spec 130. What it cannot do is be implemented without an authority change. `delta` classes every file written under the planned unit as `authority`, because the base index holds no owner for it, and classes the spec's own `spec.md` as `authority` when the flag is dropped, which `lint` requires once the unit resolves. A consumer that refuses to accept an authority change on a candidate's own suite therefore refuses every implementation of ratified, planned territory. This spec adds one `delta` class, `fulfilled`, for exactly those two changes, proven against the merge base's own declaration, and lets `scope evaluate` read a planned claim as a claim. The flag, its collisions, its lint codes and every gate verdict are unchanged.\n",
     "title": "Writing planned territory is not an authority change"
   },
-  "shardHash": "48642084faf1f0977b7685e71839667d61efe40bbf877728356851df3388fc08",
+  "shardHash": "15b4aedd282546a12474f6139f381a61c65758d6f8d4afc2ac7857ccabea1e88",
   "specVersion": "1.11.0"
 }

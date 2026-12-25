@@ -15,6 +15,10 @@
       {
         "kind": "file",
         "path": "crates/spec-spine-core/tests/diagnostics.rs"
+      },
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/stale_counts.rs"
       }
     ],
     "extends": [
@@ -111,6 +115,6 @@
     "summary": "Spec 023 downgrades an unresolved unit to a counted `W-001` (owning unit on an in-flight spec) or `W-002` (non-owning `references` unit) instead of failing the index, because work under way legitimately claims territory that does not exist yet. That downgrade is right and this spec does not touch it. What 025 never gave the warning is a reader. The codes are deliberately absent from `BLOCKING_CODES`, `lint` counts a different set entirely (`L-001`..`L-006`), and `index check` prints one word, `fresh`. The only way to see them is to run the *writing* command, which mutates the tree, or to read `index render`'s markdown, which is the ad-hoc parsing constitution II forbids. So a corpus accumulates them without limit while every gate stays green: aicortex carries 248 that nothing reports. The asymmetry is exact, because error-tier diagnostics are gated: `I-003`..`I-009` mark their shard stale and `index check` exits 2. This spec gives the warning tier the same reachability without giving it the same force. `index check` reports the counts it already holds, `--fail-on-unresolved` turns them into exit 1 for a corpus past the specify-first stage, and `index diagnostics` lists them as typed output. All three read the committed shards and recompute nothing, so the answer always describes the ledger the corpus compiled to.\n",
     "title": "Index diagnostics reach a gate"
   },
-  "shardHash": "5cce0c60a5be6a87abc805cde60f6ab8745db0eabfed1fb5d5cda907ffdc3dc0",
+  "shardHash": "b02dcf6f75b2b3c04fc34ed9e7060803e4fe7ca3ca8cf725974229c647484cbf",
   "specVersion": "1.11.0"
 }

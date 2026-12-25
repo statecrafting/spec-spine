@@ -14,6 +14,7 @@ depends_on:
 establishes:
   - "crates/spec-spine-core/src/diagnostics.rs"
   - "crates/spec-spine-core/tests/diagnostics.rs"
+  - "crates/spec-spine-cli/tests/stale_counts.rs"
 extends:
   - { spec: "004-codebase-index", unit: "crates/spec-spine-cli/src/cmd_index.rs", nature: additive }
   - { spec: "004-codebase-index", unit: "crates/spec-spine-core/src/index.rs", nature: additive }

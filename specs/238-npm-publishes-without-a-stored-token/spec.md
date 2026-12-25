@@ -1,7 +1,7 @@
 ---
 id: "238-npm-publishes-without-a-stored-token"
 title: "npm publishes through trusted publishing only, on a supported Node"
-status: draft
+status: approved
 kind: tooling
 created: "2026-12-25"
 implementation: complete
@@ -101,6 +101,13 @@ publishing works here", which 0.33.0 shows directly.
 
 **D-2 (2026-12-25): Node 24.** Its support runs to 2028-04-30; Node 22's ends a
 year earlier.
+
+**2026-12-25: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 

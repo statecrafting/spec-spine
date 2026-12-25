@@ -27,6 +27,8 @@ depends_on:
   - "029-ownership-coverage"
   - "052-read-verbs-on-a-code-free-corpus"
   - "063-planned-territory-is-declared-not-inferred"
+establishes:
+  - "crates/spec-spine-cli/tests/near_miss_verdict.rs"
 extends:
   # 3.1 to 3.3: the window constant, the recognizer, and the near-miss scan.
   - { spec: "004-codebase-index", unit: "crates/spec-spine-core/src/index.rs", nature: additive }
