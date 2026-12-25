@@ -380,7 +380,7 @@
           {
             "file": "docs/cli-reference.md",
             "span": {
-              "endLine": 626,
+              "endLine": 651,
               "startLine": 1
             }
           }
@@ -411,5 +411,5 @@
     "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "a17812099793546b2701346a0c72f6ca5997c724b641b5ee407b5bd3633b6ca7"
+  "shardHash": "e05f8bce8ca7f9bbe7b96430042c37b705569ab6d562627e589f4e77c70721e0"
 }

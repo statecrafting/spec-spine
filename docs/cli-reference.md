@@ -165,6 +165,10 @@ Neither implies the other and either may be passed alone. This is the only form
 CI can call: the self-governance job runs `check` in place of `compile` and
 `index`.
 
+When a tree is stale and git holds an unfinished merge on derived files, a note
+on stderr says so and names [`resolve-derived`](#resolve-derived) (spec 241).
+`compile --check` and `index check` print the same note.
+
 ## content
 
 ```text
@@ -369,6 +373,27 @@ included (spec 127).
 | `index coverage [--fail-on-untraced] [--paths-from FILE] [--json]` | Which source files no spec specifically claims (spec 029). `--fail-on-untraced` exits `1` unless every source file has a specific owning spec. `--paths-from` supplies the candidate paths instead of asking git (spec 078), which is the git-free route. |
 
 Bare `index coverage` refuses nothing. The ratchet is the flag.
+
+## resolve-derived
+
+```
+spec-spine resolve-derived [--json]
+```
+
+Finishes the derived half of a stopped merge, rebase or cherry-pick (spec 206).
+Shards are generated, so a conflict in one never carries a decision: this verb
+regenerates the derived tree from the merged inputs, stages it, and leaves the
+commit or `--continue` to you.
+
+1. Resolve and `git add` every conflicted file you wrote.
+2. Run `spec-spine resolve-derived`.
+3. Run `git rebase --continue`, `git merge --continue` or
+   `git cherry-pick --continue`.
+
+It refuses with exit `2`, and writes nothing, while an authored file is still
+conflicted, or while the working tree outside the derived root holds unstaged or
+untracked changes. With no derived file conflicted it writes nothing and exits
+`0`. A merged corpus that does not validate exits `1`.
 
 ## lint
 

@@ -50,6 +50,9 @@ pub fn run(
 
     report_registry(&report, fail_on_warn);
     report_index(&report, &freshness, fail_on_unresolved);
+    if !report.registry.fresh || !freshness.stale.is_empty() {
+        crate::cmd_resolve_derived::note_unmerged(repo, &cfg);
+    }
     Ok(code)
 }
 

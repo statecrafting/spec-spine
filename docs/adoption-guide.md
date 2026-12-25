@@ -170,6 +170,12 @@ git add .derived/           # committed so the staleness + coupling checks can c
 > committed shards; the coupling gate joins the committed registry + index
 > (assembled from shards) against the PR diff. `build-meta.json` (the sole
 > wall-clock artifact) is the one file you `.gitignore`.
+>
+> **When two branches do change one spec**, git stops on its shards even where
+> the `spec.md` merges cleanly. Do not pick a side. Resolve and stage the files
+> you wrote, run `spec-spine resolve-derived`, then continue the merge, rebase or
+> cherry-pick: the verb regenerates the shards from the merged tree and stages
+> them (spec 206).
 
 ---
 

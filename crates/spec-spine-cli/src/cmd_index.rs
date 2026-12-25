@@ -308,6 +308,7 @@ pub fn run(repo: &Path, action: Option<&IndexAction>) -> Result<u8, Error> {
                 return Ok(code);
             }
 
+            let stale = matches!(freshness, Freshness::Stale { .. });
             match freshness {
                 // Say the refusal on stdout too. `is fresh` is true on its own
                 // axis even when the run refuses, and a reader seeing only that
@@ -380,6 +381,9 @@ pub fn run(repo: &Path, action: Option<&IndexAction>) -> Result<u8, Error> {
                         );
                     }
                 }
+            }
+            if stale {
+                crate::cmd_resolve_derived::note_unmerged(repo, &cfg);
             }
             Ok(code)
         }
