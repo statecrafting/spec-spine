@@ -1,7 +1,7 @@
 ---
 id: "241-a-stale-verdict-names-the-unfinished-merge"
 title: "A stale verdict names the unfinished merge behind it"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-25"
 implementation: complete
@@ -101,6 +101,13 @@ name it where it explains why the derived tree is committed.
 **D-1 (2026-12-25): git is asked only when the tree is already stale.** The
 passing path, which is what CI runs, spawns nothing new. The library still never
 runs git: the note is the CLI's.
+
+**2026-12-25: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 

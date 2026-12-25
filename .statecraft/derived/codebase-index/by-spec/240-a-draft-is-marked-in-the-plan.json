@@ -46,8 +46,8 @@
       }
     ],
     "specId": "240-a-draft-is-marked-in-the-plan",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "d327ff704fe200a93fe39e4f9f41979c05b63d0a34cfd531da4b58016028ebd3"
+  "shardHash": "338bad56b514c90f9dd19cfbce8cbc762978acd81e8524f02dd5f6fd091549ad"
 }

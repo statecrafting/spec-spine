@@ -1,7 +1,7 @@
 ---
 id: "242-a-refusal-names-shared-owners-once"
 title: "A refusal names shared owners once"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-25"
 implementation: complete
@@ -98,6 +98,13 @@ MUST keep one violation for each path, with its full message and its whole
 **D-1 (2026-12-25): eight.** It holds the owner list of most files here on one
 or two terminal lines. The number is a rendering choice and not a contract
 beyond this spec.
+
+**2026-12-25: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 

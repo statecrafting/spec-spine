@@ -43,8 +43,8 @@
       }
     ],
     "specId": "242-a-refusal-names-shared-owners-once",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "0158317b2811ddccee9909e70f31ac2f5f87abc56efeebe830f8cf99660e4ce4"
+  "shardHash": "2da718574aac44c5e73f6141d1b3ac41ec0c214bcca40ce29a1285e59f0a2867"
 }

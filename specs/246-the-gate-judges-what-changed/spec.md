@@ -1,7 +1,7 @@
 ---
 id: "246-the-gate-judges-what-changed"
 title: "The gate judges what changed"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-25"
 implementation: complete
@@ -104,6 +104,13 @@ today, so this spec frees no line.
 say who owns a unit when each spec of a chain hands it to the next and the last
 hands it back. Withdrawing every claim would leave it unowned, so 3.5 withdraws
 none.
+
+**2026-12-25: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 

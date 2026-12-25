@@ -128,8 +128,8 @@
       }
     ],
     "specId": "241-a-stale-verdict-names-the-unfinished-merge",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "7c2307b2578f4979a762ce83629541e0abf090c8afc21309b1ce17f8e5d50abf"
+  "shardHash": "0ba304ea7bad10c40dcb6af5c590c575ff539baee869cd69e74161df840acd87"
 }
