@@ -38,6 +38,10 @@
       {
         "kind": "file",
         "path": "crates/spec-spine-cli/tests/exit_contract.rs"
+      },
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/usage_refusals.rs"
       }
     ],
     "extends": [
@@ -746,6 +750,6 @@
     "summary": "spec-spine and the Statecraft CLI answered in two exit vocabularies. spec-spine spent 2 on staleness and 3 on everything that went wrong, from a malformed `spec-spine.toml` to a failed read to a refused write, so a consumer could not tell \"you asked for something this tool will not do\" from \"the disk failed\", and a containment refusal was reported as I/O. This spec adopts the family contract the two tools share: 0 ok, 1 finding (validation, drift, stale, unresolved, not found, authored content that does not parse), 2 refused (an invalid configuration, a version pin not met, a containment refusal: nothing done), 3 usage, 4 failed (I/O, internal, a tool-produced artifact that fails its schema). `Error` gains `Refused`, `Usage` and `Internal`, and every call site is classified. The `--json` envelope becomes the family envelope, version 1.0.0: `schemaVersion`, `tool`, `verb`, `outcome`, `exitCode`, `summary`, then `report` or `error`, with `ok` removed and `error.kind` a closed set of ten tokens. It is a deliberate breaking change, accepted by the owner, taken once so the consumer migrates once.\n",
     "title": "One exit contract for the family"
   },
-  "shardHash": "5396196bcf4361912fd38ba1d51506492d5f0cff46b5fb1bd3e640d761911e1b",
+  "shardHash": "f13342a3d7e0436c1ae7bc84348b94f76baaa0ccbc3e3df5bd0b068308a329a0",
   "specVersion": "1.11.0"
 }
