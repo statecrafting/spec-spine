@@ -554,6 +554,15 @@ the new form against the built binary too. (5)
 `docs/read-only-projection.md` is claimed as its top section, as spec 162 claims its document, so the claim is hashed through
 the section's span (`L-008`) rather than adding a governance input.
 
+**D-18 (2026-12-25): a call whose engine exits before reading stdin.** §3.5 has
+a call pass its request on stdin and does not say what a broken pipe there
+means. An engine whose version pin is not met refuses before reading anything
+(spec 055 §3.2), so the write can fail although the answer is complete. The
+test mapper now ignores a broken pipe on that write and judges the call by its
+exit code and stdout, as for any other call. Before this it panicked when the
+engine exited first. That is the inferred cause of one broken pipe in the
+0.33.0 release sweep, whose log did not name the example that was running.
+
 ## Verification
 
 Every line fails before the build: the two test targets do not exist, and

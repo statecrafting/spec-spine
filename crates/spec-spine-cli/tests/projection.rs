@@ -8,7 +8,7 @@
 //! ships. Examples run in fresh copies of spec 162's fixtures.
 
 use std::fs;
-use std::io::Write as _;
+use std::io::{ErrorKind, Write as _};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -297,7 +297,12 @@ fn run(
     {
         let mut pipe = child.stdin.take().unwrap();
         if let Some(input) = stdin {
-            pipe.write_all(input.as_bytes()).unwrap();
+            // An engine that refuses before it reads its request (a version pin
+            // not met) may have exited already; its answer is judged below.
+            match pipe.write_all(input.as_bytes()) {
+                Err(e) if e.kind() == ErrorKind::BrokenPipe => {}
+                written => written.unwrap(),
+            }
         }
     }
     let out = child.wait_with_output().unwrap();
