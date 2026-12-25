@@ -1,0 +1,61 @@
+{
+  "record": {
+    "created": "2026-12-25",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "005-coupling-gate",
+      "045-couple-names-the-crossing"
+    ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/couple_groups.rs"
+      }
+    ],
+    "extends": [
+      {
+        "nature": "additive",
+        "spec": "005-coupling-gate",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/cmd_couple.rs"
+        }
+      }
+    ],
+    "id": "242-a-refusal-names-shared-owners-once",
+    "implementation": "complete",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "risk": "low",
+    "sectionDigests": {
+      "1-purpose": "7e9bce39d95fef6c2f7c46d8fbc391aa091e36b402fc1d6ebd23a55db65f8b0e",
+      "2-territory": "036b44e005a25f0e2438b3bbb6952b96f31b008c236bab98ffc0eb8964216124",
+      "242-a-refusal-names-shared-owners-once": "d6cf8b49074985e2b879cb30876ccaa1367e63b9168ab3e60801821955b19f90",
+      "3-1-paths-with-the-same-owners-are-listed-together": "094a2b742d15a03fe4b5794b27a6664a612f71d70086f5b793f0d8a362c6fa79",
+      "3-2-a-long-owner-list-is-cut-at-eight": "0eb5d3f7521044dd43dba4b817196f9d93719a86b9eb8c6ad85cbed3b7afb5db",
+      "3-3-what-does-not-change": "86a0436e4208084d4eb4f8d346f23cfb1856021045910b3bd637de65fe6316e3",
+      "3-behavior": "7259edb5ceba4bde8a479af98b3c033eec4e8955bb89177350fd192783a1e091",
+      "4-out-of-scope": "20ee503366ed0f0b360959ccf53d35c83721e59d86ef96acfe3829d7b7be7b37",
+      "5-resolved-decisions": "f5cb82a64e26fd812f8336d2b480a3ee95b8b3c5d6721d46cfdf744101e259a8",
+      "verification": "84c1923931c195a2b0272c82f18ca90c80ebb29ddbc5a1d9efff3e932f1e8a04"
+    },
+    "sectionHeadings": [
+      "242: A refusal names shared owners once",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 Paths with the same owners are listed together",
+      "3.2 A long owner list is cut at eight",
+      "3.3 What does not change",
+      "4. Out of scope",
+      "5. Resolved decisions",
+      "Verification"
+    ],
+    "specPath": "specs/242-a-refusal-names-shared-owners-once/spec.md",
+    "status": "draft",
+    "summary": "When `couple` refuses several paths that the same specs own, its text form repeats the whole owner list for each path. In a repository where twenty specs share a crate, the refused paths are lost in it. Paths with the same owners are now listed together with the owners named once, and a long owner list is cut at eight with the command that prints the rest. The verdict, the exit code and the JSON form do not change.\n",
+    "title": "A refusal names shared owners once"
+  },
+  "shardHash": "0158317b2811ddccee9909e70f31ac2f5f87abc56efeebe830f8cf99660e4ce4",
+  "specVersion": "1.11.0"
+}
