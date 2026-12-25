@@ -6,6 +6,12 @@
       "005-coupling-gate",
       "073-a-mode-only-or-binary-change-is-a-change"
     ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/uncommitted_membership.rs"
+      }
+    ],
     "extends": [
       {
         "nature": "additive",
@@ -94,6 +100,6 @@
     "summary": "`couple --base X --head HEAD` builds a `git diff X...HEAD`, so every path in the working tree and the index is invisible to it. The documented pre-commit coupling check therefore cannot see the change it is being run to judge: on a branch whose work is not yet committed it reports `0 path(s) checked, no drift` and exits 0, which reads as a pass. Spec 094 §4 placed the defect out of scope and said it \"is filed separately\"; spec 073 §4 placed it out of scope and pointed back at 090. Nothing filed it, and the phrase in 094 §4 has been untrue since it was written. This spec files it: `--include-uncommitted` unions the committed range with `git diff HEAD`, so the gate judges what a commit would contain. The library stays pure and still shells out to nothing; the CLI does the git work, as it already does for the range.\n",
     "title": "The coupling gate can see the change being committed"
   },
-  "shardHash": "abd03fb520a8c15d8129994818e29e498367b803eeb44ef214f1aef8cfdb5bc6",
+  "shardHash": "5be04a1a1f4e9a173fc6ecfb100828aec3a2d044cfd7a68a75f0925270e9e0c0",
   "specVersion": "1.11.0"
 }

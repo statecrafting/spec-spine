@@ -22,6 +22,8 @@ risk: medium
 depends_on:
   - "005-coupling-gate"
   - "073-a-mode-only-or-binary-change-is-a-change"
+establishes:
+  - "crates/spec-spine-cli/tests/uncommitted_membership.rs"
 extends:
   # 3.1, 3.2: the flag and the union. `run_git_diff` and `changed_path_statuses`
   # are the only place this tool runs git, and they stay so.
