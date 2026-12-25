@@ -14,6 +14,12 @@
       "005-coupling-gate",
       "081-coupling-sees-the-change-being-committed"
     ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/prior_roots.rs"
+      }
+    ],
     "extends": [
       {
         "nature": "additive",
@@ -121,8 +127,8 @@
       "1-1-reproduced-not-predicted": "510d26b56ec21cdc7a740fd357fa8b5c84e2e192a41b662cf1593579d71f52ce",
       "1-2-the-refusal-s-own-advice-does-not-work-here": "94205ba21b008f97f57e977356ecb64ca0ae90303820d5c185bfb3eecc8a71d6",
       "1-purpose": "d29015c92a15a9799b28323fc582351ae481e135343dc5a8c6374802f6ab1b4e",
-      "100-a-deleted-path-is-judged-where-it-lived": "c642f6a16b6d40e3b9298e5008eb0ed4674ce162eee72d845bfdff42f6251f0e",
-      "2-territory": "d330016ccfd0be2e8f40468fcc7174a8595c9e0fe1e2fd13026ff49ea796f8e3",
+      "100-a-deleted-path-is-judged-where-it-lived": "d829f59a8284a5bb6ca36dc1f0d3a8c79a2f7106490dbf4f0351fe03e2cd2d32",
+      "2-territory": "65179a90c133e15b600f4d1ae3913062701e3e375187a61ad791fd732a56aa80",
       "3-1-two-snapshots-and-which-one-answers": "85c18d763b718aa92f1d0cd42547b2769aac0056e3dbafc97c9f9aab4457c969",
       "3-2-a-prior-snapshot-is-reconstructed-from-source-not-read-from-a-ledger": "33fa3293dc758e3d4160ec75f1fc67704cd50d2b58654ac0311b0ca009a7aac1",
       "3-3-what-the-snapshot-read-does-not-change": "fd9bf8d119a40928349e00b4b8501eebb0a7360dc65f34d7d7e7c8a69f9bdd50",
@@ -162,6 +168,6 @@
     "summary": "The coupling gate resolves a deleted path's owners from the head index, where the claim the same change withdrew no longer exists, so a correct removal is refused as C-001 against a package floor that has nothing to say about it. A deleted path is judged against the snapshot that precedes the segment its deletion belongs to, reconstructed from that snapshot's own source bytes, and a snapshot the gate cannot reconstruct is an explicit non-success rather than a head-only pass.\n",
     "title": "A deleted path is judged where it lived"
   },
-  "shardHash": "92deddec966ed40e749a690840fac270eb04185625ec4ef903bbcb7a1f858e51",
+  "shardHash": "a9491f914d946c91e613748c0b45c0039a58a31528ae53d1840484477850e774",
   "specVersion": "1.11.0"
 }
