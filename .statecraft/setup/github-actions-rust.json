@@ -92,58 +92,58 @@
   },
   "files": [
     {
-      "digest": "e71ad799da0cc2895afa60dbfc487a4ff7d4b017dc8a18993cdaf6ed2151d459",
+      "digest": "5acb221aac26b3280d078779cf7378d4f3638675f6620defbfd3b30b89d63f6e",
       "path": ".github/workflows/statecraft-ci.yml",
       "role": "workflow"
     },
     {
-      "digest": "3ea55c9b196a8731e5922cba71f2f272cc011de838c682beed214dec02ae2aa3",
+      "digest": "a049447f3839cf9dffc31481364896480198a86c8950c5142bfe0d0f943a2177",
       "path": ".github/workflows/statecraft-ai-review.yml",
       "role": "workflow"
     },
     {
-      "digest": "6729a5e9f190c546f2d4d068ee4e3caa01bca0b4b44e3c697b4fb86824d8ad20",
+      "digest": "4ef6ab4c6ed78b867f0952a44bd7e0272f5f94939850fd71e6e9df9034588db7",
       "path": "scripts/statecraft/install-spec-spine.sh",
       "role": "script"
     },
     {
-      "digest": "c73af8e382a44da7d1bdf62cde3fba22c85b97adee2fb70c8a943aab550912de",
+      "digest": "c9d4d532d47aa78b615fca67e9cf438fd27fd6a3d7005daac887424b68991576",
       "path": "scripts/statecraft/gate.sh",
       "role": "script"
     },
     {
-      "digest": "c4d31c92835518d3fc14fde23f0d444e3764a523f712419c7526c5d480fe0cc7",
+      "digest": "b34990de593b4ddc486b73944dc81c391ff7f0e2fb0a9bcfb9d1c75ae2bcd52b",
       "path": "scripts/statecraft/ci-gate.sh",
       "role": "script"
     },
     {
-      "digest": "e440ec148734bb8f57c1b16836d0c908ad609d20b1a7343c8922b1115abca16b",
+      "digest": "e85619ad65e22776f4407d1f98b9a1a73465ccdd3688cad886a8b19f6cd93a71",
       "path": "scripts/statecraft/ai-review.sh",
       "role": "script"
     },
     {
-      "digest": "6f3daebdbd3c24ed808b6a5bf0ad08fd6fc465bd6f6703b6961101a25764f6ee",
+      "digest": "46cc5f4d78117d59803f11910c7583b19afb9cdda83600c1773bd847b85653bd",
       "path": "scripts/statecraft/guard-policy-files.sh",
       "role": "script"
     },
     {
-      "digest": "79de5eed4801afc3a872f0fa2fb78b2ff075332796a2d400894ea4a28e69ef81",
+      "digest": "5c1cc7c37939c57d35322ed46a345040081b2254be0dfad7506f5a2b4a693e44",
       "path": "scripts/statecraft/verify-action-pins.sh",
       "role": "script"
     },
     {
-      "digest": "483cd08159b2e9a2448c906ba8de2d743cb3bd14bcfb15e1197a935743b1a226",
+      "digest": "b0a3c4ff93d7c4e37ff546497e7c74e2fd4316c86003c5e8f5db3570bd518dac",
       "path": ".statecraft/REVIEW.md",
       "role": "guide"
     },
     {
-      "digest": "1d20af0b6f5c098beaabe5e1e99302bd8a11cd7e29c28001935e7752dc037352",
+      "digest": "bb48dd9404e4ef1c4148302c6e2b42ca048942a79e7c54b03b3dc01b68e17619",
       "path": ".statecraft/setup/github-actions-rust.remote.json",
       "role": "remote-state"
     }
   ],
   "id": "github-actions-rust",
-  "identity": "9d5bb0e25975598a07bcb7ed7f0466a25dd725508cd050dbdbbec6f4950dcebe",
+  "identity": "041f78eff1cd5794d5bdc76c38729de217c49cee2599f75d19d9070392a6c7bb",
   "jobs": {
     "affected-acceptance": {
       "declared": "ci.extra_required_jobs",
@@ -223,6 +223,7 @@
     },
     "supply-chain": {
       "merge_group": "required",
+      "mode": "cargo",
       "optional": false,
       "pull_request": "required",
       "push": "post-merge",
@@ -272,6 +273,9 @@
     "freeDisk": false,
     "gate_each_commit": true,
     "max_calls": 4,
+    "ownerSigners": [
+      "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBCSAA55DSTPA3mMLP+ypuPWr0tyReUwFTtu1EMqjottqKWqO+FtAUBSI5b0O84ysPMj7FuXLvMmS7KpN60ToqUEAAAAEc3NoOg=="
+    ],
     "release_branch_pattern": "release/*",
     "remote": {
       "mergeQueue": {
@@ -283,7 +287,11 @@
     },
     "require_default_base": true,
     "require_ratified": false,
-    "require_signed_commits": true
+    "require_signed_commits": true,
+    "runner": "ubuntu-latest",
+    "supplyChain": {
+      "kind": "cargo"
+    }
   },
   "post_merge_rule": {
     "applies": "a push to the default branch while remote.merge_queue.required is true",
@@ -331,6 +339,26 @@
     "revision 27: the policy-isolation guard gives a Cargo.toml or Cargo.lock a fourth class, version-only, when both revisions hold it and it is unchanged once every workspace package's version is masked (Cargo.toml's [package] or [workspace.package] version and the version of an inline table that also names a path; Cargo.lock's version of a [[package]] without a source); like generated paths it is ignored, so a release bump beside its changelog and re-blessed fixtures is one pull request, while any dependency, source or lockfile-format change keeps the file policy (spec 071)",
     "revision 28: the policy-isolation guard ignores spec-spine.toml as version-only when both revisions hold it, its only change is required_version, and the head pins the version its root Cargo.toml declares for the workspace (a repository that pins itself), and ignores a spec.md whose front matter names, quoted, a policy path the change also changes (the owning spec the coupling gate requires beside it); a consumer's pin move and every other path keep their class. The obligations no longer ask for branches up to date, and the gate's comments no longer assume merge commits (spec 072)",
     "revision 29: the policy-isolation guard ignores, as new-crate, a Cargo.toml in a directory the merge base holds nothing in whose every table is one a crate needs (no workspace, patch, replace or profile table, no links key) and whose every dependency is a single line inheriting from the workspace or a path to a workspace crate, and a Cargo.lock whose header and every block with a source are unchanged after revision 27's mask, whose existing sourceless blocks differ at most in their dependency lists, and whose added blocks are sourceless and named by such a manifest; a new crate that adds no package lands in one pull request, and any registry or git package change keeps the file policy (spec 073)",
+    "revision 30: every pinned tool download of the supply-chain, workflow-lint, sg-scan and secret-scan jobs goes through one rendered function that makes at most five attempts, pausing 5, 10, 20 and 40 seconds, retries a transport failure and an HTTP 408, 429, 5xx or 6xx answer, fails at once on any other answer such as 403 or 404, and verifies the pinned SHA-256 once after the attempt that succeeded, never retrying a mismatch; the tools, versions, digests and URLs are unchanged, and this changes no required remote check or branch-protection authority (spec 076)",
+    "revision 31: the policy-isolation guard's generated class is every path under the derived directory, and .statecraft/environment.json; the derived directory is the derived_dir of the [layout] table of spec-spine.toml at the merge base, never at the head, so a change cannot declare its own paths generated, and .derived, spec-spine's default, when the merge base holds no spec-spine.toml, no [layout] table or no such line; a value that is empty, absolute, has a .. segment or a character outside ASCII letters, digits, '.', '_', '-' and '/' makes the guard exit 2 naming it; a target that declares .statecraft/derived gets revision 30's answer for every change, and this changes no required remote check or branch-protection authority (spec 077)",
+    "revision 32: the policy-isolation guard ignores, as territory, a path inside a unit of a ratified move: a spec.md that at the merge base, and never at the head, has status approved, has an implementation other than complete and names, quoted, in its front matter a policy path the change changes; the units are the directory and file paths of that front matter's extends and establishes entries, compared as a literal prefix or a literal equality, and a unit path that is empty, absolute, has a .. segment or is . admits nothing; a policy path is never territory and a path outside the units stays other; the report names each ratified move and the paths it admitted; with no ratified move the guard's answer for every change is revision 31's, and this changes no required remote check or branch-protection authority (spec 079)",
+    "revision 33: the setup parameter ci.runner, one runner name or a list of one to 8 runner labels, each 1 to 64 characters of ASCII letters, digits, '.', '_' and '-', is rendered into every runs-on of the two managed workflows, the same value in every job, a list in flow form; absent, it is ubuntu-latest and both workflows are revision 32's; a recorded value is kept on upgrade, any other runner adds an obligation that names it, and a managed workflow that differs from what its recorded revision rendered only in runs-on values and comment lines, with one value in every job of both workflows, is upgraded with that value recorded as ci.runner instead of being reported as customized; a project-owned workflow names its own runner, and this changes no required remote check or branch-protection authority (spec 086)",
+    "revision 34: the AI review lists in SUBJECT, after the changed paths, the changed paths under each review.exclude prefix, which it is not shown: the prefix, the exact count and the names, sorted, up to 50 in all, with a line saying how many more there are, read from git's name list for the same range and counted in the fixed input; the prompt states that each is part of the change, present at the head and verified by other required checks, and is never reported as missing, uncommitted, stale or unreviewed; a finding still cites only a path the diff shows, and with no excluded path changed the input is revision 33's; an absent review.exclude is the derived_dir of the [layout] table of the target's spec-spine.toml as the plan reads it, and .derived, spec-spine's default, with no file, no [layout] table or no such line, so a target that declares .statecraft/derived renders revision 33's workflow; a recorded review.exclude is kept on upgrade, and this changes no required remote check or branch-protection authority (spec 088)",
+    "revision 35: each step of the managed workflow that downloads a pinned tool reads the runner's machine once with uname, before any download, and installs the build for Linux x86_64 or Linux aarch64, each with its own URL and pinned SHA-256 verified by revision 30's function; the x86_64 builds are revision 34's, and on aarch64 cargo-vet 0.10.3, which publishes no such build, is built with cargo install --locked from its crates.io source package, pinned by SHA-256, only when supply-chain/config.toml is present; any other machine fails the step with exit 2, naming it, before anything is downloaded; the tool versions are unchanged, and this changes no required remote check or branch-protection authority (spec 110)",
+    "revision 36: no pipe in a rendered script has a reader that stops before its writer is done: an early-answering reader in the policy-isolation guard reads the rest of its input, a membership test reads no pipe, the AI review's greps read here-strings, the CI gate's failure summary reads its log to the end, and the action-pin check reads its file list from a here-document; so no writer meets a closed pipe and no write error reaches standard error, whatever the caller's SIGPIPE disposition; the guard's output and exit are revision 35's for every change, and this changes no required remote check or branch-protection authority (spec 113)",
+    "revision 37: where ci-gate requires the owner exception (an authority change, a ratification, a review with findings not all answered, a release candidate whose review was skipped) and finds it approved, it also requires an SSH signature, made with ssh-keygen -Y sign under the namespace statecraft-reserved-act, over the four-line statement naming the repository, the pull request and its head commit, verifying against a key the policy at the base pins; the signature is read from the pull request's comments, whose author is never read, and a new head needs a new signature; in the merge queue an entry whose recorded exception was approved is verified again over its pull request's head; the setup parameter governance.owner_signers pins one to 8 SSH public keys, each a key type and its base64 with no options and no comment, and a base whose policy pins none admits no such pull request, so the plan that adopts this revision declares it; the environment approval is still required, and this changes no required remote check or branch-protection authority (spec 119)",
+    "revision 38: ci-gate reads from the base and the candidate each changed spec.md whose frontmatter implementation is complete at the head and anything else, or absent, at the base, and reads the completion policy, the member project.review.completion of .statecraft/environment.json, at the base only; where that policy is owner, which an absent declaration or member and any value other than delivery also mean, such a move to complete requires the owner exception on a pull request and in the merge queue exactly as a ratification does, whatever the AI review reported, and so the owner's signature (revision 37), and one exception and one signature cover a pull request that is also a ratification; under owner the pull request that sets the policy to delivery requires it too; where the policy at the base is delivery the move is reported and the gate asks nothing for it (spec 085); the governance job reports the same reading as its completion output, which only decides whether the review-exception job runs, and this changes no required remote check or branch-protection authority (spec 133)",
+    "revision 39: where the completion policy at the base is delivery, a move of a spec to complete requires the owner exception and the owner's signature as under owner, on a pull request and in the merge queue, unless the candidate has the shape of the completion commit land open makes (spec 085 section 3.4): its head has one parent, which is not the fork point; the head changes one specs/<id>/spec.md, in the one implementation line of its front matter, and otherwise only paths under the derived directory spec-spine.toml declares at the fork point; its message is statecraft: <id> implementation complete; the spec is approved and pending or in-progress at the fork point; the commits under the head change no spec's status or implementation; and the pull request's body carries a Statecraft-Completion: delivery line naming the head; a queue entry is one squashed commit, so there the gate requires the pull request's own ci-gate to have passed at its head with the exception skipped, the group's two trees to show that one move and no other lifecycle change, and the pull request's head commit, read through the API, to have that shape, and anything it cannot establish requires the recorded owner exception; the gate proves a shape and not who made the commit, so a hand-made commit of that shape passes, and this changes no required remote check or branch-protection authority (spec 134)",
+    "revision 40: the setup parameter ci.supply_chain selects what the required supply-chain job runs, and nothing about the target's files chooses it: {\"kind\":\"cargo\"}, the default, keeps revision 39's job (cargo deny, cargo audit, cargo vet) and its deny.toml prerequisite; {\"kind\":\"external\",\"workflow\":<path>} renders the job as a call of the project's own reusable workflow directly under .github/workflows/ (on: workflow_call), with contents: read and no inherited secret, and that workflow is a prerequisite; {\"kind\":\"none\"} renders a job that installs nothing, says `supply-chain: off (ci.supply_chain is none)` and passes, and ci-gate states in its summary on every event that no dependency check judged the change whenever the policy at the base says none; under external and none deny.toml is not a prerequisite; the selection is recorded in the policy as parameters.supplyChain and jobs.supply-chain.mode, so changing it is an authority change that needs the owner exception; supply-chain stays a required need of ci-gate under every kind, and this changes no required remote check or branch-protection authority (spec 140)",
+    "revision 41: governance.owner_signers is a prerequisite, so a project that pins no owner signer is withheld until it pins one; an entry is a bare key or exactly `verify-required`, one space and a security key; ci-gate itself reads the flags of a security-key signature ssh-keygen verified, because OpenSSH checks neither, and admits it only with user presence (0x01) and, for a key marked verify-required, user verification (0x04); doctor --remote reports reviewException.ownerAct, drifted when no signer is pinned and the exception Environment asks no reviewer or lets the author approve; no required check and no branch-protection expectation changes (spec 141)",
+    "revision 42: the managed review guide .statecraft/REVIEW.md gains two rules in the reviewer's contract: the base text of a file a change rewrites is what the change replaces and is never by itself evidence against it; and a claim about state outside the repository (a registry, a release, a hosted service, another repository) is reported at medium or high only when supplied evidence beyond the diff contradicts it, and otherwise at most as a low finding in the category other, worded as a question; the guide is the only template whose text changes, and the review's context, budget, severities and the gate are unchanged (spec 142)",
+    "revision 43: the setup parameter governance.extra_checks names up to 8 read-only spec-spine checks the governance job runs after its own, as `gate.sh extra`; each entry is one verb from a closed list with its arguments in a closed form (today {\"verb\":\"reference check\",\"request\":<path>}, run as `spec-spine reference check --request <path>`), never a shell word, a flag or a path outside the repository; the entries are read from the policy at the base, so changing them is an authority change, every entry runs under the family exit contract and the step fails with the worst result; with none declared the step says so and passes; no required check and no branch-protection expectation changes (spec 144)",
+    "revision 44: the AI review adds to the prefixes review.exclude names, after them and without repeats, the derived_dir of the [layout] table of spec-spine.toml and the outputDir of the export request named by each reference check entry of governance.extra_checks, all read at the base and never the candidate; a value is added only when it is a plain repository-relative path that lies inside and contains none of specs/, standards/, .github/, .claude/, scripts/, the .statecraft/ area outside the derived directory, AGENTS.md, REVIEW.md, spec-spine.toml, the policy file, a governance-context document or the request, and SUBJECT names each one not added and why; SUBJECT lists the changed paths under each derived prefix with its source; ai-review.sh is the only template whose text changes, and review.exclude, its default and the gate are unchanged (spec 145)",
+    "revision 45: with governance.require_ratified, the coupling steps still refuse a changed path a draft spec owns by establishes, and refuse a path a draft owns only by extends only when the same change also changes that draft's spec.md; otherwise every other coupling rule applies to the path unchanged; each owner record's edge is read from index owner --json, from a typed edge member when spec-spine provides one and from the claim's trailing (establishes) or (extends) otherwise, and a record whose edge cannot be read is treated as establishes; gate.sh is the only template whose text changes, and no required check and no branch-protection expectation changes (spec 158)",
+    "revision 46: the setup parameter ci.code.environment, absent by default, lists 1 to 16 distinct TCP ports (1 to 65535) the repository's tests refuse a listener on; when declared, the managed code job runs the step `Check the runner environment` on Linux after checkout and before the spec-spine install, the cache restore and the build: it reads /proc/net/tcp and /proc/net/tcp6, and a socket in state LISTEN on a declared port, whoever owns it, an unreadable table or a malformed line fails the job with one `::error title=environment failure::` annotation naming the table, the port and the owning UID, saying the runner, not the change, failed, and giving the rerun of the failed job as the remedy; a last step that runs only when the job failed after that step passed reads the tables again and writes the same annotation for a listener that started during the job, never changing the job's result; no test, boundary rule or check verdict changes; beside an external ci.code it refuses the plan, and absent, the workflow is revision 45's; no required check and no branch-protection expectation changes (spec 159)",
+    "revision 47: ci-gate and the governance job read the completion policy project.review.completion at the base as review exactly when it is the string review, delivery as delivery, and everything else, the reserved word platform included, as owner, never from the candidate; under review a move of a spec to complete needs nothing more on a pull request whose ai-review job of this run ended success with the result no-findings, and otherwise (findings, answered or not, a skipped class, no result) needs the owner exception and the owner's signature as under owner; in the merge queue it needs nothing more only when the review recorded for the entry's pull request at its head is no-findings and that run's ci-gate ended success, and otherwise the recorded exception, verified again; a candidate whose head declares a policy neither owner nor the base's needs the owner exception whatever the base's policy, and one that sets review prints what an adopter gives up (spec 166 section 3.9); authority changes, ratifications, findings and skipped release-candidate reviews are unchanged; the governance job's completion output is true, review or false, and the review-exception job also runs for review with a result other than no-findings; ci-gate.sh and statecraft-ci.yml are the only templates whose text changes, and no required check and no branch-protection expectation changes (spec 166)",
+    "revision 48: on every pull request a review result of skipped:oversized or skipped:transient requires the owner exception approved for the run and the owner signature, with a block naming the class and for transient a re-run of the review job as the first remedy; in the merge queue either recorded class requires the recorded owner exception to have ended success, verified again; skipped:draft, skipped:fork and skipped:dependabot and the release-candidate rule for every skip are unchanged; ci-gate.sh is the only template whose text changes, and no required check and no branch-protection expectation changes (spec 173)",
+    "revision 49: a job that gives a verdict takes its tools and their configuration from the base or from a verified release, treats the candidate's tree as data, and gives every verdict before anything of the candidate's runs: the pinned spec-spine is a release binary whose build attestation names a commit on that repository's main, installed in each job, never restored from a cache and never a tracked file, and a pin below the base's is refused; the Rust toolchain is the released one the candidate names, with no path, and the format check reads no candidate alias; the secret scan, the workflow lint and the review read their configuration and Git attributes from the base; the changed paths are listed without rename detection or quoting, and a spec whose front matter is not in the plain form, or that reads otherwise to spec-spine, is refused by governance and counts as a ratification; a derived directory declared in another form is refused; a waiver in the pull request's body needs the owner exception, on a pull request and in the merge queue, unless every path it covers is a dependency manifest or a lock file; ci-gate reads a run's own status and not GitHub's status filter when it looks for the recorded run; the reviewer is installed for its run alone; a spent account limit or any other 429 blocks the review and is never a skip; actions/checkout is 7.0.1 and actions/upload-artifact 7.0.2; ai-review.sh, ci-gate.sh, gate.sh, install-spec-spine.sh, statecraft-ai-review.yml and statecraft-ci.yml are the only templates whose text changes, and no required check and no branch-protection expectation changes",
     "a repository that already runs these checks by hand keeps them by setting governance.enforce_coverage (index coverage --fail-on-untraced), governance.authored_content (the script's path; absent or not executable refuses), governance.authored_content_text (the title, the body and every commit message), governance.gate_each_commit (each commit's tree passes the gate and cargo fmt) and governance.require_signed_commits (each commit verified as signed by GitHub) (revision 4)"
   ],
   "review": {
@@ -364,5 +392,5 @@
     "tool": "claude-code",
     "tool_version": "2.1.116"
   },
-  "revision": 29
+  "revision": 49
 }

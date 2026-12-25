@@ -685,6 +685,12 @@ refusal to plain stderr, dropping a flag the caller gave. Either spelling now
 selects the verdict envelope, for the answer and for a refusal alike, which
 changes what is written and never what is decided (spec 034).
 
+**D-21 (2026-12-25): `config.show` is a gate verdict.** Revision 49 of the managed gate
+runs `config show --json` through its `spec_spine` function, and a non-zero exit
+stops the gate. D-9's census reads every such line, so the operation is marked
+`gate-verdict`. The rule is unchanged, and so are the vocabulary and the
+catalog's version: only this operation's digest and the catalog's own move.
+
 ## Verification
 
 Before the build, the first three lines fail (the two test targets do not

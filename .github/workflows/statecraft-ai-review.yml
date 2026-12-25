@@ -1,5 +1,5 @@
-# Rendered by Statecraft from profile github-actions-rust revision 29
-# (identity 9d5bb0e25975598a07bcb7ed7f0466a25dd725508cd050dbdbbec6f4950dcebe). A managed file and a member of this
+# Rendered by Statecraft from profile github-actions-rust revision 49
+# (identity 041f78eff1cd5794d5bdc76c38729de217c49cee2599f75d19d9070392a6c7bb). A managed file and a member of this
 # repository's authority set. Called by statecraft-ci.yml only; it declares
 # the two credentials it may use by name (revision 8: the API key when set,
 # else the OAuth token) and is never given `secrets: inherit`.
@@ -40,7 +40,7 @@ jobs:
       release_candidate: ${{ steps.review.outputs.release_candidate }}
       answered: ${{ steps.answered.outputs.answered }}
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -67,7 +67,7 @@ jobs:
           EXCLUDE: '.statecraft/derived'
           RELEASE_PATTERN: 'release/*'
           CLAUDE_CLI_VERSION: '2.1.116'
-          PROFILE_IDENTITY: '9d5bb0e25975598a07bcb7ed7f0466a25dd725508cd050dbdbbec6f4950dcebe'
+          PROFILE_IDENTITY: '041f78eff1cd5794d5bdc76c38729de217c49cee2599f75d19d9070392a6c7bb'
           REUSE_RECORDED: ${{ github.event.action == 'edited' }}
         run: |
           script="${RUNNER_TEMP}/statecraft-ai-review.sh"
@@ -86,7 +86,7 @@ jobs:
           bash "$script"
       - name: Upload the evidence record
         if: steps.review.outputs.evidence != ''
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: statecraft-ai-review-${{ github.event.pull_request.head.sha }}
           path: ${{ steps.review.outputs.evidence }}

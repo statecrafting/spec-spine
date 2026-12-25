@@ -106,12 +106,27 @@ fn run_review_with_script(script: &Path, case: ReviewCase<'_>) -> Output {
     git(&project, &["commit", "-qam", "head"]);
     let head = git(&project, &["rev-parse", "HEAD"]);
 
-    write_executable(&bin.join("npm"), "#!/bin/sh\nexit 0\n");
+    // The reviewer is installed in a folder of its own and run from there, so
+    // the fixture is on no `PATH`: `npm` puts it where `--prefix` says.
+    write_executable(
+        &bin.join("npm"),
+        r#"#!/bin/sh
+while [ $# -gt 0 ]; do
+  if [ "$1" = --prefix ]; then
+    mkdir -p "$2/bin" && cp "$(dirname "$0")/reviewer-fixture" "$2/bin/claude"
+    exit
+  fi
+  shift
+done
+echo "npm: no --prefix" >&2
+exit 1
+"#,
+    );
     // Profile revision 20 reads the reviewer's `--output-format stream-json`
     // events: the verdict is the final `result` event's text, and the model
     // comes from an `assistant` event (spec 210 D-5).
     write_executable(
-        &bin.join("claude"),
+        &bin.join("reviewer-fixture"),
         r#"#!/bin/sh
 if [ "${FIXTURE_VALID_REVIEW:-false}" = true ]; then
   printf '%s\n' '{"type":"assistant","message":{"model":"claude-fixture"}}'
@@ -272,11 +287,9 @@ fn missing_credential_refuses() {
 #[test]
 fn transient_failures_are_visible_skips() {
     for diagnostic in [
-        "API Error: 429 rate limited",
         "API Error: 503 Service Unavailable",
         "API Error: 529 overloaded_error",
         "fetch failed: ECONNRESET connecting to api.anthropic.com",
-        "quota exceeded\nAPI Error: 429 rate_limit_error",
     ] {
         let output = run_review(ReviewCase::failure(diagnostic, 17));
         assert_eq!(output.status.code(), Some(0), "{}", combined(&output));
@@ -285,6 +298,25 @@ fn transient_failures_are_visible_skips() {
             "diagnostic {diagnostic:?}: {}",
             combined(&output)
         );
+    }
+}
+
+/// A spent account limit outlasts a re-run. As a skip it would pass every pull
+/// request unread until it resets, so it blocks (profile revision 49).
+#[test]
+fn a_spent_account_limit_blocks() {
+    for diagnostic in [
+        "API Error: 429 rate limited",
+        "quota exceeded\nAPI Error: 429 rate_limit_error",
+        "You've hit your limit",
+        // The provider's own outage does not hide it.
+        "API Error: 529 overloaded_error\nAPI Error: 429 rate limited",
+    ] {
+        let output = run_review(ReviewCase::failure(diagnostic, 17));
+        let text = combined(&output);
+        assert_eq!(output.status.code(), Some(2), "{diagnostic:?}: {text}");
+        assert!(text.contains("account limit is reached"), "{text}");
+        assert!(!text.contains("skipped:"), "{text}");
     }
 }
 
@@ -341,8 +373,8 @@ fn inversion_of_the_refusal_branch_is_detected() {
     let mutant = temp.path().join("ai-review.sh");
     let source = fs::read_to_string(repo_root().join(SCRIPT)).unwrap();
     let changed = source.replacen(
-        "if printf '%s\\n' \"$err\" | grep -qiE \"$REFUSAL_RE\"; then",
-        "if false && printf '%s\\n' \"$err\" | grep -qiE \"$REFUSAL_RE\"; then",
+        "if grep -qiE \"$REFUSAL_RE\" <<< \"$err\"; then",
+        "if false; then",
         1,
     );
     assert_ne!(source, changed, "the refusal branch mutation must apply");

@@ -386,6 +386,11 @@ installer command they show. Spec 006 D-1 changed that command, so that a failed
 fetch of `install.sh` stops with a non-zero exit. Nothing this spec requires of
 either document changes.
 
+**D-11 (2026-12-25): governance mode makes two more governed reads.** Revision 49 runs
+`registry list --json` and `config show --json` between `lint` and `index
+coverage`. The test D-9 restored lists both, in order, and holds each to the same
+rule: a refusal stops the gate and nothing runs after it.
+
 ## Verification
 
 > **Superseded acceptance (2026-09-29).** This block no longer runs.

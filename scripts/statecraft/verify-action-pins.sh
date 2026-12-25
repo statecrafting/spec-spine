@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rendered by Statecraft from profile github-actions-rust revision 29.
+# Rendered by Statecraft from profile github-actions-rust revision 49.
 # The action pin check (spec 044 section 3.4): every `uses:` in a workflow
 # names code that cannot change under it. A step or job may use
 #
@@ -64,8 +64,10 @@ fi
 # Each `uses:` line, in a step (`- uses:`) or a job (`uses:`), with its value
 # unquoted and its trailing comment kept apart. awk exits 1 with a file's
 # findings; every file is read before the verdict, so all of them are named.
+# Revision 36 (spec 113): the list is a here-document, not a pipe, so an
+# early exit 4 leaves no writer to meet a closed pipe.
 rc=0
-printf '%s\n' "$files" | {
+(
 found=0
 while IFS= read -r f; do
   awk '
@@ -109,7 +111,9 @@ while IFS= read -r f; do
   }
 done
 [ "$found" -eq 0 ] || exit 1
-} || rc=$?
+) << FILES || rc=$?
+$files
+FILES
 case "$rc" in
   0)
     echo "action pins: every use under $dir is pinned"
