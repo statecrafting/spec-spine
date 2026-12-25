@@ -13,9 +13,9 @@ name: release
 # publish-crates, publish-npm, and publish-pypi are idempotent: each skips any
 # version already live (crates.io / npm / PyPI), so re-running a tag is safe.
 # publish-npm and publish-pypi assemble their packages/wheels from the SAME build
-# archives (no second Rust build). publish-crates and publish-npm use trusted
-# publishing first, their stored token only as the fallback, and every npm
-# package is published with provenance (spec 209); publish-pypi is gated on
+# archives (no second Rust build). publish-npm uses trusted publishing only
+# (spec 238); publish-crates uses it first, its stored token only as the
+# fallback. Every npm package is published with provenance (spec 209); publish-pypi is gated on
 # vars.PYPI_TRUSTED_PUBLISHING and absent that setup is a clean no-op. Each archive ships a per-target CycloneDX SBOM and a SLSA
 # build-provenance attestation (spec 019), whose Sigstore bundle is attached as
 # `<archive>.intoto.jsonl`; a build that cannot sign fails before any publish,
@@ -305,8 +305,8 @@ jobs:
     name: publish to npm
     needs: build
     runs-on: ubuntu-latest
-    # Spec 209 3.1: npm trusted publishing scoped to this Environment; the
-    # id-token also signs every package's provenance on either auth path.
+    # Specs 209 3.1 and 238: npm trusted publishing scoped to this Environment
+    # is the only way in; the id-token also signs every package's provenance.
     environment: npm-publish
     permissions:
       contents: read
@@ -319,10 +319,10 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 20
+          node-version: 24
           package-manager-cache: false
 
-      # Trusted publishing needs npm 11.5.1 or later; Node 20 bundles npm 10.
+      # Trusted publishing needs npm 11.5.1 and Node 22.14 or later (spec 238).
       # Pinned by content: the tarball's SHA-512 must equal the registry's
       # integrity for npm 11.21.0 before it is installed (spec 209 3.1.2).
       - name: Install the pinned npm for trusted publishing
@@ -335,22 +335,6 @@ jobs:
           test "$got" = "$NPM_INTEGRITY" || { echo "::error::npm tarball integrity $got is not $NPM_INTEGRITY"; exit 1; }
           npm install -g --ignore-scripts "$RUNNER_TEMP/npm-11.21.0.tgz"
           test "$(npm --version)" = 11.21.0
-
-      # Spec 209 3.1.4: npm tries trusted publishing first and falls back to
-      # this token only when npm refuses the exchange (npm/cli#9969). npm
-      # expands ${NPM_TOKEN} itself; the file never holds the value.
-      - name: Configure the fallback token, if present
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          set -eu
-          if [ -n "${NPM_TOKEN:-}" ]; then
-            # shellcheck disable=SC2016 # npm, not the shell, expands it
-            printf '%s\n' '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' > "$RUNNER_TEMP/.npmrc"
-            echo "NPM_CONFIG_USERCONFIG=$RUNNER_TEMP/.npmrc" >> "$GITHUB_ENV"
-          else
-            echo "::notice title=no fallback token::npm trusted publishing only"
-          fi
 
       # The npm platform packages bundle the prebuilt binaries directly, so they
       # are assembled from the build job's archives (no second Rust build).
@@ -375,8 +359,6 @@ jobs:
 
       - name: Publish with provenance (idempotent; present means attested)
         working-directory: npm
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           # Spec 209 3.2. No -e: each step is inspected. `npm view` 404s
           # (non-zero) for an unpublished version.
@@ -504,8 +486,8 @@ jobs:
 # publish-pypi token fallback (only if OIDC Trusted Publishing is not available)
 #
 # Replace the job's `permissions`/`environment` blocks and the gate + publish
-# steps with a PYPI_API_TOKEN secret gate that mirrors publish-npm's NPM_TOKEN
-# gate one-for-one (absent secret => clean no-op), and publish with twine:
+# steps with a PYPI_API_TOKEN secret gate (absent secret => clean no-op), and
+# publish with twine:
 #
 #   permissions:
 #     contents: read
