@@ -11,6 +11,7 @@ depends_on:
 establishes:
   - "crates/spec-spine-core/src/lint.rs"
   - "crates/spec-spine-cli/src/cmd_lint.rs"
+  - "crates/spec-spine-cli/tests/lint_tiers.rs"
 summary: >
   The conformance lint: corpus well-formedness checks beyond compile's structural
   validation, emitted as L-codes with error/warning/info tiers. Error-tier always
