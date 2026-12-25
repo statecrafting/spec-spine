@@ -102,14 +102,24 @@ prerelease, a named channel or a range is a decision like entering one.
 
 ### 3.6 Tests
 
-Unit, in `dep_only.rs`: for each of the three files, a forward move at each
-position of the version clears; and each refusal in 3.1 to 3.4 is a named case, on
-the base side and on the head side where both exist.
+Five test functions carry this section, and the acceptance block runs each of them.
+A test that covers several inputs is a table: every row has a label, every row is
+checked, and a failure names the row.
+
+Unit, in `dep_only.rs`, one test per file:
+`toolchain_channel_clears_only_forward`, `engine_pin_clears_only_forward` and
+`vet_exemption_clears_only_forward`. Each MUST have a row for a forward move at each
+position of the version, which clears, and a row for every refusal in 3.1 to 3.4
+that applies to its file, on the base side and on the head side where both exist.
 
 End to end, in `couple.rs`, on a repository whose three pin files are claimed by a
-spec: a forward move of all three exits 0 and reports `auto-waived`; a move to
-`nightly`, a lower channel, a lower engine pin, a range, and a lower exemption
-version each exit 1 and name the file.
+spec:
+
+- `a_forward_move_of_every_pin_auto_waives`: a forward move of all three exits 0
+  and reports `auto-waived`;
+- `a_pin_that_does_not_move_forward_still_drifts`: a row each for a move to
+  `nightly`, a lower channel, a lower engine pin, a range and a lower exemption
+  version. Each exits 1 and names the file.
 
 ## 4. Consequences
 
