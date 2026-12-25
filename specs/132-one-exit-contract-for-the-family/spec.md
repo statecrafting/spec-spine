@@ -57,6 +57,7 @@ amends:
   - "129-a-json-config-obeys-the-loaders-rules"
 establishes:
   - { kind: file, path: "crates/spec-spine-cli/tests/exit_contract.rs" }
+  - { kind: file, path: "crates/spec-spine-cli/tests/usage_refusals.rs" }
 extends:
   # 3.1: the variants, the mapping, the outcome vocabulary.
   - { spec: "000-spec-spine-bootstrap", unit: "crates/spec-spine-types/src/error.rs", nature: corrective }
