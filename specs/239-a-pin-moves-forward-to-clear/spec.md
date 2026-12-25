@@ -147,12 +147,13 @@ published. Compilers and this engine do not.
 ## Verification
 
 ```verify:cli
-# The test harness takes several names after `--exact` and matches each exactly;
-# specs 136 to 139 and 142 to 144 use the same form.
 # 3.1 to 3.4: forward clears, everything else refuses, per file.
-sh -c 'cargo test -p spec-spine-core --locked --lib -- --exact dep_only::tests::toolchain_channel_clears_only_forward dep_only::tests::engine_pin_clears_only_forward dep_only::tests::vet_exemption_clears_only_forward 2>&1 | grep -q "test result: ok. 3 passed; 0 failed"'
+sh -c 'cargo test -p spec-spine-core --locked --lib -- --exact dep_only::tests::toolchain_channel_clears_only_forward 2>&1 | grep -q "test result: ok. 1 passed; 0 failed"'
+sh -c 'cargo test -p spec-spine-core --locked --lib -- --exact dep_only::tests::engine_pin_clears_only_forward 2>&1 | grep -q "test result: ok. 1 passed; 0 failed"'
+sh -c 'cargo test -p spec-spine-core --locked --lib -- --exact dep_only::tests::vet_exemption_clears_only_forward 2>&1 | grep -q "test result: ok. 1 passed; 0 failed"'
 # 3.6: end to end through the gate.
-sh -c 'cargo test -p spec-spine-cli --locked --test couple -- --exact a_forward_move_of_every_pin_auto_waives a_pin_that_does_not_move_forward_still_drifts 2>&1 | grep -q "test result: ok. 2 passed; 0 failed"'
+sh -c 'cargo test -p spec-spine-cli --locked --test couple -- --exact a_forward_move_of_every_pin_auto_waives 2>&1 | grep -q "test result: ok. 1 passed; 0 failed"'
+sh -c 'cargo test -p spec-spine-cli --locked --test couple -- --exact a_pin_that_does_not_move_forward_still_drifts 2>&1 | grep -q "test result: ok. 1 passed; 0 failed"'
 # 3.5: the guide says so.
 grep -q 'only when it moves forward' docs/adoption-guide.md
 ```

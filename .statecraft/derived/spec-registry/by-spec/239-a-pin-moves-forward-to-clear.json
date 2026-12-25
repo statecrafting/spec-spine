@@ -47,7 +47,7 @@
     "sectionDigests": {
       "1-purpose": "e25c86da479e50a1bfe235bd323086d285dcfd5823cb13d4ba922fd9edf1c83d",
       "2-territory": "e3d90e4c07fc7e2a9394f4b1eac153b195e6bc13470ff09d9132f5b790e1d561",
-      "239-a-pin-clears-the-gate-only-when-its-version-moves-forward": "3eb42a04634ab0c4e8cd054a834c0d0847020bc35b0f0e0548eeb9521d9c1aa2",
+      "239-a-pin-clears-the-gate-only-when-its-version-moves-forward": "0a8b8ce635e37f6090f32be64fafe05995b1be7f371dbe5a3f2cbf2d428d1715",
       "3-1-the-toolchain-channel-amends-214-3-1": "7ca07efc5d712b36cab410260d3e15e9683e92db541df2c209e30cebb78e50dd",
       "3-2-the-engine-pin-amends-214-3-2": "6e8281abd26412fddfe8729b3dd1d26d4eef35cd2ed61363e6a9314244129b72",
       "3-3-a-vet-exemption-s-version-amends-214-3-3": "5d774e44513c83d0b40859d18ac3643fbe2b1f03aa66b7c95e55e177e03e2acf",
@@ -58,7 +58,7 @@
       "4-consequences": "e1055ecb45a9ed587233d697ea4a16916bc37ed93a33f2abd78f6181a3ecce78",
       "5-out-of-scope": "915a59455200dc80e9f3f3d743e6931a76cb8b08dcdceda2c86f0e82aa6f38a0",
       "6-decisions": "6d425643da4e5e7b7fb6efd9601c2103942e7396fa1f1f7e285920f5eea857a6",
-      "verification": "485994b806f6a2fa7e4be712b499d9700e0f768fe685ce8422e3f9f30c5d9a9b"
+      "verification": "85285fba1c085eb6fbb80f6dfbb9c8d97d577261327ac5fdeee62d8257945061"
     },
     "sectionHeadings": [
       "239: A pin clears the gate only when its version moves forward",
@@ -81,6 +81,6 @@
     "summary": "Spec 214 lets a change through the coupling gate without a spec edit when it only moves a pin: the toolchain channel, the engine's `required_version` or the version of a cargo-vet exemption. It compares strings, so a move to `nightly`, to an older version or from an exact engine pin to a range clears too. This spec narrows it to an ordinary move: a plain release version on both sides, and the new one higher. Everything else needs the owning spec, as it did before 214.\n",
     "title": "A pin clears the gate only when its version moves forward"
   },
-  "shardHash": "09e7f333eac9154a442511c36d87e659fd3e1c718bf0ba0f8dfc20e9f83cf880",
+  "shardHash": "6afa069180fb83712808bd791c77cbb5cb04c44a02b9290ad8405899d791a5df",
   "specVersion": "1.11.0"
 }
