@@ -78,7 +78,7 @@ or absent.
 | any | `n-a`, `deferred` | no | takes its answer from `status` |
 | `superseded`, `retired` | any | no | takes its answer from `status` |
 
-Three sentences make the table usable.
+Four rules make the table usable.
 
 **`approved` plus `pending` is a work order.** It is the state a specify-first
 corpus lives in for months, and it is the state `spec-spine registry plan`
@@ -93,6 +93,13 @@ window.
 settled. That is what keeps a bootstrap spec owning no code from being offered
 as ready forever, and it is why `n-a` exists for a record spec that is ratified
 and owns nothing.
+
+**An unbuilt amendment made in place reopens the spec.** When a change adds to a
+`complete` spec's own text a requirement it does not build, the same change moves
+that spec to `in-progress`, and the change that builds it moves it back. `status`
+does not move. An `amends` edge does not reopen the amended spec, because the
+amending spec carries its own state. An unbuilt spec that depends on a reopened
+spec waits until that spec is `complete` again (spec 237).
 
 The specs behind the rows are 041 (completion held to claims), 044 (in-progress
 is in flight) and 045 (absent implementation defers to status). This page is a

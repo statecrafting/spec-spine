@@ -1,0 +1,34 @@
+{
+  "mapping": {
+    "dependsOn": [
+      "035-registry-plan-ready-set",
+      "037-amendment-authoring",
+      "056-the-contract-records-the-lifecycle-table"
+    ],
+    "implementingPaths": [
+      {
+        "path": "standards/spec/contract.md",
+        "source": "spec-edge"
+      }
+    ],
+    "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "standards/spec/contract.md"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "standards/spec/contract.md"
+        }
+      }
+    ],
+    "specId": "237-an-unbuilt-amendment-reopens-a-spec",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "b5c1bd6805035b7abb7b7200f00aace390883419e1e6958107e9ea93fde33649"
+}
