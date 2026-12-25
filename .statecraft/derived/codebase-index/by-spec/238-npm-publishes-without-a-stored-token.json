@@ -47,8 +47,8 @@
       }
     ],
     "specId": "238-npm-publishes-without-a-stored-token",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "85bba44b8cbe655d7ea6d31432c64b915d664548a35ca5f115ac0eb5476c562c"
+  "shardHash": "8ac7d8261bfa6484780d516ded06cbb33dc03c97b69bfdb2f7cdebc46b6b2cba"
 }
