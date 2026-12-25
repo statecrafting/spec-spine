@@ -1236,7 +1236,7 @@ fn discover_specs(
     dirs.sort();
     // Spec 142 §3.1: every unit a live spec takes over from a predecessor with a
     // partial `supersedes`, as `(predecessor as written, unit subject)`.
-    let mut handed_over: Vec<(String, Unit)> = Vec::new();
+    let mut handed_over: Vec<(String, Unit, String)> = Vec::new();
     for dir in dirs {
         let spec_md = dir.join("spec.md");
         if !spec_md.is_file() {
@@ -1293,7 +1293,7 @@ fn discover_specs(
                     fm.status,
                     spec_spine_types::Status::Superseded | spec_spine_types::Status::Retired
                 ) {
-                    handed_over.push((s.spec().to_string(), u.subject()));
+                    handed_over.push((s.spec().to_string(), u.subject(), fm.id.clone()));
                 }
             }
         }
@@ -1315,22 +1315,57 @@ fn discover_specs(
     // as compile resolves it (spec 015).
     if !handed_over.is_empty() {
         let ids: BTreeSet<String> = out.iter().map(|s| s.id.clone()).collect();
+        for (pred, _, _) in &mut handed_over {
+            *pred = crate::spec_id::resolve_spec_ref(pred, &ids);
+        }
         for spec in &mut out {
             for (field, unit, ownership) in &mut spec.units {
-                if !*ownership || matches!(field, SourceField::Supersedes | SourceField::References)
-                {
+                if !*ownership || matches!(field, SourceField::References) {
                     continue;
                 }
                 let subject = unit.subject();
-                if handed_over.iter().any(|(pred, u)| {
-                    *u == subject && crate::spec_id::resolve_spec_ref(pred, &ids) == spec.id
-                }) {
+                // A claim that itself came by hand-over is given up only when
+                // the chain ends at a spec that keeps the unit. A cycle has no
+                // such spec, and must not leave the unit with no owner.
+                let given_up = if matches!(field, SourceField::Supersedes) {
+                    hand_over_ends(&handed_over, &spec.id, &subject)
+                } else {
+                    handed_over
+                        .iter()
+                        .any(|(pred, u, _)| *u == subject && *pred == spec.id)
+                };
+                if given_up {
                     *ownership = false;
                 }
             }
         }
     }
     Ok(out)
+}
+
+/// True when `from` hands `unit` on and some chain of hand-overs from it ends at
+/// a spec that hands it to no one.
+fn hand_over_ends(handed_over: &[(String, Unit, String)], from: &str, unit: &Unit) -> bool {
+    let next = |id: &str| -> Vec<&str> {
+        handed_over
+            .iter()
+            .filter(|(pred, u, succ)| pred == id && u == unit && succ != id)
+            .map(|(_, _, succ)| succ.as_str())
+            .collect()
+    };
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    let mut stack = next(from);
+    while let Some(id) = stack.pop() {
+        if !seen.insert(id) {
+            continue;
+        }
+        let after = next(id);
+        if after.is_empty() {
+            return true;
+        }
+        stack.extend(after);
+    }
+    false
 }
 
 /// Route an unresolved unit's diagnostic by severity tier (spec 023 §3.1).

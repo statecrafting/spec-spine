@@ -24,7 +24,7 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 use spec_spine_types::{
     BypassEntry, BypassSource, CodebaseIndex, Config, Error, LineSpan, Registry, Severity,
-    Violation,
+    TraceSource, Violation,
 };
 
 use crate::coverage::{Ownership, classify, in_coverage_universe_with};
@@ -754,6 +754,10 @@ pub fn owners_for_path(
 ) -> BTreeSet<String> {
     // 1. Candidate (owner, span) pairs across both linkage sources.
     let mut candidates: Vec<(String, Option<LineSpan>)> = Vec::new();
+    // The file of a section or symbol claim, which the indexer also lists as an
+    // implementing path. It says where the claim is, not that the claim is the
+    // whole file (spec 246 3.1).
+    let mut around_spans: Vec<(String, Option<LineSpan>)> = Vec::new();
     for m in &index.traceability.mappings {
         for ru in &m.resolved_units {
             if !ru.ownership {
@@ -766,21 +770,39 @@ pub fn owners_for_path(
             }
         }
         for ip in &m.implementing_paths {
-            if claim_matches(&ip.path, path) {
-                candidates.push((m.spec_id.clone(), None)); // whole-file
+            if !claim_matches(&ip.path, path) {
+                continue;
+            }
+            // `SpecEdge` alone means every source is an owning unit. When one
+            // of them has a span in this file, step 1 already read them all.
+            let from_a_span = ip.source == TraceSource::SpecEdge
+                && m.resolved_units.iter().any(|ru| {
+                    ru.ownership
+                        && ru
+                            .locations
+                            .iter()
+                            .any(|l| l.span.is_some() && l.file == ip.path)
+                });
+            let whole = (m.spec_id.clone(), None);
+            if from_a_span {
+                around_spans.push(whole);
+            } else {
+                candidates.push(whole);
             }
         }
     }
 
     // 2. Supersedes transfer: a successor inherits its predecessor's authority
     //    (with the same span). Additive: the predecessor is not removed.
-    let mut transferred: Vec<(String, Option<LineSpan>)> = Vec::new();
-    for (owner, span) in &candidates {
-        for succ in transitive_superseders(owner, superseders) {
-            transferred.push((succ, *span));
+    for claims in [&mut candidates, &mut around_spans] {
+        let mut transferred: Vec<(String, Option<LineSpan>)> = Vec::new();
+        for (owner, span) in claims.iter() {
+            for succ in transitive_superseders(owner, superseders) {
+                transferred.push((succ, *span));
+            }
         }
+        claims.extend(transferred);
     }
-    candidates.extend(transferred);
 
     // 3. Keep owners whose span overlaps a hunk (empty hunks ⇒ whole-file change
     //    overlaps everything).
@@ -790,6 +812,11 @@ pub fn owners_for_path(
         if applies {
             owners.insert(spec_id.clone());
         }
+    }
+    // A change outside every claimed span still belongs to the specs that claim
+    // parts of the file: reading spans narrows the owners and frees no line.
+    if owners.is_empty() {
+        owners.extend(around_spans.into_iter().map(|(id, _)| id));
     }
 
     // 4. Amends-awareness, only when the base owner set is non-empty (FR-005

@@ -593,7 +593,13 @@ fn try_dependency_only_waiver(
         files.push(FileContents {
             path: f.path.clone(),
             base: git_show(repo, &merge_base, &f.path),
-            head: git_show(repo, &args.head, &f.path),
+            head: if args.include_uncommitted {
+                // The diff reaches the working tree, so its content is what is
+                // judged. The flag already requires `head` to be the checkout.
+                worktree_text(&repo.join(&f.path))
+            } else {
+                git_show(repo, &args.head, &f.path)
+            },
         });
     }
     Ok(dependency_only_waiver(&files))
@@ -729,6 +735,15 @@ fn git_show(repo: &Path, rev: &str, path: &str) -> Option<String> {
         return None; // absent at this rev (created/deleted); fail closed upstream
     }
     Some(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// A regular file's text in the working tree. A symbolic link is `None`, since
+/// git records the link and not what it points at.
+fn worktree_text(path: &Path) -> Option<String> {
+    let kind = std::fs::symlink_metadata(path).ok()?.file_type();
+    kind.is_file()
+        .then(|| std::fs::read_to_string(path).ok())
+        .flatten()
 }
 
 fn run_git_diff(repo: &Path, revs: &[&str]) -> Result<String, Error> {
