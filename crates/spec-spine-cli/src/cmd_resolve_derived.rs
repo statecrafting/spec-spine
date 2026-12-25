@@ -16,7 +16,7 @@ use serde::Serialize;
 use spec_spine_core::resolve_derived::{
     self as plan, AuthoredChange, Marker, Refusal, RefusalReason, UnmergedPath,
 };
-use spec_spine_types::{Error, Severity, Verdict, Violation};
+use spec_spine_types::{Config, Error, Severity, Verdict, Violation};
 
 use crate::load_repo_config;
 use crate::out;
@@ -268,6 +268,31 @@ fn emit(report: &Report, code: u8, json: bool, derived: &str) -> Result<u8, Erro
         }
     }
     Ok(code)
+}
+
+/// Beside a stale verdict, say when an unfinished merge is the cause and name
+/// this verb (spec 241 3.1).
+///
+/// `resolve-derived` refuses in a subdirectory of the working tree, so the note
+/// is left out there. It is left out too when git does not answer: this is a
+/// note beside a verdict already reached, and never turns it into a failure.
+pub(crate) fn note_unmerged(repo: &Path, cfg: &Config) {
+    let git = Git { repo };
+    if git.require_top_level().is_err() {
+        return;
+    }
+    let root = literal(trim_root(&cfg.layout.derived_dir));
+    let Ok(listing) = git.read(&["ls-files", "--unmerged", "-z", "--", &root]) else {
+        return;
+    };
+    let count = plan::parse_unmerged(&listing).len();
+    if count > 0 {
+        eprintln!(
+            "note: {count} derived file(s) are in an unfinished merge. Resolve and stage the \
+             authored files, then run `spec-spine resolve-derived`; it regenerates and stages \
+             the derived ones."
+        );
+    }
 }
 
 /// `.statecraft/derived/` and `./.statecraft/derived` name one root.

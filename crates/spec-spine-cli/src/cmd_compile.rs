@@ -145,6 +145,7 @@ pub fn run(
             Freshness::Stale { actual, .. } => {
                 eprintln!("{actual}");
                 eprintln!("spec-registry is STALE: run `spec-spine compile` and commit the result");
+                crate::cmd_resolve_derived::note_unmerged(repo, &cfg);
                 Ok(1)
             }
         };
