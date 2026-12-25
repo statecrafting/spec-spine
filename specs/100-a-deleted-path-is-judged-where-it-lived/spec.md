@@ -123,11 +123,10 @@ the gate's inputs from git (`cmd_couple.rs`), the JSON facade entry in `lib.rs`,
 the verdict schema constant, the two documentation files that record the request
 member and the schema bump, and the acceptance in both `couple.rs` test files.
 
-It claims no new file. Everything it changes is territory another spec
-established and this spec extends or amends.
-
-Since 2026-12-25 it also claims `crates/spec-spine-cli/tests/prior_roots.rs`,
-which tests the request member of section 3.8.
+Everything the build changed is territory another spec established and this
+spec extends or amends. The one file it claims itself is
+`crates/spec-spine-cli/tests/prior_roots.rs`, added on 2026-12-25 to test the
+request member of section 3.8.
 
 ## 3. Behavior
 
