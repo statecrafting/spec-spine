@@ -256,7 +256,7 @@
       "contentHash": "0784f57c841e6f1db23f5dde84c2374b11e388a9218cb5a4a22d952f4c538604"
     },
     "scripts/test-verify-sweep.py": {
-      "contentHash": "c28690e456a148a1fc7c92ec042b39e79521d57f79009a10f15355975f629c1d"
+      "contentHash": "97c921cb5dafb90aea8b89eb192749ecb0cbae0dca877e41db586aff4e6ce05f"
     },
     "scripts/verify-closed-consumer.py": {
       "contentHash": "840b95139f9300ee2c1f9810f2c5a7567c622f253266752908ab618254069371"

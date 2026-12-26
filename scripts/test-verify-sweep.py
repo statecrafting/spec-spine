@@ -963,6 +963,9 @@ class SweepRegressions(unittest.TestCase):
             "002-b": [sees, clean, "grep -qx original sentinel"],
         })
         self.assertNotEqual(run([BIN, "--repo", self.repo, "check"]).returncode, 0)
+        # The premise of the second block: fixture() commits this file, so a
+        # restore brings its first content back and does not remove it.
+        self.assertEqual(checked(["git", "show", "HEAD:sentinel"], self.repo), "original")
         result = self.sweep()
         self.assertEqual(result.returncode, 0, result.stderr)
         report = self.report({"passed": 2})
