@@ -11,7 +11,8 @@ real release-mode sweeps. The last are spec 150's: one case per rule of the
 now drive it through the script. Then
 spec 157's: --shard partitions the selection, and refuses a bad value. Then
 spec 226's: the nightly's join proves the shards are the whole corpus. Spec
-232's: the deal behind --shard, and the sweep's refusal of a bad one.
+232's: the deal behind --shard, and the sweep's refusal of a bad one. Spec 247's:
+a revision whose version is one release ahead of its pin.
 
 Build target/release/spec-spine first, then run python3 scripts/test-verify-sweep.py.
 Use --sweep-script PATH to test an exported historical script as a negative
@@ -792,6 +793,7 @@ class SweepRegressions(unittest.TestCase):
         tools.mkdir()
         sweep = tools / "verify-sweep.sh"
         shutil.copy(SCRIPT, sweep)
+        shutil.copy(SOURCE / "scripts/candidate-view.sh", tools)
         planted = tools / "acceptance-deal.py"
         good = "1\t001-a\n2\t002-b\n1\t003-c\n"
         plant = "import sys\nsys.stdout.write({!r})\nsys.exit({})\n"
@@ -919,6 +921,92 @@ class SweepRegressions(unittest.TestCase):
             self.refused(shards, 2, words)
             path.write_text(good, encoding="utf-8")
         self.assertEqual(self.join(shards, 2).returncode, 0)
+
+    def ahead(self, blocks, pin="0.0.1", releases=("0.0.1",)):
+        # A revision whose version is the engine's own and whose pin is <pin>.
+        # The derived trees are written at the version's own pin, then the pin
+        # and its two records are set back, as a release in flight has them.
+        version = checked([BIN, "--version"]).removeprefix("spec-spine ")
+        config = ('derived_dir = ".statecraft/derived"\n'
+                  'state_dir = ".statecraft/state"\n\n[index]\nextra_hashed_inputs = '
+                  '["spec-spine.toml", ".statecraft/environment.json"]\n\n[meta]\n'
+                  f'required_version = "={version}"\n')
+        self.fixture({sid: [line.replace("VERSION", version) for line in lines]
+                      for sid, lines in blocks.items()}, config=config)
+        environment = self.repo / ".statecraft/environment.json"
+        environment.write_text(
+            f'{{\n  "pins": {{\n    "spec_spine": "{version}"\n  }}\n}}\n', encoding="utf-8")
+        (self.repo / "Cargo.toml").write_text(
+            f'[workspace.package]\nversion = "{version}"\n', encoding="utf-8")
+        (self.repo / ".gitignore").write_text("build-meta.json\n", encoding="utf-8")
+        checked([BIN, "--repo", self.repo, "index"])
+        toml = self.repo / "spec-spine.toml"
+        inputs = self.repo / ".statecraft/derived/codebase-index/inputs.json"
+        toml.write_text(toml.read_text().replace(f'"={version}"', f'"={pin}"'))
+        environment.write_text(environment.read_text().replace(version, pin))
+        inputs.write_text(re.sub(r"[0-9a-f]{64}", "0" * 64, inputs.read_text(), count=1))
+        self.commit()
+        for release in releases:
+            checked(["git", "-c", "tag.gpgsign=false", "tag", f"v{release}"], self.repo)
+        return version
+
+    def test_a_version_one_release_ahead_is_swept_in_the_candidate_view(self):
+        # The first block sees the raised pin on a clean tree, then leaves
+        # residue of both kinds; the second proves the restore went back to the
+        # view and not to the revision, whose pin the engine refuses.
+        sees = "grep -qx 'required_version = \"=VERSION\"' spec-spine.toml"
+        clean = 'test -z "$(git status --porcelain)"'
+        version = self.ahead({
+            "001-a": [sees, clean, "echo changed > sentinel",
+                      "git -c user.name=x -c user.email=x@example.invalid "
+                      "-c commit.gpgsign=false commit -qam residue"],
+            "002-b": [sees, clean, "grep -qx original sentinel"],
+        })
+        self.assertNotEqual(run([BIN, "--repo", self.repo, "check"]).returncode, 0)
+        result = self.sweep()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = self.report({"passed": 2})
+        self.assertEqual(report["schemaVersion"], "1.4.0")
+        said = f"judged as pinned to {version}; the committed pin is 0.0.1"
+        self.assertIn(said, report["candidateView"]["statement"])
+        self.assertNotEqual(report["candidateView"]["tree"], self.sha)
+        self.assertIn(said, (self.out / "sweep.md").read_text(encoding="utf-8"))
+        self.assertIn(said, result.stderr)
+
+    def test_affected_by_selects_in_the_candidate_view(self):
+        self.ahead({"001-a": ["true"], "002-b": ["test -f notes.txt"]})
+        base = self.sha
+        (self.repo / "notes.txt").write_text("x\n", encoding="utf-8")
+        self.commit()
+        result = self.sweep(extra=("--affected-by", base))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = self.report({"passed": 1})
+        self.assertEqual([row["id"] for row in report["specs"]], ["002-b"])
+        self.assertEqual(report["schemaVersion"], "1.4.0")
+
+    def test_a_revision_the_view_refuses_is_not_swept(self):
+        # Two releases behind. The marker proves that no block ran.
+        marker = self.root / "ran"
+        self.ahead({"001-a": [f"touch {shlex.quote(str(marker))}"]},
+                   releases=("0.0.1", "0.0.2"))
+        result = self.sweep()
+        self.assertEqual(result.returncode, 3, result.stderr)
+        self.assertIn("not the release immediately before", result.stderr)
+        self.assertFalse(marker.exists())
+        self.assertFalse((self.out / "sweep.json").exists())
+
+    def test_a_pin_equal_to_the_version_reports_no_view(self):
+        version = checked([BIN, "--version"]).removeprefix("spec-spine ")
+        self.ahead({"001-a": ["true"]}, pin=version, releases=())
+        inputs = ".statecraft/derived/codebase-index/inputs.json"
+        checked([BIN, "--repo", self.repo, "index"])
+        if checked(["git", "status", "--porcelain", inputs], self.repo):
+            self.commit()
+        result = self.sweep()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = self.report({"passed": 1})
+        self.assertEqual(report["schemaVersion"], "1.1.0")
+        self.assertNotIn("candidateView", report)
 
     def fixture_reset(self):
         # A second fixture in the same test: the repository is rebuilt from

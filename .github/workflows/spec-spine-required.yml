@@ -88,6 +88,11 @@ jobs:
         run: cargo build --bin spec-spine --locked
       - name: Stage the candidate-built engine
         run: mkdir -p .bin && cp target/debug/spec-spine .bin/spec-spine
+      # Spec 247: while one release is in flight the pin names the release before
+      # this version. This raises it in this checkout only; the managed governance
+      # job judges the committed tree with the pinned release.
+      - name: Raise the pin for the candidate-built engine
+        run: sh scripts/candidate-view.sh .bin/spec-spine
       - name: Governance with the candidate-built engine
         run: sh scripts/statecraft/gate.sh governance
       - name: Coupling (pull request)

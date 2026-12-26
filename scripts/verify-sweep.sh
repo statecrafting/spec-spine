@@ -388,6 +388,29 @@ else
 fi
 ss_version=$("$ss" --version 2>/dev/null) || die "$ss does not answer --version"
 
+# --- the candidate view (spec 247) -----------------------------------------
+#
+# While one release is in flight, <rev> pins the release before its own version
+# and the engine built from it refuses it. The sweep then judges <rev> with the
+# pin raised, committed here on a detached HEAD that no branch names, so a
+# block sees a clean tree and the restore below has a revision to return to.
+# When the pin equals the version nothing changes and this is <rev> itself.
+swept="$sha"
+view=$( cd "$tree" && sh "$script_dir/candidate-view.sh" "$ss" 2>"$out/view.log" ) || {
+  cat "$out/view.log" >&2
+  die "$short cannot be judged by $ss_version (candidate-view.sh)"
+}
+if [ -n "$(git -C "$tree" status --porcelain)" ]; then
+  git -C "$tree" -c user.name=verify-sweep -c user.email=verify-sweep@localhost.invalid \
+    -c commit.gpgsign=false -c core.hooksPath=/dev/null \
+    commit -qam "candidate view of $sha (not a revision of any branch)" >/dev/null \
+    || die "cannot record the candidate view of $short"
+  swept=$(git -C "$tree" rev-parse --verify HEAD) || die "cannot resolve the candidate view of $short"
+  say "$PROG: $view"
+else
+  view=""
+fi
+
 # --- the per-spec limit ---------------------------------------------------
 #
 # One block that hangs must not cost the verdict on every other spec. The limit
@@ -547,7 +570,7 @@ fi
 selected_by=""
 if [ -n "$affected_by" ]; then
   selection="affected-by $affected_by"
-  "$ss" --repo "$tree" verify --affected-by "$base_sha" --head "$sha" --plan --json \
+  "$ss" --repo "$tree" verify --affected-by "$base_sha" --head "$swept" --plan --json \
     > "$out/affected.json" 2> "$out/logs/_affected.log" \
     || die "the --affected-by selection failed at $short (verify --affected-by exited $?); see $out/logs/_affected.log"
   SWEEP_AFFECTED_JSON="$out/affected.json" python3 -c '
@@ -698,14 +721,14 @@ for id in $selected; do
     || die "cannot inspect the isolated worktree after $id"
   tree_head=$(git -C "$tree" rev-parse --verify HEAD) \
     || die "cannot resolve the isolated worktree revision after $id"
-  if [ -n "$tree_status" ] || [ "$tree_head" != "$sha" ] \
+  if [ -n "$tree_status" ] || [ "$tree_head" != "$swept" ] \
     || git -C "$tree" symbolic-ref -q HEAD >/dev/null 2>&1; then
     dirty=1
     # Restore both the index and tracked files from the immutable revision.
     # A path checkout would preserve staged edits; a clean status alone would
     # miss a block that committed them. Detach so no branch is moved here.
-    git -C "$tree" checkout --detach --force "$sha" >/dev/null 2>&1 \
-      || die "cannot restore the isolated worktree to $sha after $id"
+    git -C "$tree" checkout --detach --force "$swept" >/dev/null 2>&1 \
+      || die "cannot restore the isolated worktree to $swept after $id"
     git -C "$tree" clean -fdq >/dev/null 2>&1 \
       || die "cannot clean the isolated worktree after $id"
     tree_status=$(git -C "$tree" status --porcelain) \
@@ -750,6 +773,8 @@ SWEEP_CORPUS_SIZE="$(printf '%s\n' $corpus | grep -c . | tr -d ' ')" \
 SWEEP_SHARD_I="$shard_i" \
 SWEEP_SHARD_N="$shard_n" \
 SWEEP_SELECTION_SIZE="$selection_size" \
+SWEEP_VIEW="$view" \
+SWEEP_SWEPT="$swept" \
 python3 - <<'PY' || die "cannot write the report to $out"
 import json, os, pathlib
 
@@ -855,6 +880,14 @@ if env["SWEEP_SHARD_N"]:
         "selectionSize": int(env["SWEEP_SELECTION_SIZE"]),
         "specs": [s["id"] for s in specs],
     }
+if env["SWEEP_VIEW"]:
+    # 1.4.0 (spec 247): additive, and written only when the pin was raised. The
+    # tree swept is then not the revision's own, and the report says so.
+    report["schemaVersion"] = "1.4.0"
+    report["candidateView"] = {
+        "statement": env["SWEEP_VIEW"],
+        "tree": env["SWEEP_SWEPT"],
+    }
 (out / "sweep.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
 
 not_passing = [s for s in specs if s["outcome"] in ("failed", "not-declared", "not-run")]
@@ -863,6 +896,7 @@ md = [
     "",
     f"- revision: `{env['SWEEP_SHA']}` (ancestor of `{env['SWEEP_TRUSTED']}`)",
     f"- binary: `{env['SWEEP_VERSION']}` ({env['SWEEP_ORIGIN']})",
+    *([f"- candidate view: {env['SWEEP_VIEW']}"] if env["SWEEP_VIEW"] else []),
     f"- selection: {env['SWEEP_SELECTION']}"
     + (f" ({env['SWEEP_SELECTION_SIZE']} of {env['SWEEP_CORPUS_SIZE']} specs; change "
        f"`{env['SWEEP_MERGE_BASE'][:9]}...{env['SWEEP_SHORT']}`)" if env["SWEEP_AFFECTED_BY"] else ""),
