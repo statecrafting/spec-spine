@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rendered by Statecraft from profile github-actions-rust revision 49.
+# Rendered by Statecraft from profile github-actions-rust revision 51.
 # The one definition of this repository's gate: `make gate` and `make code`
 # run it locally, and CI runs the same script, so the two cannot drift. Only
 # the repository-local .bin/spec-spine is used; a spec-spine elsewhere
@@ -877,7 +877,9 @@ case "$MODE" in
     printf '%s' "${PR_BODY:-}" > "$body"
     spec_spine couple --base "$BASE_SHA" --head "$HEAD_SHA" --pr-body "$body"
     waived "$BASE_SHA" "$HEAD_SHA"
-    git -c core.quotePath=false diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA" > "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/statecraft-pr-changed"
+    # Revision 50: a submodule entry is part of the change whatever .gitmodules says
+    # of it, so every diff names --ignore-submodules=none.
+    git -c core.quotePath=false diff --no-renames --ignore-submodules=none --name-only "$BASE_SHA...$HEAD_SHA" > "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/statecraft-pr-changed"
     ratified "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/statecraft-pr-changed"
     ;;
   couple-group)
@@ -898,7 +900,7 @@ case "$MODE" in
     # Each read is its own command, never the left side of a pipe: this shell
     # has no pipefail, and a read that failed into `sort` would be an empty
     # list the waiver rule then trusts (revision 7).
-    git -c core.quotePath=false diff --no-renames --name-only "$BASE_SHA" "$HEAD_SHA" > "$tmp/statecraft-group-paths.raw"
+    git -c core.quotePath=false diff --no-renames --ignore-submodules=none --name-only "$BASE_SHA" "$HEAD_SHA" > "$tmp/statecraft-group-paths.raw"
     sort -u "$tmp/statecraft-group-paths.raw" > "$tmp/statecraft-group-paths"
     gh api --paginate "repos/$REPO/pulls/$pr/files" \
       --jq '.[] | .filename, (.previous_filename // empty)' > "$tmp/statecraft-pr-paths.raw"
