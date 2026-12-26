@@ -11,8 +11,8 @@
   "producedBy": "spec-spine attest, over this case's corpus/",
   "schemaVersion": "1.0.0",
   "subject": {
-    "attestationHash": "sha256:dfa949dd7fea9d89b84c0400aa81d1862b047f8b29a86aadd2933b54496823c4",
+    "attestationHash": "sha256:9f12dc15857d3ddd462e26c7157900f0a616e7fbeff014b3a9caa49097d3a81d",
     "kind": "corpus"
   },
-  "toolVersion": "0.33.0"
+  "toolVersion": "0.34.0"
 }
