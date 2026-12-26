@@ -190,7 +190,7 @@
       "contentHash": "68654c2933b9c34bc01673f53205f93028da4f789597e5675791662076118192"
     },
     "docs/releasing.md": {
-      "contentHash": "272a8446d171f6e29a7226ad89d75bb9134d3aa8f21542ba8287a1182241e2dd"
+      "contentHash": "572ddcf2daecb115d6b7c148993baae8bd6b770580d0a92a1ef0313f09ba04b6"
     },
     "docs/schema-versioning.md": {
       "contentHash": "0146858132f2b862eae7835a0aff9fedf0ac225806dec6f6b4f92c25db759b28"
@@ -223,7 +223,7 @@
       "contentHash": "fe1e8243b1cf089d3bf9dfe261a30ad752377302be86644f68e28a27d7ee0e5a"
     },
     "scripts/candidate-view.sh": {
-      "contentHash": "311a4cd2dca524ee02e22c984f65fc07fc6ce68ca9b5b05bae7249909ce2289a"
+      "contentHash": "747bd0aeb349d52cbfb0ce935caa73c0e4e44a21a5993d5d386f985355201369"
     },
     "scripts/check-authored-content.sh": {
       "contentHash": "dfa3a4daa5214f23ad5706204c533cfb662a97fbaab4950432627623bfe365c6"
@@ -250,7 +250,7 @@
       "contentHash": "9d5bf2fd453f9c3ad4c3b0b35d52baf9892a23b549bb66ad349f807a3369e436"
     },
     "scripts/test-candidate-view.sh": {
-      "contentHash": "befad127ccaacaaa7808e23797b2a6b626a5acaf1cfc69155dc063688eaf2bfd"
+      "contentHash": "d3cdd2e043569d904a82382c75485402d4dee1a70ccbf6be4109fed2f0f7c224"
     },
     "scripts/test-install.sh": {
       "contentHash": "0784f57c841e6f1db23f5dde84c2374b11e388a9218cb5a4a22d952f4c538604"

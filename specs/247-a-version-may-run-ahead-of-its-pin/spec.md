@@ -113,9 +113,12 @@ Exit 2, with the tree untouched:
    read from the `vX.Y.Z` tags, so a checkout without tags refuses;
 2. the engine does not report the package version, or does not answer;
 3. the tree has a change that is not committed, an untracked file included;
-4. the package version is not `X.Y.Z`.
+4. the package version is not `X.Y.Z`;
+5. `.statecraft/environment.json` is missing, or does not record the pin as
+   `pins.spec_spine`.
 
-Exit 1, when the engine then changes anything but exactly these three files:
+Exit 1, when the engine fails to compile or index the raised tree, or when it then
+changes anything but exactly these three files:
 `spec-spine.toml`, `.statecraft/environment.json` and
 `.statecraft/derived/codebase-index/inputs.json`. A stale committed shard is this case,
 so the view cannot repair a tree on its way to being judged.

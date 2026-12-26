@@ -125,15 +125,15 @@
     "sectionDigests": {
       "1-purpose": "8b7222371dacfda4ee824e7bd067ff2e8e6f4e727db34367e1b4a16d985d41ea",
       "2-territory": "cd5cb9abbea53a6a23597d11360df1e4769d528bdd0fc819b7adc5b0a28f8348",
-      "247-a-version-may-run-one-release-ahead-of-its-pin": "fab157ca0c3a453350355ad6d62f5e97a8d6924973c3498e2d5ae6b0da6e3485",
+      "247-a-version-may-run-one-release-ahead-of-its-pin": "23d99e63e1e4c8596ae80fb4d4902f809ba996ba769cf1ab75d8fb7370ec7529",
       "3-1-the-rule-amends-156-3-3-208-3-1-and-3-2-218-3-1-and-3-3": "82e3a524edc7da4fb6555afa2a72cc23976f93797c4d72cc35dbb427c7530c86",
       "3-2-the-view": "01863ca61218e4b652e5fa49fb7e2336ed125359fa907a45c61fa75719af666b",
-      "3-3-what-it-refuses": "200d71166750ac36de457e15e3478f69590f3216833c217573e6802587bf103b",
+      "3-3-what-it-refuses": "2cc67fa4c8fb3a46435b1c586db7377375f690a72e08e42762dd9b4effa52359",
       "3-4-where-it-runs": "a98d019de58e80d773ba81732c91727d835c60d342c633f11413a45c2975610d",
       "3-5-who-merges-it": "d3ee3c0068baedff863ed25955c4be54c4264d28b252639fb445cc57b8a1206f",
       "3-6-working-while-a-release-is-in-flight": "5df2a4de45b036aae9a171187a00271c37756cf10189e2c7556e3063b4b43ff9",
       "3-7-tests": "962124567bd58b82de15e66d5663fa855f0876daba03117f0697f32c425f76a9",
-      "3-behavior": "3d4f5bf4e43c9885289212ada6bfc6feba3be427a3931ae0a5f18f95890c26a2",
+      "3-behavior": "45eca323c835bd567b4c56306bedaff240aaf6b7c0152edfcc85c440e2229ceb",
       "4-consequences": "9239a9a962e6c3601462befb5fbee2b470175d4b1107a5153346a0cb0066f040",
       "5-out-of-scope": "0e7305f615b6826f0d286f8bf8e997de1fbe08425e0ed4796452561da7f6a874",
       "6-decisions": "fc0b28cd137e412f07f8b7351204608e3e464c264db83c7831f54fdec2ca0f4b",
@@ -161,6 +161,6 @@
     "summary": "A release moved the package version and the engine pin in one change, so the gate needed the release before that change could merge. The gate now accepts a released engine only when it was built from a commit on `main`, so that change can never pass. This lets the version merge first and the pin follow once the release is published. While the two differ, checks that run the engine built from the tree judge a disposable copy with the pin raised, within fixed limits, and the pinned release still judges the committed tree.\n",
     "title": "A version may run one release ahead of its pin"
   },
-  "shardHash": "f052b2ce16692226f57af7aed9210d60dbb2e911f63bcdc77c81777836de77e5",
+  "shardHash": "64eec6eb29571731e1abc729fc969b37a9fc91df7583e9da4b7b8237c3515b94",
   "specVersion": "1.11.0"
 }

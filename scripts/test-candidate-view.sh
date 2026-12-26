@@ -146,7 +146,17 @@ expect "a file the engine adds refuses" 1 "by-spec/002-b.json" any
 fixture "$BEFORE"
 sed "s/\"spec_spine\": \"[^\"]*\"/\"spec_spine\": \"$OLDER\"/" .statecraft/environment.json > "$work/t" && cat "$work/t" > .statecraft/environment.json
 g commit -qam "an environment record that names another release"
-expect "an environment record that disagrees with the pin refuses" 1 "must change exactly these files" any
+expect "an environment record that disagrees with the pin refuses" 2 "does not record the pin" untouched
+g rm -q .statecraft/environment.json && g commit -qm "no environment record"
+expect "a missing environment record refuses" 2 "does not record the pin" untouched
+
+fixture "$BEFORE"
+sed 's/^id: .*/id: "009-other"/' specs/001-a/spec.md > "$work/t" && cat "$work/t" > specs/001-a/spec.md
+g commit -qam "a spec the engine does not accept"
+expect "a tree the engine cannot compile refuses" 1 "the engine cannot compile this tree" any
+printf '#!/bin/sh\ncase "$1" in --version) echo "spec-spine %s" ;; index) exit 4 ;; esac\n' "$V" > "$work/no-index" && chmod +x "$work/no-index"
+fixture "$BEFORE"
+expect "an engine that cannot index refuses" 1 "the engine cannot index this tree (exit 4)" any "$work/no-index"
 
 fixture "$BEFORE"
 sed 's/^version = .*/version = "99.0.0-rc.1"/' Cargo.toml > "$work/t" && cat "$work/t" > Cargo.toml && g commit -qam "a prerelease"

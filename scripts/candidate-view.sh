@@ -19,9 +19,11 @@
 # engine's own pin check then stands as it is.
 #
 # Exit: 0 the tree can be judged (raised, or nothing to do)
-#       1 raising the pin changes a file beyond the three it may change
-#       2 refused: the pin, the version, the engine or the tree is not one this
-#         accepts; nothing was changed
+#       1 the tree cannot be judged with the pin raised: the engine fails on it,
+#         or changes a file beyond the three it may change. The checkout is left
+#         as the engine left it
+#       2 refused: the pin, its record, the version, the engine or the tree is
+#         not one this accepts; nothing was changed
 #       3 usage
 set -eu
 
@@ -65,6 +67,11 @@ previous=$(git tag -l 'v[0-9]*' | awk -v v="$version" '
   END { print best }')
 [ "$pin" = "$previous" ] || refuse "the pin $pin is not the release immediately before $version (by the tags, that is ${previous:-unknown})"
 
+dotted=$(printf '%s' "$pin" | sed 's/\./\\./g')
+if [ ! -f "$ENVIRONMENT" ] || [ "$(grep -c "^ *\"spec_spine\": \"$dotted\"" "$ENVIRONMENT")" != 1 ]; then
+  refuse "$ENVIRONMENT does not record the pin $pin as pins.spec_spine"
+fi
+
 says=$("$engine" --version) || refuse "$engine does not answer --version"
 [ "$says" = "spec-spine $version" ] || refuse "the engine answers '$says', and the package version is $version"
 
@@ -74,15 +81,18 @@ $dirty"
 
 scratch=$(mktemp)
 trap 'rm -f "$scratch"' EXIT
-dotted=$(printf '%s' "$pin" | sed 's/\./\\./g')
 sed "s/^required_version = \"=$dotted\"\$/required_version = \"=$version\"/" "$CONFIG" > "$scratch"
 cat "$scratch" > "$CONFIG"
-if [ -f "$ENVIRONMENT" ]; then
-  sed "s/^\( *\"spec_spine\": \)\"$dotted\"/\1\"$version\"/" "$ENVIRONMENT" > "$scratch"
-  cat "$scratch" > "$ENVIRONMENT"
-fi
-"$engine" compile >&2
-"$engine" index >&2
+sed "s/^\( *\"spec_spine\": \)\"$dotted\"/\1\"$version\"/" "$ENVIRONMENT" > "$scratch"
+cat "$scratch" > "$ENVIRONMENT"
+for verb in compile index; do
+  rc=0
+  "$engine" "$verb" >&2 || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    printf '%s: with the pin raised, the engine cannot %s this tree (exit %s)\n' "$PROG" "$verb" "$rc" >&2
+    exit 1
+  fi
+done
 
 # `status`, not `diff`: a file the engine adds or removes counts too.
 changed=$(git status --porcelain --untracked-files=all | LC_ALL=C sort)
