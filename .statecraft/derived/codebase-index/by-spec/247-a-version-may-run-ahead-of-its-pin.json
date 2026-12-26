@@ -229,8 +229,8 @@
       }
     ],
     "specId": "247-a-version-may-run-ahead-of-its-pin",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "f774e24b30e42f298f6d7dc608977f43b06caedacf3ca8a4417e15a6e10e67a2"
+  "shardHash": "485d8ead0118f88043b2597364fea7862ba39ca182242469c6a52a29d683e069"
 }

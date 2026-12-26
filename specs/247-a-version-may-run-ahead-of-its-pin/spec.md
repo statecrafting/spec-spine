@@ -1,7 +1,7 @@
 ---
 id: "247-a-version-may-run-ahead-of-its-pin"
 title: "A version may run one release ahead of its pin"
-status: draft
+status: approved
 kind: "process"
 created: "2026-12-26"
 implementation: complete
@@ -203,6 +203,13 @@ adds is untracked, and a diff of tracked files would not show it.
 
 **D-5 (2026-12-26): the cases run in `determinism`.** It is the one job that already
 builds the engine on Linux, macOS and Windows, and the view runs on all of them.
+
+**2026-12-26: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 

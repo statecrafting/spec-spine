@@ -125,7 +125,7 @@
     "sectionDigests": {
       "1-purpose": "8b7222371dacfda4ee824e7bd067ff2e8e6f4e727db34367e1b4a16d985d41ea",
       "2-territory": "cd5cb9abbea53a6a23597d11360df1e4769d528bdd0fc819b7adc5b0a28f8348",
-      "247-a-version-may-run-one-release-ahead-of-its-pin": "23d99e63e1e4c8596ae80fb4d4902f809ba996ba769cf1ab75d8fb7370ec7529",
+      "247-a-version-may-run-one-release-ahead-of-its-pin": "65454185a08639f413a050dd6bfc5d14f90a9f08c8630ecc1ea38740d24be342",
       "3-1-the-rule-amends-156-3-3-208-3-1-and-3-2-218-3-1-and-3-3": "82e3a524edc7da4fb6555afa2a72cc23976f93797c4d72cc35dbb427c7530c86",
       "3-2-the-view": "01863ca61218e4b652e5fa49fb7e2336ed125359fa907a45c61fa75719af666b",
       "3-3-what-it-refuses": "2cc67fa4c8fb3a46435b1c586db7377375f690a72e08e42762dd9b4effa52359",
@@ -136,7 +136,7 @@
       "3-behavior": "45eca323c835bd567b4c56306bedaff240aaf6b7c0152edfcc85c440e2229ceb",
       "4-consequences": "9239a9a962e6c3601462befb5fbee2b470175d4b1107a5153346a0cb0066f040",
       "5-out-of-scope": "0e7305f615b6826f0d286f8bf8e997de1fbe08425e0ed4796452561da7f6a874",
-      "6-decisions": "fc0b28cd137e412f07f8b7351204608e3e464c264db83c7831f54fdec2ca0f4b",
+      "6-decisions": "afb726fd87ede4f53ed3296c4e86000a840d3da1f1bed7e28a5e90d249d1785b",
       "verification": "a12b627de1cd0b38a712bfd3a4e3cdc2258cab095d9a373c5390d10aab474dde"
     },
     "sectionHeadings": [
@@ -157,10 +157,10 @@
       "Verification"
     ],
     "specPath": "specs/247-a-version-may-run-ahead-of-its-pin/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "A release moved the package version and the engine pin in one change, so the gate needed the release before that change could merge. The gate now accepts a released engine only when it was built from a commit on `main`, so that change can never pass. This lets the version merge first and the pin follow once the release is published. While the two differ, checks that run the engine built from the tree judge a disposable copy with the pin raised, within fixed limits, and the pinned release still judges the committed tree.\n",
     "title": "A version may run one release ahead of its pin"
   },
-  "shardHash": "64eec6eb29571731e1abc729fc969b37a9fc91df7583e9da4b7b8237c3515b94",
+  "shardHash": "1be0ab0efb6fb70da91756966bed99bb204f4f8a7939dc98d5944d271514320e",
   "specVersion": "1.11.0"
 }
