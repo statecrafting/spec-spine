@@ -61,7 +61,7 @@
       "contentHash": "eb528990bd00e0c8f1866080661ee8d5d5cc7e2b6c72da84d3793cd111e79636"
     },
     ".github/workflows/acceptance.yml": {
-      "contentHash": "dee9e52959d43814ebbafbf69c9e08972818240c4a745961ad5858a82a098ab4"
+      "contentHash": "59df1354d326fae8a3cde00d310bf320a88495cf98b58f5b54f06ecd3a1640f4"
     },
     ".github/workflows/affected-acceptance.yml": {
       "contentHash": "f7991c54ce90fb6c33dd00f99d7bfd3f020cae175f633d440031f27bc673c904"
@@ -73,7 +73,7 @@
       "contentHash": "76eeffad38ae8546599d8fe6740fa5e3e67b20c6acd0cd4ce8828bf7dcc50187"
     },
     ".github/workflows/determinism.yml": {
-      "contentHash": "d8039da8259f968b17c8db5f1c993ed54e87e3d9b7e59a0381de84d0d389fa8f"
+      "contentHash": "fc2c0e311b066918a20bfbd6a4a5796ea7eaa95ef8c208c1d755d76c5992884d"
     },
     ".github/workflows/release.yml": {
       "contentHash": "97f3a04b2e9cff4a9e9423a72308a1fcb0e60c6762ae9e8775a9f680be520caa"
@@ -82,7 +82,7 @@
       "contentHash": "45d59ae9eea98dfbf226d94499cf7d9efd4f01679d81e68cb221953a7751322f"
     },
     ".github/workflows/spec-spine-required.yml": {
-      "contentHash": "976b9e71ab3d42aee2793e977f7a161b8952e64ad1e0783e4925cd95ba3788e1"
+      "contentHash": "591788f3e6e82bd82eba4c8b8feef9cb95fe610bd23f23bb239c23150d516969"
     },
     ".github/workflows/statecraft-ai-review.yml": {
       "contentHash": "bbaaa0112828d9019a0351ba1800462e692b2c1d834862ccb635c62c5f945703"
@@ -109,10 +109,10 @@
       "contentHash": "d69a3e32e6d699b272fb622969ce4fb303cdd4f1d1fab5f0f017b5084e68e5ca"
     },
     "AGENTS.md": {
-      "contentHash": "430ad2aa44ddd3a7658a5f6a50951ab8433a8785ea0b698a032ebfd8bcf66eb2"
+      "contentHash": "1f38cc6ae7e0e77fac0e63dc57052dd8c6685b2ced14980a4a1f97b002c23a0b"
     },
     "CLAUDE.md": {
-      "contentHash": "98101dab65e0ea766a6d8b6c0d7ab17763eb75a4a36fe366e951d9867b7afc31"
+      "contentHash": "4c01a79e0baf8e5d4dbf6a63a2a6074c184f857aec4e92978b5d09515a5c6554"
     },
     "Makefile": {
       "contentHash": "12bf1373a48a515817a961daa14994ad74479a23772c75ddd157937cacddf15e"
@@ -190,7 +190,7 @@
       "contentHash": "68654c2933b9c34bc01673f53205f93028da4f789597e5675791662076118192"
     },
     "docs/releasing.md": {
-      "contentHash": "37b06b7abd8f1644fbc855eff0adfcabbc205ce74882c09b7a050e94b306d73c"
+      "contentHash": "572ddcf2daecb115d6b7c148993baae8bd6b770580d0a92a1ef0313f09ba04b6"
     },
     "docs/schema-versioning.md": {
       "contentHash": "0146858132f2b862eae7835a0aff9fedf0ac225806dec6f6b4f92c25db759b28"
@@ -222,6 +222,9 @@
     "scripts/bump_version.py": {
       "contentHash": "fe1e8243b1cf089d3bf9dfe261a30ad752377302be86644f68e28a27d7ee0e5a"
     },
+    "scripts/candidate-view.sh": {
+      "contentHash": "747bd0aeb349d52cbfb0ce935caa73c0e4e44a21a5993d5d386f985355201369"
+    },
     "scripts/check-authored-content.sh": {
       "contentHash": "dfa3a4daa5214f23ad5706204c533cfb662a97fbaab4950432627623bfe365c6"
     },
@@ -246,11 +249,14 @@
     "scripts/statecraft/verify-action-pins.sh": {
       "contentHash": "9d5bf2fd453f9c3ad4c3b0b35d52baf9892a23b549bb66ad349f807a3369e436"
     },
+    "scripts/test-candidate-view.sh": {
+      "contentHash": "d3cdd2e043569d904a82382c75485402d4dee1a70ccbf6be4109fed2f0f7c224"
+    },
     "scripts/test-install.sh": {
       "contentHash": "0784f57c841e6f1db23f5dde84c2374b11e388a9218cb5a4a22d952f4c538604"
     },
     "scripts/test-verify-sweep.py": {
-      "contentHash": "edd35cc5b22a7c1dca6a8609f9853b895a1f5d3667a27da5ccd17bc1d559a105"
+      "contentHash": "97c921cb5dafb90aea8b89eb192749ecb0cbae0dca877e41db586aff4e6ce05f"
     },
     "scripts/verify-closed-consumer.py": {
       "contentHash": "840b95139f9300ee2c1f9810f2c5a7567c622f253266752908ab618254069371"
@@ -259,7 +265,7 @@
       "contentHash": "e4772242b7b7f303aed6d68142ef4312602355d96da600aac551de1d24b369a6"
     },
     "scripts/verify-sweep.sh": {
-      "contentHash": "4df911c70e009cb1f7f0597b8e4be49c2d04d9e9375ff5b61bee6eeda4ce6e67"
+      "contentHash": "d54463ebb1b1176efe5d7c9874b70fd6113f68e78b1c178b7072831ca1ce95bb"
     },
     "spec-spine.toml": {
       "contentHash": "9cd86b4343bc1da9c054dec1b368a0f3474eb508224c1e7c3f0f36b3cd501ce0"

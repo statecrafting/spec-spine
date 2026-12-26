@@ -89,6 +89,9 @@ jobs:
             case "$before" in
               ''|0000000000000000000000000000000000000000) before=$(git rev-parse HEAD~1) ;;
             esac
+            # Spec 247: the scope is read with the engine built from this commit,
+            # which refuses a pin one release behind it. The sweep raises its own.
+            sh scripts/candidate-view.sh "$PWD/target/release/spec-spine"
             ids=$(scripts/acceptance-scope.sh --base "$before" --head "$HEAD_SHA" \
                     --bin "$PWD/target/release/spec-spine" | paste -sd, -)
             echo "only=$ids" >> "$GITHUB_OUTPUT"

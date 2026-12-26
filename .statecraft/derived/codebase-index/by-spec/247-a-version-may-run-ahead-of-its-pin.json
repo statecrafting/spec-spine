@@ -1,0 +1,236 @@
+{
+  "mapping": {
+    "amends": [
+      "156-statecraft-profile-10-governs-this-repository",
+      "208-the-0-32-0-release-moves-the-pin",
+      "218-the-carried-block-asserts-agreement"
+    ],
+    "dependsOn": [
+      "156-statecraft-profile-10-governs-this-repository",
+      "208-the-0-32-0-release-moves-the-pin",
+      "218-the-carried-block-asserts-agreement"
+    ],
+    "implementingPaths": [
+      {
+        "path": ".github/workflows/acceptance.yml",
+        "source": "spec-edge"
+      },
+      {
+        "path": ".github/workflows/determinism.yml",
+        "source": "spec-edge"
+      },
+      {
+        "path": ".github/workflows/spec-spine-required.yml",
+        "source": "spec-edge"
+      },
+      {
+        "path": "AGENTS.md",
+        "source": "spec-edge"
+      },
+      {
+        "path": "CLAUDE.md",
+        "source": "spec-edge"
+      },
+      {
+        "path": "docs/releasing.md",
+        "source": "spec-edge"
+      },
+      {
+        "path": "scripts/candidate-view.sh",
+        "source": "spec-edge"
+      },
+      {
+        "path": "scripts/test-candidate-view.sh",
+        "source": "spec-edge"
+      },
+      {
+        "path": "scripts/test-verify-sweep.py",
+        "source": "spec-edge"
+      },
+      {
+        "path": "scripts/verify-sweep.sh",
+        "source": "spec-edge"
+      }
+    ],
+    "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "scripts/candidate-view.sh"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/candidate-view.sh"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "scripts/test-candidate-view.sh"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/test-candidate-view.sh"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": ".github/workflows/acceptance.yml"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": ".github/workflows/acceptance.yml"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": ".github/workflows/spec-spine-required.yml"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": ".github/workflows/spec-spine-required.yml"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "AGENTS.md"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "AGENTS.md"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "CLAUDE.md"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "CLAUDE.md"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "docs/releasing.md"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "docs/releasing.md"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "scripts/test-verify-sweep.py"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/test-verify-sweep.py"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "scripts/verify-sweep.sh"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/verify-sweep.sh"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": ".github/workflows/determinism.yml",
+            "span": {
+              "endLine": 130,
+              "startLine": 41
+            }
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "anchor": "jobs.emit",
+          "file": ".github/workflows/determinism.yml",
+          "kind": "section"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": ".github/workflows/affected-acceptance.yml"
+          }
+        ],
+        "ownership": false,
+        "sourceField": "references",
+        "unit": {
+          "kind": "file",
+          "path": ".github/workflows/affected-acceptance.yml"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "CODEOWNERS"
+          }
+        ],
+        "ownership": false,
+        "sourceField": "references",
+        "unit": {
+          "kind": "file",
+          "path": "CODEOWNERS"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "scripts/statecraft/install-spec-spine.sh"
+          }
+        ],
+        "ownership": false,
+        "sourceField": "references",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/statecraft/install-spec-spine.sh"
+        }
+      }
+    ],
+    "specId": "247-a-version-may-run-ahead-of-its-pin",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "f774e24b30e42f298f6d7dc608977f43b06caedacf3ca8a4417e15a6e10e67a2"
+}
