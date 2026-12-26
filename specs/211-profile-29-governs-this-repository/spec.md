@@ -129,6 +129,12 @@ version bumps. `governance.cell_acts`, `governance.approval_app` and
 `review.bump_labels` stay unset. The engine pin, the aggregate's required jobs
 and the merge queue declaration do not change, and no remote setting is applied.
 
+**D-5 (2026-12-26): the trial of D-3 continues, to be looked at again at 0.35.0.** The
+owner decided this after 0.34.0 was released. Four pull requests had used it by then
+(#615, #616, #618, #630), and no defect in them was known. All four specs were still
+drafts, so the owner signed each soon after. The case the trial changes, a spec that
+is already approved when it is built and marked complete, had not occurred.
+
 ## Verification
 
 > **Superseded acceptance (2026-11-30).** This block no longer runs.

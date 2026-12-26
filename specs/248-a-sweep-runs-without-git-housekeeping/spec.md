@@ -1,7 +1,7 @@
 ---
 id: "248-a-sweep-runs-without-git-housekeeping"
 title: "A sweep runs without Git's background housekeeping"
-status: draft
+status: approved
 kind: "process"
 created: "2026-12-26"
 implementation: complete
@@ -78,6 +78,15 @@ setting of the caller's, and commits without starting a maintenance process; and
 
 - The engine: `verify` sets no Git configuration.
 - Retrying a failed block. A retry would hide a real failure as well.
+
+## 5. Decisions
+
+**2026-12-26: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 
