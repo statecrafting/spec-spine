@@ -167,6 +167,10 @@ change therefore merges with `required_version` and `pins.spec_spine` back at
 0.33.0, the release immediately before, as spec 247 3.1 allows. The pin moves to
 0.34.0 in its own change.
 
+**D-7 (2026-12-26): the pin moves to 0.34.0.** Every channel carries 0.34.0 and its
+build commit is on `main`, so `required_version` and `pins.spec_spine` follow the
+version and the window of spec 247 closes.
+
 ## Verification
 
 > **Superseded acceptance (2026-11-07).** This block no longer runs.
