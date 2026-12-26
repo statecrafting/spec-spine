@@ -171,6 +171,26 @@ change therefore merges with `required_version` and `pins.spec_spine` back at
 build commit is on `main`, so `required_version` and `pins.spec_spine` follow the
 version and the window of spec 247 closes.
 
+**D-8 (2026-12-26): the 0.34.0 release record.** Tag `v0.34.0` names `653c4735`, the
+first commit of #632. #632 merged as `8ee49d93` after all four channels carried
+0.34.0, with the pin back at 0.33.0 (D-6), so its tree differs from the tag's in the
+pin and in what #633 had added to `main`. The pin followed in #636.
+
+- *Release sweep.* The full release sweep ran at `f86a958a`, whose tree is identical
+  to the tag's. It ended NOT CLEAN on one implemented spec: command 8 of 141 could not
+  delete its scratch repository (`.git: Directory not empty`). Three further sweeps of
+  141 at the tag's commit passed. Git's background housekeeping, still writing after
+  the commit returns, is the inferred cause.
+- *npm.* It took two attempts of release run 51895448716. The first published four
+  platform packages, then stopped because `@spec-spine/cli-linux-x64` was not yet
+  visible with its provenance when the job stopped waiting. The second published the
+  Windows package and `spec-spine`. All six carry SLSA provenance. crates.io, PyPI and
+  the GitHub release succeeded on the first attempt.
+- *Order.* The gate's installer accepts a release only from a commit on `main`, so #632
+  could not pass while it moved the pin too. Spec 247 separates the two moves.
+- *Follow-up, not done here.* Give the npm job longer to see a package it has just
+  published.
+
 ## Verification
 
 > **Superseded acceptance (2026-11-07).** This block no longer runs.
