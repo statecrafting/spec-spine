@@ -12,7 +12,8 @@ now drive it through the script. Then
 spec 157's: --shard partitions the selection, and refuses a bad value. Then
 spec 226's: the nightly's join proves the shards are the whole corpus. Spec
 232's: the deal behind --shard, and the sweep's refusal of a bad one. Spec 247's:
-a revision whose version is one release ahead of its pin.
+a revision whose version is one release ahead of its pin. Spec 248's: a block runs
+with git's background housekeeping off.
 
 Build target/release/spec-spine first, then run python3 scripts/test-verify-sweep.py.
 Use --sweep-script PATH to test an exported historical script as a negative
@@ -1010,6 +1011,37 @@ class SweepRegressions(unittest.TestCase):
         report = self.report({"passed": 1})
         self.assertEqual(report["schemaVersion"], "1.1.0")
         self.assertNotIn("candidateView", report)
+
+    def test_a_block_runs_without_background_housekeeping(self):
+        # The caller's own setting survives beside the two the sweep adds, and a
+        # commit in a block starts no maintenance process.
+        trace = self.root / "trace"
+        self.fixture({"001-a": [
+            'test "$(git config gc.auto)" = 0',
+            'test "$(git config maintenance.auto)" = false',
+            'test "$(git config fixture.caller)" = kept',
+            f"GIT_TRACE={shlex.quote(str(trace))} git -c user.name=x "
+            "-c user.email=x@example.invalid -c commit.gpgsign=false "
+            "commit -q --allow-empty -m x",
+        ]})
+        self.commit()
+        env = dict(os.environ, GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="fixture.caller",
+                   GIT_CONFIG_VALUE_0="kept")
+        result = self.sweep(env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.report({"passed": 1})
+        said = trace.read_text(encoding="utf-8")
+        self.assertIn("commit", said)
+        self.assertNotIn("maintenance run", said)
+
+    def test_a_malformed_git_config_count_is_refused(self):
+        self.fixture({"001-a": ["true"]})
+        self.commit()
+        # git refuses the same value, so the script's own first git call may be
+        # the one that stops it. Either way nothing runs and nothing is written.
+        result = self.sweep(env=dict(os.environ, GIT_CONFIG_COUNT="x"))
+        self.assertEqual(result.returncode, 3, result.stderr)
+        self.assertFalse((self.out / "sweep.json").exists())
 
     def fixture_reset(self):
         # A second fixture in the same test: the repository is rebuilt from
