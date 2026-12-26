@@ -118,6 +118,8 @@ it.
 - spending money or provider usage;
 - trust roots and signing keys;
 - changes to the gate, the check suite, or acceptance authority;
+- merging a change to `scripts/candidate-view.sh` (spec 247), which decides what
+  the jobs that run the built engine look at, as merging a workflow change is;
 - anything visible outside this repository, or affecting another adopter;
 - deleting anything remote (branches, tags, releases, artifacts, repositories).
 
@@ -203,6 +205,15 @@ That precondition replaces an older ritual of matching clap's English on stderr,
 Do **not** substitute a plain `spec-spine compile` or `spec-spine index` here. Writing would repair the tree as a side effect of reading it, which hides the fact that the *committed* copy was stale: the drift then looks like an uncommitted local edit instead of a defect on the branch (this is exactly how the spec 016/021 drift reached the default branch unnoticed). `/prime` reports; it does not silently mutate. `spec-spine check` carries the same never-writes contract, which is why the protocol can call it.
 
 **Binary missing or stale:** if the `spec-spine` binary is not built, or predates the commits in this checkout, run `cargo build --release -p spec-spine-cli` and continue (see **Stale binary** above for why a stale one misreports freshness). Do NOT fall back to ad-hoc parsing of `.statecraft/derived/**`.
+
+**A version ahead of its pin (spec 247).** While one release is in flight, the
+package version is one release ahead of the pin in `spec-spine.toml`, and
+`target/release/spec-spine` refuses this repository with exit 2. That is the pin
+working, not drift, and rebuilding does not clear it. Use the pinned engine
+instead, `.bin/spec-spine` (install it with
+`scripts/statecraft/install-spec-spine.sh`), for this protocol and for the gate
+below, until the pin moves. Do not raise the pin to get past it, and do not run
+`scripts/candidate-view.sh` in a checkout you work in: it edits the pin there.
 
 If any file is missing: log "not found" and continue.
 

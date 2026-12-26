@@ -97,7 +97,8 @@ changes what is written and never what is decided.
 `target/release/` is whatever was last built, not necessarily this checkout, and
 a binary predating a flag cannot report on it. `spec-spine.toml` sets
 `[meta] required_version` to this repository's own package version (spec 061
-§3.8, raised with each bump by spec 124) as a floor for exactly this failure;
+§3.8, exact since spec 156), or, while one release is in flight, to the release
+before it (spec 247), for exactly this failure;
 `scripts/bump_version.py` deliberately does not touch that key. The version
 string alone does not identify a build: `scripts/reader-identity.sh <binary>
 [<checkout>]` records its digest, its checkout's revision and the schema axes

@@ -54,6 +54,8 @@ jobs:
         with:
           # Spec 210 3.4: no job here pushes, so the token is not left in .git/config.
           persist-credentials: false
+          # Spec 247: the candidate view reads the release tags.
+          fetch-depth: 0
       - name: Show toolchain
         run: rustc --version && cargo --version
       # Spec 203: restore the cargo registry and target from the last save for
@@ -77,6 +79,12 @@ jobs:
           set -euo pipefail
           BIN=./target/debug/spec-spine
           [ -f "${BIN}.exe" ] && BIN="${BIN}.exe" || true
+          # Spec 247: while one release is in flight, the trees below are the ones
+          # this version emits with its own pin. The script's cases run first, on
+          # every triple, because a pull request whose pin equals its version
+          # exercises only the "nothing to do" path of the call after them.
+          bash scripts/test-candidate-view.sh "$BIN"
+          sh scripts/candidate-view.sh "$BIN"
           "$BIN" compile
           "$BIN" index
       - name: Digest the deterministic artifacts

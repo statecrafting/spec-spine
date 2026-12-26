@@ -82,12 +82,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The coupling diff reads the history, and the candidate view (spec 247)
+          # reads the release tags. A full fetch brings both.
           fetch-depth: 0
           persist-credentials: false
       - name: Build CLI
         run: cargo build --bin spec-spine --locked
       - name: Stage the candidate-built engine
         run: mkdir -p .bin && cp target/debug/spec-spine .bin/spec-spine
+      # Spec 247: while one release is in flight the pin names the release before
+      # this version. This raises it in this checkout only; the managed governance
+      # job judges the committed tree with the pinned release.
+      - name: Raise the pin for the candidate-built engine
+        run: sh scripts/candidate-view.sh .bin/spec-spine
       - name: Governance with the candidate-built engine
         run: sh scripts/statecraft/gate.sh governance
       - name: Coupling (pull request)
