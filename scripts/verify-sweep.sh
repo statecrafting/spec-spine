@@ -421,6 +421,8 @@ fi
 # configuration file is written.
 _n="${GIT_CONFIG_COUNT:-0}"
 case "$_n" in *[!0-9]*) die "GIT_CONFIG_COUNT is not a number: $_n" ;; esac
+# git reads the count as decimal, so 08 is eight here too and not a bad octal.
+_n=$((10#$_n))
 export "GIT_CONFIG_KEY_$_n=gc.auto" "GIT_CONFIG_VALUE_$_n=0"
 _n=$((_n + 1))
 export "GIT_CONFIG_KEY_$_n=maintenance.auto" "GIT_CONFIG_VALUE_$_n=false"

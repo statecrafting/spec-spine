@@ -1025,14 +1025,22 @@ class SweepRegressions(unittest.TestCase):
             "commit -q --allow-empty -m x",
         ]})
         self.commit()
-        env = dict(os.environ, GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="fixture.caller",
-                   GIT_CONFIG_VALUE_0="kept")
-        result = self.sweep(env=env)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.report({"passed": 1})
-        said = trace.read_text(encoding="utf-8")
-        self.assertIn("commit", said)
-        self.assertNotIn("maintenance run", said)
+        # Nine settings written 09: git reads that as decimal, a shell's
+        # arithmetic as a bad octal.
+        for count, written in ((1, "1"), (9, "09")):
+            with self.subTest(count=written):
+                env = dict(os.environ, GIT_CONFIG_COUNT=written)
+                for i in range(count):
+                    env[f"GIT_CONFIG_KEY_{i}"] = "fixture.caller"
+                    env[f"GIT_CONFIG_VALUE_{i}"] = "kept"
+                shutil.rmtree(self.out, ignore_errors=True)
+                trace.unlink(missing_ok=True)
+                result = self.sweep(env=env)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.report({"passed": 1})
+                said = trace.read_text(encoding="utf-8")
+                self.assertIn("commit", said)
+                self.assertNotIn("maintenance run", said)
 
     def test_a_malformed_git_config_count_is_refused(self):
         self.fixture({"001-a": ["true"]})
