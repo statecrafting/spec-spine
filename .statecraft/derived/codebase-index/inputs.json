@@ -256,7 +256,7 @@
       "contentHash": "0784f57c841e6f1db23f5dde84c2374b11e388a9218cb5a4a22d952f4c538604"
     },
     "scripts/test-verify-sweep.py": {
-      "contentHash": "97c921cb5dafb90aea8b89eb192749ecb0cbae0dca877e41db586aff4e6ce05f"
+      "contentHash": "2d40553a31474ad0c393013d85579044aa249d7664dd0429999c5ae8ae304427"
     },
     "scripts/verify-closed-consumer.py": {
       "contentHash": "840b95139f9300ee2c1f9810f2c5a7567c622f253266752908ab618254069371"
@@ -265,7 +265,7 @@
       "contentHash": "e4772242b7b7f303aed6d68142ef4312602355d96da600aac551de1d24b369a6"
     },
     "scripts/verify-sweep.sh": {
-      "contentHash": "d54463ebb1b1176efe5d7c9874b70fd6113f68e78b1c178b7072831ca1ce95bb"
+      "contentHash": "91bfedc2767a3965b099f17ce72dcafff8cfaf17b74573b23d118c7e9a968a8f"
     },
     "spec-spine.toml": {
       "contentHash": "bf6a157451ec66f2bf3b9893ae71dc0da87f684b6d0df86562299a289ad1404b"

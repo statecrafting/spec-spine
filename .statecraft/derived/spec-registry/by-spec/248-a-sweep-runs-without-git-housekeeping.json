@@ -1,0 +1,60 @@
+{
+  "record": {
+    "created": "2026-12-26",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "089-nothing-reruns-a-merged-acceptance"
+    ],
+    "extends": [
+      {
+        "nature": "corrective",
+        "spec": "089-nothing-reruns-a-merged-acceptance",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/verify-sweep.sh"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "089-nothing-reruns-a-merged-acceptance",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/test-verify-sweep.py"
+        }
+      }
+    ],
+    "id": "248-a-sweep-runs-without-git-housekeeping",
+    "implementation": "complete",
+    "kind": "process",
+    "owner": "The spec-spine Authors",
+    "risk": "low",
+    "sectionDigests": {
+      "1-purpose": "02e849b1356ef681b2213df449304b815f0ee8e9fc1e931c7dca7d38cf7d1ed1",
+      "2-territory": "85a7c05a19a42b243b06975d3a4945582affb693837f955ba4330730225a5538",
+      "248-a-sweep-runs-without-git-s-background-housekeeping": "774dd7d011191cead1b20a3d32065e5464e76eb120aa450b6347a3dc22feb389",
+      "3-1-the-settings": "920ae2bba7dc1d328d3d5d314b338cc43a42f457c77b52bf52db78db908b4cf5",
+      "3-2-what-it-does-not-reach": "f7df3114aaffcd833ec976c8a664a66807303326be9548906b47d4537670a6ff",
+      "3-3-tests": "d6fbcfb1d0dc26ac69505a9205621df6598e5f25d30e4377022b8bbae4c4cfd9",
+      "3-behavior": "14cdd9d1bfe6770bcd7c61b675fa582d42657c022d7c14045f26e9e2fb7c6d56",
+      "4-out-of-scope": "4be0e82355f274c2423dd3aa1c3f43f8b318f2f213bd9ce2a703ddcfb40ce2f5",
+      "verification": "ad74f4f713b17e0020ccfbebf7d7347c03ab3d8433de72288ae6cd27eb52e9dc"
+    },
+    "sectionHeadings": [
+      "248: A sweep runs without Git's background housekeeping",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The settings",
+      "3.2 What it does not reach",
+      "3.3 Tests",
+      "4. Out of scope",
+      "Verification"
+    ],
+    "specPath": "specs/248-a-sweep-runs-without-git-housekeeping/spec.md",
+    "status": "draft",
+    "summary": "After a commit, Git may start its housekeeping in the background, and it goes on writing under `.git` for a moment. An acceptance block that commits in a scratch repository and then deletes it can meet that writer and fail, though nothing it asserts is wrong. The 0.34.0 release sweep lost spec 141 that way. The sweep now runs every block with that housekeeping off.\n",
+    "title": "A sweep runs without Git's background housekeeping"
+  },
+  "shardHash": "d8af6c4c4d82d6654a3a086a3d7af69fe6dd9fdf0dbbaa7c1a1f185e568c4b30",
+  "specVersion": "1.11.0"
+}
