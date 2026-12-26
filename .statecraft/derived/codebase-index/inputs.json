@@ -100,7 +100,7 @@
       "contentHash": "8e8cc3cef7111b83b4d3288a7860ed97c94b2dead0cb01dfc0dc368d3f0c5084"
     },
     ".statecraft/environment.json": {
-      "contentHash": "39064164a6d130ad4b0504e252152bdc5ef85bccdb04e7b9a6e68ae18ac1ef70"
+      "contentHash": "bb9a1ecf694bda2dad6a012ff353ebdb6c1293bd61ddbb320df66e64920306f1"
     },
     ".statecraft/setup/github-actions-rust.json": {
       "contentHash": "626e2c885581bbea38c7c3bd40a95eddab3f40923341ad6f2e66970ee1d1a558"
@@ -268,7 +268,7 @@
       "contentHash": "d54463ebb1b1176efe5d7c9874b70fd6113f68e78b1c178b7072831ca1ce95bb"
     },
     "spec-spine.toml": {
-      "contentHash": "9cd86b4343bc1da9c054dec1b368a0f3474eb508224c1e7c3f0f36b3cd501ce0"
+      "contentHash": "bf6a157451ec66f2bf3b9893ae71dc0da87f684b6d0df86562299a289ad1404b"
     },
     "standards/spec/constitution.md": {
       "contentHash": "88f980bc94705c07851fdcb974c3fd0689fa431d46d9c708c707d2bf5eabbaca"
