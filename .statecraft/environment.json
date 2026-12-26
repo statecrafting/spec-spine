@@ -16,22 +16,22 @@
       "class": "managed",
       "source": {
         "kind": "template",
-        "identity": "statecraft-setup:github-actions-rust@49"
+        "identity": "statecraft-setup:github-actions-rust@51"
       },
-      "digest": "a049447f3839cf9dffc31481364896480198a86c8950c5142bfe0d0f943a2177",
+      "digest": "f2bc5c7e240933b6ad17d0c9150b6c5889bc8f16634b35f53943be5d93858d09",
       "bytes": 5726,
-      "written_at": "2026-12-25T10:10:33Z"
+      "written_at": "2026-12-26T19:08:58Z"
     },
     {
       "path": ".github/workflows/statecraft-ci.yml",
       "class": "managed",
       "source": {
         "kind": "template",
-        "identity": "statecraft-setup:github-actions-rust@49"
+        "identity": "statecraft-setup:github-actions-rust@51"
       },
-      "digest": "5acb221aac26b3280d078779cf7378d4f3638675f6620defbfd3b30b89d63f6e",
-      "bytes": 67907,
-      "written_at": "2026-12-25T10:10:33Z"
+      "digest": "59f6c76d1dc69cc37a1762f016afca8d5da9511773c4a3308e90de21d1494d85",
+      "bytes": 68145,
+      "written_at": "2026-12-26T19:08:58Z"
     },
     {
       "path": ".statecraft/AGENTS.md",
@@ -49,99 +49,99 @@
       "class": "managed",
       "source": {
         "kind": "template",
-        "identity": "statecraft-setup:github-actions-rust@49"
+        "identity": "statecraft-setup:github-actions-rust@51"
       },
-      "digest": "b0a3c4ff93d7c4e37ff546497e7c74e2fd4316c86003c5e8f5db3570bd518dac",
+      "digest": "a98a41263718ef3506583bdb681e171f42c51dc553aaf26635cc344e99d3351a",
       "bytes": 3752,
-      "written_at": "2026-12-25T10:10:33Z"
+      "written_at": "2026-12-26T19:08:58Z"
     },
     {
       "path": ".statecraft/setup/github-actions-rust.json",
       "class": "managed",
       "source": {
         "kind": "template",
-        "identity": "statecraft-setup:github-actions-rust@49"
+        "identity": "statecraft-setup:github-actions-rust@51"
       },
-      "digest": "165ab8775a4dfded24526bc4306fac7bf471bfdba782b8ae0c8192645ec38ee7",
-      "bytes": 43892,
-      "written_at": "2026-12-25T10:10:33Z"
+      "digest": "f5018ea9c38e5dc9402ddfd85ef3e30759b401ec014d1dd98a681597d44f82fe",
+      "bytes": 46403,
+      "written_at": "2026-12-26T19:08:58Z"
     },
     {
       "path": ".statecraft/setup/github-actions-rust.remote.json",
       "class": "managed",
       "source": {
         "kind": "template",
-        "identity": "statecraft-setup:github-actions-rust@49"
+        "identity": "statecraft-setup:github-actions-rust@51"
       },
-      "digest": "bb48dd9404e4ef1c4148302c6e2b42ca048942a79e7c54b03b3dc01b68e17619",
+      "digest": "43199394ff3380d474079d681b1494c3a6726c9a1a0f7da14174a41a31e55a3c",
       "bytes": 1922,
-      "written_at": "2026-12-25T10:10:33Z"
+      "written_at": "2026-12-26T19:08:58Z"
     },
     {
       "path": "scripts/statecraft/ai-review.sh",
       "class": "managed",
       "source": {
         "kind": "template",
-        "identity": "statecraft-setup:github-actions-rust@49"
+        "identity": "statecraft-setup:github-actions-rust@51"
       },
-      "digest": "e85619ad65e22776f4407d1f98b9a1a73465ccdd3688cad886a8b19f6cd93a71",
-      "bytes": 54964,
-      "written_at": "2026-12-25T10:10:33Z"
+      "digest": "f8ffe31c4fd62e2a0a8cbc7d8f9587e055a9b298bc0086e012214b36f487b121",
+      "bytes": 66571,
+      "written_at": "2026-12-26T19:08:58Z"
     },
     {
       "path": "scripts/statecraft/ci-gate.sh",
       "class": "managed",
       "source": {
         "kind": "template",
-        "identity": "statecraft-setup:github-actions-rust@49"
+        "identity": "statecraft-setup:github-actions-rust@51"
       },
-      "digest": "b34990de593b4ddc486b73944dc81c391ff7f0e2fb0a9bcfb9d1c75ae2bcd52b",
-      "bytes": 63705,
-      "written_at": "2026-12-25T10:10:33Z"
+      "digest": "76198beec63a35b2455431df982548e92e1167768c7b02290f211e46a193260e",
+      "bytes": 76833,
+      "written_at": "2026-12-26T19:08:58Z"
     },
     {
       "path": "scripts/statecraft/gate.sh",
       "class": "managed",
       "source": {
         "kind": "template",
-        "identity": "statecraft-setup:github-actions-rust@49"
+        "identity": "statecraft-setup:github-actions-rust@51"
       },
-      "digest": "c9d4d532d47aa78b615fca67e9cf438fd27fd6a3d7005daac887424b68991576",
-      "bytes": 42207,
-      "written_at": "2026-12-25T10:10:33Z"
+      "digest": "3cfa31c61cdfa9cd99d32d01d407011e98bab02b911d4475caa8b3a023a8cbf6",
+      "bytes": 42401,
+      "written_at": "2026-12-26T19:08:58Z"
     },
     {
       "path": "scripts/statecraft/guard-policy-files.sh",
       "class": "managed",
       "source": {
         "kind": "template",
-        "identity": "statecraft-setup:github-actions-rust@49"
+        "identity": "statecraft-setup:github-actions-rust@51"
       },
-      "digest": "46cc5f4d78117d59803f11910c7583b19afb9cdda83600c1773bd847b85653bd",
-      "bytes": 30231,
-      "written_at": "2026-12-25T10:10:33Z"
+      "digest": "0fbf4d948cb617fe6642a78142d78c5c8e99d66f5582a0254a3b2eaf5ac2cf9b",
+      "bytes": 30392,
+      "written_at": "2026-12-26T19:08:58Z"
     },
     {
       "path": "scripts/statecraft/install-spec-spine.sh",
       "class": "managed",
       "source": {
         "kind": "template",
-        "identity": "statecraft-setup:github-actions-rust@49"
+        "identity": "statecraft-setup:github-actions-rust@51"
       },
-      "digest": "4ef6ab4c6ed78b867f0952a44bd7e0272f5f94939850fd71e6e9df9034588db7",
+      "digest": "8d099d88326d2f86d42ba2e95433a5a2c4d9b060de1ce20756cc1d39e77a8563",
       "bytes": 7768,
-      "written_at": "2026-12-25T10:10:33Z"
+      "written_at": "2026-12-26T19:08:58Z"
     },
     {
       "path": "scripts/statecraft/verify-action-pins.sh",
       "class": "managed",
       "source": {
         "kind": "template",
-        "identity": "statecraft-setup:github-actions-rust@49"
+        "identity": "statecraft-setup:github-actions-rust@51"
       },
-      "digest": "5c1cc7c37939c57d35322ed46a345040081b2254be0dfad7506f5a2b4a693e44",
+      "digest": "3be0a1b58dd436626dcd28ba68cb8d2cb1eca3e2746baaf21bcade2c83f3d1be",
       "bytes": 5036,
-      "written_at": "2026-12-25T10:10:33Z"
+      "written_at": "2026-12-26T19:08:58Z"
     },
     {
       "path": "spec-spine.toml",
@@ -216,13 +216,10 @@
     "enrollment": {
       "kind": "solo"
     },
-    "review": {
-      "completion": "review"
-    },
     "setup": {
       "profile": "github-actions-rust",
-      "revision": 49,
-      "identity": "041f78eff1cd5794d5bdc76c38729de217c49cee2599f75d19d9070392a6c7bb",
+      "revision": 51,
+      "identity": "832b33119b0193d584c5188042b8fa203e8303e9aee2353ce95b60fe66b5b723",
       "parameters": {
         "ci.extra_required_jobs": [
           {
@@ -262,9 +259,12 @@
       },
       "remoteState": {
         "path": ".statecraft/setup/github-actions-rust.remote.json",
-        "digest": "bb48dd9404e4ef1c4148302c6e2b42ca048942a79e7c54b03b3dc01b68e17619",
+        "digest": "43199394ff3380d474079d681b1494c3a6726c9a1a0f7da14174a41a31e55a3c",
         "schema": "statecraft/remote-desired-state/1"
       }
+    },
+    "review": {
+      "completion": "review"
     }
   }
 }

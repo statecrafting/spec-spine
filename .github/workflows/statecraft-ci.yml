@@ -1,5 +1,5 @@
-# Rendered by Statecraft from profile github-actions-rust revision 49
-# (identity 041f78eff1cd5794d5bdc76c38729de217c49cee2599f75d19d9070392a6c7bb). A managed file and a member of this
+# Rendered by Statecraft from profile github-actions-rust revision 51
+# (identity 832b33119b0193d584c5188042b8fa203e8303e9aee2353ce95b60fe66b5b723). A managed file and a member of this
 # repository's authority set: an edit here changes the gate that judges every
 # pull request, and `statecraft doctor` names it. The policy the aggregate gate
 # enforces is .statecraft/setup/github-actions-rust.json, read at the base.
@@ -118,7 +118,7 @@ jobs:
             # Revision 49: a move is a deletion and an addition, and a name outside
             # ASCII is itself. A name git still quotes (a control character, a quote or
             # a backslash) matches no pattern here, so it asks for the owner too.
-            git -c core.quotePath=false diff --no-renames --name-only "${BASE_SHA}...${HEAD_SHA}" | sort -u > "${work}/changed"
+            git -c core.quotePath=false diff --no-renames --ignore-submodules=none --name-only "${BASE_SHA}...${HEAD_SHA}" | sort -u > "${work}/changed"
             { comm -12 "${work}/set" "${work}/changed"; grep '^scripts/statecraft/' "${work}/changed" || true; grep '^\.github/workflows/' "${work}/changed" || true; grep '^"' "${work}/changed" || true; } | sort -u > "${work}/touched"
             if [ -s "${work}/touched" ]; then
               change=true
@@ -162,7 +162,7 @@ jobs:
               END { exit (bad || !closed || !seen["status"]) ? 1 : 0 }' "${work}/plain-spec.md"
           }
           ratification=false
-          git -c core.quotePath=false diff --no-renames --name-only "${BASE_SHA}...${HEAD_SHA}" > "${work}/changed-all"
+          git -c core.quotePath=false diff --no-renames --ignore-submodules=none --name-only "${BASE_SHA}...${HEAD_SHA}" > "${work}/changed-all"
           while IFS= read -r path; do
             case "$path" in spec.md | */spec.md) ;; *) continue ;; esac
             if [ "$(status_at "$HEAD_SHA" "$path")" = approved ] && [ "$(status_at "$BASE_SHA" "$path")" != approved ]; then
@@ -234,7 +234,7 @@ jobs:
               shape_why="the derived directory the base declares in spec-spine.toml is not one the gate reads"
               return 1
             fi
-            git -c core.quotePath=false diff --no-renames --name-only "$parent" "$head" > "$work/shape-paths"
+            git -c core.quotePath=false diff --no-renames --ignore-submodules=none --name-only "$parent" "$head" > "$work/shape-paths"
             while IFS= read -r path; do
               case "$path" in
                 "$derived"/*) ;;
@@ -257,7 +257,7 @@ jobs:
               shape_why="its head commit's message is not 'statecraft: ${id} implementation complete'"
               return 1
             fi
-            git diff --no-renames --numstat "$parent" "$head" -- "$spec" > "$work/shape-numstat"
+            git diff --no-renames --ignore-submodules=none --numstat "$parent" "$head" -- "$spec" > "$work/shape-numstat"
             read -r added removed _ < "$work/shape-numstat" || true
             if [ "${added:-} ${removed:-}" = "1 1" ]; then
               git show "$parent:$spec" > "$work/shape-before"
@@ -278,7 +278,7 @@ jobs:
                 shape_why="${spec} is not approved and pending or in-progress where the candidate forks from the base"
                 return 1 ;;
             esac
-            git -c core.quotePath=false diff --no-renames --name-only "$fork" "$parent" > "$work/shape-delivered"
+            git -c core.quotePath=false diff --no-renames --ignore-submodules=none --name-only "$fork" "$parent" > "$work/shape-delivered"
             while IFS= read -r path; do
               case "$path" in spec.md | */spec.md) ;; *) continue ;; esac
               if [ "$(status_at "$fork" "$path")" != "$(status_at "$parent" "$path")" ] \
@@ -1172,10 +1172,13 @@ jobs:
     runs-on: ubuntu-latest
     # Read-only: on merge_group the gate reads the recorded review (the
     # entry's pull request, its runs, their jobs and the evidence artifact).
+    # Revision 50 (spec 169): checks, for the statecraft-owner-act records on
+    # the head.
     permissions:
       contents: read
       actions: read
       pull-requests: read
+      checks: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

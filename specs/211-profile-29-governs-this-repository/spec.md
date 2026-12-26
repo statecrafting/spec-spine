@@ -120,6 +120,15 @@ This gives something up: a completion that is wrong, and that the review does
 not see, lands with no person having read it. The review reads the change and
 does not run the spec's acceptance.
 
+**D-4 (2026-12-26): revision 51 follows revision 49.** The render of
+`github-actions-rust` revision 51 by the released statecraft-cli 0.4.0 `env
+upgrade`, not by hand. Revision 50 lets the gate also admit an owner signature
+over the content of a change, beside the signature over its head, and `ci-gate`
+reads the head's check runs for it. Revision 51 adds an optional comparison for
+version bumps. `governance.cell_acts`, `governance.approval_app` and
+`review.bump_labels` stay unset. The engine pin, the aggregate's required jobs
+and the merge queue declaration do not change, and no remote setting is applied.
+
 ## Verification
 
 > **Superseded acceptance (2026-11-30).** This block no longer runs.

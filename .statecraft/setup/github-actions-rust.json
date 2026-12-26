@@ -7,7 +7,8 @@
       "install-spec-spine.sh",
       "ci-gate.sh",
       "ai-review.sh",
-      "the declared authored-content script"
+      "the declared authored-content script",
+      "the declared review.bump_labels tool"
     ],
     "requires": "the owner exception approved for the run; in the merge queue, for the run recorded for the entry's pull request",
     "set": [
@@ -15,7 +16,8 @@
       ".statecraft/setup/github-actions-rust.json",
       "scripts/statecraft/*",
       "the declared governance.authored_content script",
-      "the declared ci.code.script"
+      "the declared ci.code.script",
+      "the declared review.bump_labels tool"
     ]
   },
   "commands": {
@@ -92,58 +94,58 @@
   },
   "files": [
     {
-      "digest": "5acb221aac26b3280d078779cf7378d4f3638675f6620defbfd3b30b89d63f6e",
+      "digest": "59f6c76d1dc69cc37a1762f016afca8d5da9511773c4a3308e90de21d1494d85",
       "path": ".github/workflows/statecraft-ci.yml",
       "role": "workflow"
     },
     {
-      "digest": "a049447f3839cf9dffc31481364896480198a86c8950c5142bfe0d0f943a2177",
+      "digest": "f2bc5c7e240933b6ad17d0c9150b6c5889bc8f16634b35f53943be5d93858d09",
       "path": ".github/workflows/statecraft-ai-review.yml",
       "role": "workflow"
     },
     {
-      "digest": "4ef6ab4c6ed78b867f0952a44bd7e0272f5f94939850fd71e6e9df9034588db7",
+      "digest": "8d099d88326d2f86d42ba2e95433a5a2c4d9b060de1ce20756cc1d39e77a8563",
       "path": "scripts/statecraft/install-spec-spine.sh",
       "role": "script"
     },
     {
-      "digest": "c9d4d532d47aa78b615fca67e9cf438fd27fd6a3d7005daac887424b68991576",
+      "digest": "3cfa31c61cdfa9cd99d32d01d407011e98bab02b911d4475caa8b3a023a8cbf6",
       "path": "scripts/statecraft/gate.sh",
       "role": "script"
     },
     {
-      "digest": "b34990de593b4ddc486b73944dc81c391ff7f0e2fb0a9bcfb9d1c75ae2bcd52b",
+      "digest": "76198beec63a35b2455431df982548e92e1167768c7b02290f211e46a193260e",
       "path": "scripts/statecraft/ci-gate.sh",
       "role": "script"
     },
     {
-      "digest": "e85619ad65e22776f4407d1f98b9a1a73465ccdd3688cad886a8b19f6cd93a71",
+      "digest": "f8ffe31c4fd62e2a0a8cbc7d8f9587e055a9b298bc0086e012214b36f487b121",
       "path": "scripts/statecraft/ai-review.sh",
       "role": "script"
     },
     {
-      "digest": "46cc5f4d78117d59803f11910c7583b19afb9cdda83600c1773bd847b85653bd",
+      "digest": "0fbf4d948cb617fe6642a78142d78c5c8e99d66f5582a0254a3b2eaf5ac2cf9b",
       "path": "scripts/statecraft/guard-policy-files.sh",
       "role": "script"
     },
     {
-      "digest": "5c1cc7c37939c57d35322ed46a345040081b2254be0dfad7506f5a2b4a693e44",
+      "digest": "3be0a1b58dd436626dcd28ba68cb8d2cb1eca3e2746baaf21bcade2c83f3d1be",
       "path": "scripts/statecraft/verify-action-pins.sh",
       "role": "script"
     },
     {
-      "digest": "b0a3c4ff93d7c4e37ff546497e7c74e2fd4316c86003c5e8f5db3570bd518dac",
+      "digest": "a98a41263718ef3506583bdb681e171f42c51dc553aaf26635cc344e99d3351a",
       "path": ".statecraft/REVIEW.md",
       "role": "guide"
     },
     {
-      "digest": "bb48dd9404e4ef1c4148302c6e2b42ca048942a79e7c54b03b3dc01b68e17619",
+      "digest": "43199394ff3380d474079d681b1494c3a6726c9a1a0f7da14174a41a31e55a3c",
       "path": ".statecraft/setup/github-actions-rust.remote.json",
       "role": "remote-state"
     }
   ],
   "id": "github-actions-rust",
-  "identity": "041f78eff1cd5794d5bdc76c38729de217c49cee2599f75d19d9070392a6c7bb",
+  "identity": "832b33119b0193d584c5188042b8fa203e8303e9aee2353ce95b60fe66b5b723",
   "jobs": {
     "affected-acceptance": {
       "declared": "ci.extra_required_jobs",
@@ -359,6 +361,8 @@
     "revision 47: ci-gate and the governance job read the completion policy project.review.completion at the base as review exactly when it is the string review, delivery as delivery, and everything else, the reserved word platform included, as owner, never from the candidate; under review a move of a spec to complete needs nothing more on a pull request whose ai-review job of this run ended success with the result no-findings, and otherwise (findings, answered or not, a skipped class, no result) needs the owner exception and the owner's signature as under owner; in the merge queue it needs nothing more only when the review recorded for the entry's pull request at its head is no-findings and that run's ci-gate ended success, and otherwise the recorded exception, verified again; a candidate whose head declares a policy neither owner nor the base's needs the owner exception whatever the base's policy, and one that sets review prints what an adopter gives up (spec 166 section 3.9); authority changes, ratifications, findings and skipped release-candidate reviews are unchanged; the governance job's completion output is true, review or false, and the review-exception job also runs for review with a result other than no-findings; ci-gate.sh and statecraft-ci.yml are the only templates whose text changes, and no required check and no branch-protection expectation changes (spec 166)",
     "revision 48: on every pull request a review result of skipped:oversized or skipped:transient requires the owner exception approved for the run and the owner signature, with a block naming the class and for transient a re-run of the review job as the first remedy; in the merge queue either recorded class requires the recorded owner exception to have ended success, verified again; skipped:draft, skipped:fork and skipped:dependabot and the release-candidate rule for every skip are unchanged; ci-gate.sh is the only template whose text changes, and no required check and no branch-protection expectation changes (spec 173)",
     "revision 49: a job that gives a verdict takes its tools and their configuration from the base or from a verified release, treats the candidate's tree as data, and gives every verdict before anything of the candidate's runs: the pinned spec-spine is a release binary whose build attestation names a commit on that repository's main, installed in each job, never restored from a cache and never a tracked file, and a pin below the base's is refused; the Rust toolchain is the released one the candidate names, with no path, and the format check reads no candidate alias; the secret scan, the workflow lint and the review read their configuration and Git attributes from the base; the changed paths are listed without rename detection or quoting, and a spec whose front matter is not in the plain form, or that reads otherwise to spec-spine, is refused by governance and counts as a ratification; a derived directory declared in another form is refused; a waiver in the pull request's body needs the owner exception, on a pull request and in the merge queue, unless every path it covers is a dependency manifest or a lock file; ci-gate reads a run's own status and not GitHub's status filter when it looks for the recorded run; the reviewer is installed for its run alone; a spent account limit or any other 429 blocks the review and is never a skip; actions/checkout is 7.0.1 and actions/upload-artifact 7.0.2; ai-review.sh, ci-gate.sh, gate.sh, install-spec-spine.sh, statecraft-ai-review.yml and statecraft-ci.yml are the only templates whose text changes, and no required check and no branch-protection expectation changes",
+    "revision 50: wherever ci-gate requires the owner's signature (specs 119, 133, 134 and 141), it admits a version 1 signature for the head as before, or a version 2 signature over the five-line statement `statecraft reserved act v2`, `repository: <owner>/<name>`, `pull-request: <number>`, `base: <base branch name>`, `content: sha256:<digest>` that the gate builds itself, the digest being SHA-256 over the -U0 diff from the merge base of the head and the base, without spec 145's derived prefixes read at the base, with index lines dropped, hunk headers reduced to @@, file sections sorted bytewise and no whitespace normalised; the signature is read from a statecraft-owner-act check run's output on the head or from a comment, newest first and at most one hundred, verified against governance.owner_signers as spec 141 verifies, flags byte included, and the record's own statement, digest, conclusion, title and source are never read; in the merge queue the statement names the queued pull request and its base branch and the digest is the group's change; the gate job of statecraft-ci.yml gains checks: read; every diff the scripts and the workflow take of a change reads its submodule entries whatever .gitmodules says of them; ci-gate.sh, gate.sh, ai-review.sh, guard-policy-files.sh and statecraft-ci.yml are the only templates whose text changes; the optional governance.approval_app adds the second required check statecraft-owner-act from that App id, and a project that declares none keeps exactly one required check (spec 169)",
+    "revision 51: the setup parameter review.bump_labels, absent by default, is the path of one comparison tool the project keeps, a tracked Python 3 script; where the base's policy names it and a pull request changes the workspace version, a step of the review job that holds no credential runs it as the base has it, for at most five minutes, behind a git that passes on rev-parse, ls-tree and cat-file --batch alone; the review checks its file, of the form rustev/bump-labels/v1, against its own listing of the change and leaves out exactly the files labelled mechanical, all or none, each a regular, non-executable file at both commits and no protected path; SUBJECT names them, and the evidence record says what the comparison found or why it left nothing out; the tool's path joins the authority set, and without the parameter the review is revision 50's (spec 196)",
     "a repository that already runs these checks by hand keeps them by setting governance.enforce_coverage (index coverage --fail-on-untraced), governance.authored_content (the script's path; absent or not executable refuses), governance.authored_content_text (the title, the body and every commit message), governance.gate_each_commit (each commit's tree passes the gate and cargo fmt) and governance.require_signed_commits (each commit verified as signed by GitHub) (revision 4)"
   ],
   "review": {
@@ -392,5 +396,5 @@
     "tool": "claude-code",
     "tool_version": "2.1.116"
   },
-  "revision": 49
+  "revision": 51
 }

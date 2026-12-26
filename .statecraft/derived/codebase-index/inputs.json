@@ -85,10 +85,10 @@
       "contentHash": "591788f3e6e82bd82eba4c8b8feef9cb95fe610bd23f23bb239c23150d516969"
     },
     ".github/workflows/statecraft-ai-review.yml": {
-      "contentHash": "bbaaa0112828d9019a0351ba1800462e692b2c1d834862ccb635c62c5f945703"
+      "contentHash": "76fc2098c8fb6445a15274d9aedf6d214ff3b8b92513af06861e7a6512bde8f5"
     },
     ".github/workflows/statecraft-ci.yml": {
-      "contentHash": "506683210eef9cdae0add2528d83ec9f503b99ca86a3a30bf804ce0ac1c56fb1"
+      "contentHash": "d2a7362cdee7580a1e61e53df7c4aef9612099b9028afbe9276a7fa0357f3b27"
     },
     ".github/zizmor.yml": {
       "contentHash": "ec6a4ef3f2eb951bf7abff17fa8e8f7cc012ca692d6696cffffcf35f8e2092eb"
@@ -97,16 +97,16 @@
       "contentHash": "c6543d237a50d94a81935ccdcfc6fc15a162b30f133d7d251c4777ab8ad0f4d2"
     },
     ".statecraft/REVIEW.md": {
-      "contentHash": "498a67bc9967fba636c8a2ca162d5f06b00034952f76cbbd005cd474327d8447"
+      "contentHash": "8e8cc3cef7111b83b4d3288a7860ed97c94b2dead0cb01dfc0dc368d3f0c5084"
     },
     ".statecraft/environment.json": {
-      "contentHash": "653c2677ee0202611f746be75ffad71d0bc33a1f16cbbaeaeec4386d4b8d8b32"
+      "contentHash": "39064164a6d130ad4b0504e252152bdc5ef85bccdb04e7b9a6e68ae18ac1ef70"
     },
     ".statecraft/setup/github-actions-rust.json": {
-      "contentHash": "a314d53b7bb1394d84386134803313907465122cdf6512e0eba663ef1431833f"
+      "contentHash": "626e2c885581bbea38c7c3bd40a95eddab3f40923341ad6f2e66970ee1d1a558"
     },
     ".statecraft/setup/github-actions-rust.remote.json": {
-      "contentHash": "d69a3e32e6d699b272fb622969ce4fb303cdd4f1d1fab5f0f017b5084e68e5ca"
+      "contentHash": "0f9a98e3c086d70584b7b57ecc90de41f6bffb68c54b0e490849385b3cc49bc0"
     },
     "AGENTS.md": {
       "contentHash": "1f38cc6ae7e0e77fac0e63dc57052dd8c6685b2ced14980a4a1f97b002c23a0b"
@@ -232,22 +232,22 @@
       "contentHash": "14832b2db506c4ea0be832fee375db9f19384828303d1e8bb2d2c099d08a96e7"
     },
     "scripts/statecraft/ai-review.sh": {
-      "contentHash": "0b3588ae003797f36da38bb831a92a7a0f05e29c8280cdccd7ac2beba4e30e40"
+      "contentHash": "18b7f486f67b31e4b8bcc873da1ea6ccde90dfff36d893214ab84e863d9f3280"
     },
     "scripts/statecraft/ci-gate.sh": {
-      "contentHash": "4f924f5adfcb86389eab2418deef7edeea33e6e0e425111fd534095cfe2433e4"
+      "contentHash": "241fe258255523d0c3331e4e01779059ad73aceb4f777fc70611fbf4df2aaaa8"
     },
     "scripts/statecraft/gate.sh": {
-      "contentHash": "e44f86df16b9feb83da3d5c5b40edf8cb9f8b3433a724854422187d2c28b0a4a"
+      "contentHash": "f4c00993f92a96b1ed7e7c4f1a4e624de7914ee04bd20acf586971caaf305008"
     },
     "scripts/statecraft/guard-policy-files.sh": {
-      "contentHash": "a71698894731d4b1a20d3df5b69630d7e7e0baf90313e95d001adf9d6060d0d3"
+      "contentHash": "b682656976cb834a1bfd390c36891dbc3477f607385169f3d97e87601f81d953"
     },
     "scripts/statecraft/install-spec-spine.sh": {
-      "contentHash": "9f45c553555a6cb15c36001f1ea9561d26cfacb4d1cb965648571b3fa9db67e5"
+      "contentHash": "b1be2af601a1a912d511ead7550c34ab0b11ee3b3404408866172ad0433d405e"
     },
     "scripts/statecraft/verify-action-pins.sh": {
-      "contentHash": "9d5bf2fd453f9c3ad4c3b0b35d52baf9892a23b549bb66ad349f807a3369e436"
+      "contentHash": "64015f93eb8ca89dc5a0c764a7976353b7a37d9e965120abd50f96b7eec632c5"
     },
     "scripts/test-candidate-view.sh": {
       "contentHash": "d3cdd2e043569d904a82382c75485402d4dee1a70ccbf6be4109fed2f0f7c224"
