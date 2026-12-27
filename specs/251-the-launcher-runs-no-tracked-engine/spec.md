@@ -1,7 +1,7 @@
 ---
 id: "251-the-launcher-runs-no-tracked-engine"
 title: "The launcher runs no engine that Git tracks"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-27"
 implementation: pending
@@ -121,6 +121,13 @@ checkout without Git can no longer use `.bin`.
 
 **D-4 (2026-12-27): a lock does not lift the rule.** The lock is a file of the same
 repository, so it says nothing about who installed the engine.
+
+**2026-12-27: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 
