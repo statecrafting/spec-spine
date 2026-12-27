@@ -137,6 +137,14 @@ publisher for `spec-spine` and each `@spec-spine/cli-*` package naming
 and environment `crates-publish`. `NPM_TOKEN` and `CARGO_REGISTRY_TOKEN` stay
 as repository secrets until 3's fallback is removed.
 
+**D-1 (2026-12-26): the wait of 3.2 is bounded at 30 minutes for each package.** 3.2
+asks for a bounded wait and does not say how long. It was five minutes. In the 0.34.0
+release the first three packages were visible after 93, 145 and 103 seconds; the
+fourth had been accepted by npm and was not visible after 310, so the job failed
+and the packages after it waited for a rerun. A visible package still ends the
+wait at once. Six packages at the full bound take three hours, inside the six
+hours a job may run.
+
 ## Verification
 
 ```verify:cli
