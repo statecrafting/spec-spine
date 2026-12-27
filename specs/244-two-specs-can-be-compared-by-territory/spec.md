@@ -37,6 +37,8 @@ extends:
   - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-types/src/version.rs", nature: additive }
   # Its history.
   - { spec: "057-the-docs-name-what-adopters-derived", unit: "docs/schema-versioning.md", nature: additive }
+  # The command reference.
+  - { spec: "155-selected-content-accessor", unit: "docs/cli-reference.md", nature: additive }
   # The version pins.
   - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-core/tests/read.rs", nature: additive }
   - { spec: "108-a-work-scope-is-declared", unit: "crates/spec-spine-core/tests/scope.rs", nature: additive }

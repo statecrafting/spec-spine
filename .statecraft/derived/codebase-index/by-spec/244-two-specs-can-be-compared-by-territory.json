@@ -91,6 +91,10 @@
         "source": "spec-edge"
       },
       {
+        "path": "docs/cli-reference.md",
+        "source": "spec-edge"
+      },
+      {
         "path": "docs/schema-versioning.md",
         "source": "spec-edge"
       }
@@ -372,6 +376,19 @@
       {
         "locations": [
           {
+            "file": "docs/cli-reference.md"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "docs/cli-reference.md"
+        }
+      },
+      {
+        "locations": [
+          {
             "file": "docs/schema-versioning.md"
           }
         ],
@@ -387,5 +404,5 @@
     "specStatus": "draft"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "1d23564ed48e9b4d9b50e465377ae19172a4310ff2f43d0a9e3c8b790901ea21"
+  "shardHash": "cc77ad251d4a2c0f007e2675ce6f34c0efbd7dbb9cfc1a4a0f370cc737737115"
 }

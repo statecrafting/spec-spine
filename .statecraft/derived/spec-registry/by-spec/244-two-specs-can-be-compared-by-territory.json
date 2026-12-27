@@ -80,6 +80,14 @@
       },
       {
         "nature": "additive",
+        "spec": "155-selected-content-accessor",
+        "unit": {
+          "kind": "file",
+          "path": "docs/cli-reference.md"
+        }
+      },
+      {
+        "nature": "additive",
         "spec": "074-a-governed-read-names-its-version",
         "unit": {
           "kind": "file",
@@ -223,6 +231,6 @@
     "summary": "`registry plan` reports overlapping territory between ready specs, and calls the answer a lower bound because it leaves out blocked specs and never compares a symbol with a file. A person deciding which of two specs lands first reads both front matters by hand. `index overlap <A> <B>` compares any two specs through the resolved index, names every shared unit, and names every claim it could not compare. It is a read and refuses nothing.\n",
     "title": "Two specs can be compared by territory"
   },
-  "shardHash": "1d23564ed48e9b4d9b50e465377ae19172a4310ff2f43d0a9e3c8b790901ea21",
+  "shardHash": "cc77ad251d4a2c0f007e2675ce6f34c0efbd7dbb9cfc1a4a0f370cc737737115",
   "specVersion": "1.11.0"
 }
