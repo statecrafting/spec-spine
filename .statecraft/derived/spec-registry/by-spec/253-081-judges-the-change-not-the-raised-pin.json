@@ -20,14 +20,14 @@
     "sectionDigests": {
       "1-purpose": "7a91e52f4212cedd46318170077435100940b719d6bd5982e9d6513c920c0422",
       "2-territory": "0cd698d2f8b61eea282bc40558b9c3db8c5354c4eee356008ce92a6fe9238c47",
-      "253-081-s-acceptance-judges-the-change-not-the-raised-pin": "e3c8d590cca2cd1fb8f067a02b3419eac983fbeb4fd7f9e9757a0058e8161ec7",
+      "253-081-s-acceptance-judges-the-change-not-the-raised-pin": "3cc414aa7f216bfd9f28c41f2a03fa5027d4b49d526554ea1a433309156affc2",
       "3-1-081-s-block-is-carried": "7f89dba8cdf45ec4f570ae5c6d759ac78e46a0a6b7c4de55e8d1ac791e2daf39",
       "3-2-the-first-command-stops-at-the-revision-under-test": "515ce6bf9a0e0f9d6fd636c8275fde6c271037ef9f5f258026abed1a1384b645",
       "3-3-drift-is-still-refused": "b50a57a3af8e12619b2ab5076917123ef9b8d01ec4bb44039249b0a8a98f198a",
       "3-4-the-cases": "4c4d2d468bd716ce51ee5c240601e15c01b1760301c83901cf6f169bcec98b6f",
       "3-behavior": "123ef30add8ccc7ef9c4a92bdbf45642e0a5b20536bfa8222481b92d5ae1afcf",
       "4-out-of-scope": "b0747809cb3f1ff4561307a7a4af1de90c2af28a5d116ccdd459e0d112da3cb6",
-      "5-decisions": "d61c68a35cc9262f15c231b2ab8575ef2c6f6ef103bd273837405f90bc09a991",
+      "5-decisions": "3de5ccc30fdedbaeb29d951a77eee782fc054e0ed587dd64b90b60fb0554b25f",
       "verification": "747e7d68e626e78cadcfd699ef8dd4e91daa92a8e47ff4ce898b21eeb83f70cd"
     },
     "sectionHeadings": [
@@ -44,10 +44,10 @@
       "Verification"
     ],
     "specPath": "specs/253-081-judges-the-change-not-the-raised-pin/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "The first command of spec 081's acceptance runs `couple` from the default branch to `HEAD`. While a release is in flight, the sweep raises the pin in its own worktree and commits that (spec 247 3.4), so `HEAD` holds a pin change that is in no pull request and the command refuses it. This spec carries 081's block with that command stopping at the commit the sweep was asked for.\n",
     "title": "081's acceptance judges the change, not the raised pin"
   },
-  "shardHash": "2b3f5589c16c414b1f54089453a7516e217a61da1e6e6e318a741fa3f69b0049",
+  "shardHash": "e470c0b5e5863f7e758c5147b1fe5aebcb322afc1619c5de273177777823ac03",
   "specVersion": "1.11.0"
 }

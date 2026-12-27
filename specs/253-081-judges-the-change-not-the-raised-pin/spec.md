@@ -1,7 +1,7 @@
 ---
 id: "253-081-judges-the-change-not-the-raised-pin"
 title: "081's acceptance judges the change, not the raised pin"
-status: draft
+status: approved
 kind: "test"
 created: "2026-12-27"
 implementation: complete
@@ -107,6 +107,13 @@ a commit on purpose: its selection reads that commit, and a block that leaves th
 tree dirty is restored to it (247 3.4). Leaving the raise uncommitted takes both away.
 Naming the raised commit as the default branch would hide the change under test. The
 sweep is right about what it does; one command took `HEAD` for the change.
+
+**2026-12-27: ratification.** Pull request #661 flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on that pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 
