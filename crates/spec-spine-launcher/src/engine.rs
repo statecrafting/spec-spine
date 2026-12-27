@@ -15,6 +15,7 @@ use crate::failure::{Failure, Res};
 use crate::hash;
 use crate::repo::{self, Lock, Repo};
 use crate::target;
+use crate::tracked::{self, Refusal};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Rule {
@@ -150,6 +151,19 @@ fn refuse_launcher(path: &Path) -> Failure {
     ))
 }
 
+/// Spec 251 section 3.3: the file, why, and the ways on.
+fn refuse_tracked(path: &Path, why: &Refusal) -> Failure {
+    let why = match why {
+        Refusal::Tracked(name) => format!("Git tracks it (as {name})"),
+        Refusal::Unknown(e) => format!("Git could not be asked whether it tracks it: {e}"),
+    };
+    Failure::refused(format!(
+        "{} is not run: {why}. This directory is for an engine installed on this machine. \
+         Stop tracking the file, or remove it and run `spec-spine launcher install`",
+        path.display()
+    ))
+}
+
 fn digest_file(path: &Path) -> Res<String> {
     hash::file(path).map_err(|e| Failure::io(format!("cannot read {}: {e}", path.display())))
 }
@@ -218,12 +232,11 @@ pub fn resolve(req: &Req<'_>) -> Res<Found> {
         return Ok(Found::Engine(s));
     }
 
-    let path = req
-        .repo
-        .root
-        .join(repo::TOOL_DIR)
-        .join(target::exe_name(req.target));
+    let exe = target::exe_name(req.target);
+    let path = req.repo.root.join(repo::TOOL_DIR).join(exe);
     if path.is_file() {
+        tracked::admit(&req.repo.root, repo::TOOL_DIR, exe)
+            .map_err(|why| refuse_tracked(&path, &why))?;
         let s = check_external(&path, Rule::ToolDir, req.release, expected)?;
         return Ok(Found::Engine(s));
     }

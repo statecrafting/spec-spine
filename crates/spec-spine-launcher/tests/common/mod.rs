@@ -129,6 +129,23 @@ impl World {
         root
     }
 
+    /// Make `repo` a Git work tree, which an engine in `.bin` needs (spec 251).
+    pub fn git_init(&self, repo: &Path) {
+        self.git(repo, &["init", "-q"]);
+    }
+
+    pub fn git(&self, repo: &Path, args: &[&str]) {
+        let o = Command::new("git")
+            .env_clear()
+            .env("PATH", "/usr/bin:/bin")
+            .env("HOME", self.dir.path())
+            .args(args)
+            .current_dir(repo)
+            .output()
+            .unwrap();
+        assert!(o.status.success(), "git {args:?}: {}", stderr(&o));
+    }
+
     pub fn write_lock(&self, repo: &Path, release: &str, digest: &str, extra: &str) {
         fs::write(
             repo.join("spec-spine.lock"),

@@ -12,8 +12,7 @@
     "establishes": [
       {
         "kind": "file",
-        "path": "crates/spec-spine-launcher/tests/tracked_engine.rs",
-        "planned": true
+        "path": "crates/spec-spine-launcher/tests/tracked_engine.rs"
       }
     ],
     "extends": [
@@ -35,14 +34,14 @@
       }
     ],
     "id": "251-the-launcher-runs-no-tracked-engine",
-    "implementation": "pending",
+    "implementation": "complete",
     "kind": "tooling",
     "owner": "The spec-spine Authors",
     "risk": "medium",
     "sectionDigests": {
       "1-purpose": "632081612b4c7147fbd4638fa1ee8fff31b34d437ec9b3aef531737424671101",
       "2-territory": "8d93508a4b51141d62b83d6f9e4bec49852b63f872f4eda732ca0b3a4f960501",
-      "251-the-launcher-runs-no-engine-that-git-tracks": "c2cd570ec01e4887477bb4b686007e5ebf635850e63f9114926fcf81ec13575a",
+      "251-the-launcher-runs-no-engine-that-git-tracks": "a9761cd75d9159f1068891830cb6d23a87811d925edeedb6c40128c86a1b3d85",
       "3-1-the-rule-amends-188-3-4-rule-2": "d16067605782c422fb24cca93a03690302ae29a46d193286ea9e6264016c9b60",
       "3-2-when-git-cannot-say": "8cb534bc0642476ad18351fca4192f9a59d51be61e6e33b8176dc60fc6a1306a",
       "3-3-what-the-launcher-does": "85b2f9e0f17e8a64aeef16ec98c9477323891fcd3a3aaf2366af7417f9a09998",
@@ -50,7 +49,7 @@
       "3-5-cases": "3f69c05a1e2bf38efb2e49dce94528e8d419c934f104644edaf8acc081efe242",
       "3-behavior": "744f31d10c39474ee1610b130265b10d00c66e374d636772fa57998020b9ae93",
       "4-out-of-scope": "60bdb506db0659c674cf3c1a24bf7f9fea4d186b76c2e52e17dffcc670952eb6",
-      "5-decisions": "1adcf62aec377079afe49875c8fac775d4e96943d987ab8f0ddb2cf061029229",
+      "5-decisions": "685815d0a3f6f58f3674720b6da4f9e00164dd71c3016e87e1385bc7a79df0df",
       "verification": "ac66d8b921a36606879f2aec8e4da5e302001106c0a4ef6b08d65254dc7a8491"
     },
     "sectionHeadings": [
@@ -72,6 +71,6 @@
     "summary": "The launcher of spec 188 uses the engine at `.bin/spec-spine` when the repository has one. That directory is for an engine installed on this machine, which Git does not track. This spec makes that the rule: the launcher never runs a `.bin` engine that Git tracks, for any verb and with or without a lock.\n",
     "title": "The launcher runs no engine that Git tracks"
   },
-  "shardHash": "5b5a797ffe99f79429a4b6f3a4265e6b6b05b0481a516e4dd2ab46e9a3b4ad4d",
+  "shardHash": "2e09ceec6207549a94c8c24fd8edbb24a79e1ebae11e9d9d6e01973ac3d4d4e2",
   "specVersion": "1.11.0"
 }

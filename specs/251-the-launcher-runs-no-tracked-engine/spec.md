@@ -4,7 +4,7 @@ title: "The launcher runs no engine that Git tracks"
 status: approved
 kind: "tooling"
 created: "2026-12-27"
-implementation: pending
+implementation: complete
 owner: "The spec-spine Authors"
 risk: medium
 summary: >
@@ -19,7 +19,7 @@ amends:
   # 3.4 rule 2, the conditions on the project tool directory.
   - "188-a-repository-pin-selects-the-engine"
 establishes:
-  - { kind: file, path: "crates/spec-spine-launcher/tests/tracked_engine.rs", planned: true }
+  - { kind: file, path: "crates/spec-spine-launcher/tests/tracked_engine.rs" }
 extends:
   - { spec: "188-a-repository-pin-selects-the-engine", unit: { kind: directory, path: "crates/spec-spine-launcher/" }, nature: corrective }
   - { spec: "188-a-repository-pin-selects-the-engine", unit: { kind: file, path: "docs/launcher.md" }, nature: corrective }
@@ -121,6 +121,16 @@ checkout without Git can no longer use `.bin`.
 
 **D-4 (2026-12-27): a lock does not lift the rule.** The lock is a file of the same
 repository, so it says nothing about who installed the engine.
+
+**D-5 (2026-12-27): names are compared by the launcher.** Git ignores case for ASCII
+letters only, and a file system can treat other letters as equal too. So the launcher
+reads the names in the index and compares them itself. The cost is one listing of the
+index, and only in a repository that has `.bin/spec-spine`.
+
+**D-6 (2026-12-27): a name that cannot be compared is refused.** Where a link leads
+through a name of the repository that is not plain ASCII, the index may hold the same
+name in another Unicode form. That is 3.2's case, Git cannot say. A repository that
+itself lies under such a name is not affected.
 
 **2026-12-27: ratification.** This pull request flips the spec from `draft` to
 `approved`. The flip takes effect only through two acts of the owner, which the

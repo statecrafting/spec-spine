@@ -63,6 +63,9 @@ release, and `PATH` is never consulted.
    repository, that file, under the same two conditions. The directory is
    fixed; the lock does not name it. A
    file that is present but fails them is refused rather than skipped (D-13).
+   The directory is for an engine installed on this machine, so a file that
+   Git tracks is refused as well, exit 2, before it is run (spec 251). A lock
+   does not change that. See **An engine that Git tracks** below.
 3. **User store.** `<data root>/engines/<release>/<target>/<sha256>/spec-spine`.
    Entries are immutable and named by the SHA-256 of the executable, which must
    answer `--version` with the pinned release. When a lock
@@ -80,6 +83,19 @@ reports the same refusal but leaves the entry in place, because it writes
 nothing. A candidate that answers `launcher --version` is a launcher and is
 refused, exit 4. One whose answer cannot be had, because the probe did not start
 or a signal ended it, is refused, exit 2.
+
+### An engine that Git tracks
+
+The launcher refuses `.bin/spec-spine` when Git tracks the file, a link or a
+submodule on the way to it, or a file of the same repository that it links to.
+Case is ignored when names are compared. It refuses as well when it cannot find
+out: Git is not installed, or the directory is not in a Git work tree, as in an
+unpacked archive.
+
+To go on, stop tracking the file (`git rm --cached .bin/spec-spine`, and list
+`.bin/` in `.gitignore`), or remove it and run `spec-spine launcher install`.
+`SPEC_SPINE_ENGINE` is not subject to this rule, and a repository with no
+`.bin/spec-spine` needs no Git.
 
 ### The data root
 
