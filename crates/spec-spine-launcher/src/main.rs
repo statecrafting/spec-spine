@@ -15,6 +15,7 @@ mod nesting;
 mod paths;
 mod repo;
 mod target;
+mod tracked;
 
 use std::process::ExitCode;
 

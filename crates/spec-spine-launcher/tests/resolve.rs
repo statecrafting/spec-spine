@@ -342,6 +342,7 @@ fn the_project_tool_directory_is_a_rule_and_is_verified_against_the_lock() {
     let w = World::new();
     let r = w.repo("r", "=0.28.0");
     let s = stub("0.28.0", "tool");
+    w.git_init(&r);
     write_exec(&r.join(".bin/spec-spine"), &s);
 
     // With no lock, `.bin/spec-spine` is put to the pin alone.
@@ -457,6 +458,7 @@ fn a_file_the_lock_does_not_name_is_never_run() {
     let o = run(Some(&over));
     assert_eq!(code(&o), 2, "{}", stderr(&o));
     assert!(!ran.exists(), "the override ran");
+    w.git_init(&r);
     write_exec(&r.join(".bin/spec-spine"), &engine);
     let o = run(None);
     assert_eq!(code(&o), 2, "{}", stderr(&o));

@@ -13,13 +13,21 @@
         "source": "spec-edge"
       },
       {
+        "path": "crates/spec-spine-launcher/tests/tracked_engine.rs",
+        "source": "multiple"
+      },
+      {
         "path": "docs/launcher.md",
         "source": "spec-edge"
       }
     ],
     "resolvedUnits": [
       {
-        "locations": [],
+        "locations": [
+          {
+            "file": "crates/spec-spine-launcher/tests/tracked_engine.rs"
+          }
+        ],
         "ownership": true,
         "sourceField": "establishes",
         "unit": {
@@ -58,5 +66,5 @@
     "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "5b5a797ffe99f79429a4b6f3a4265e6b6b05b0481a516e4dd2ab46e9a3b4ad4d"
+  "shardHash": "2e09ceec6207549a94c8c24fd8edbb24a79e1ebae11e9d9d6e01973ac3d4d4e2"
 }

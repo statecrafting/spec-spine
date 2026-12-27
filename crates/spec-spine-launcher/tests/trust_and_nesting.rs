@@ -77,6 +77,7 @@ fn trust_names_what_each_rule_compared() {
         };
         assert_eq!(trust(named, "override"), want("none"));
 
+        w.git_init(&r);
         write_exec(&r.join(".bin/spec-spine"), &body);
         assert_eq!(trust(|| w.cmd(&r), "tool-dir"), want("none"));
     }
