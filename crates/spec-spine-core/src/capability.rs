@@ -1226,7 +1226,6 @@ fn operations() -> Vec<Operation> {
             &["244-two-specs-can-be-compared-by-territory"],
         )
         .cli("index overlap", "read-document", &["<first>=SPEC!", "<second>=SPEC!", "--json"])
-        .experimental()
         .finding(&["not-found", "stale", "validation"])
         .read("index-overlap")
         .facade("overlap_json", None, false)
