@@ -15,7 +15,7 @@
 | corpus attestation (`attestation/attestation.json`) | `schemaVersion` | `0.1.0` | library |
 | per-spec attestation (`attestation/by-spec/<id>.json`) | `schemaVersion` | `0.1.0` | library |
 | authority snapshot (`attestation/snapshot.json`, spec 070) | `schemaVersion` | `0.1.0` | library |
-| verdict envelope (any `--json` verdict verb, and every `--json` read's failure) | `schemaVersion` | `1.1.0` | library |
+| verdict envelope (any `--json` verdict verb, and every `--json` read's failure) | `schemaVersion` | `1.2.0` | library |
 | change-classification report (`delta --json`, spec 071) | `schemaVersion` | `0.3.0` | library |
 | read documents (`--json` on the read verbs, and the facades behind them; spec 074) | `schemaVersion` | `0.14.0` | library |
 | traceability report (`registry traceability --json`, `traceability_json`; spec 169) | `traceabilityVersion` | `1.0.0` | library (beside the read stamp) |
@@ -167,6 +167,7 @@ MAJOR history:
   sidecar.
 - verdict envelope `1.0.0` (spec 132): see "Verdict `1.0.0` (spec 132)" below.
 - verdict envelope `1.1.0` (spec 152): see "Verdict `1.1.0` (spec 152)" below.
+- verdict envelope `1.2.0` (spec 245): see "Verdict `1.2.0` (spec 245)" below.
 - verifier fixture set `1.0.0` (spec 132, formerly `0.1.0` since spec 103):
   every case's recorded `expect.exit` moves to the five-code contract; a case
   whose payload fails to load (an unreadable, missing-`schemaVersion` or
@@ -612,6 +613,12 @@ gone (authored content that does not parse now reports `validation`, since
 it is a finding about the corpus like any other), and `refused`, `usage`,
 `internal` and `drift` are new. A reader gates on the MAJOR: a `0.x` verdict
 reader must refuse a `1.x` envelope.
+
+**Verdict `1.2.0` (spec 245), MINOR.** The report of `verify --json` gains
+`acceptanceFrom`, the full id of the spec whose `## Verification` block ran. It is
+omitted when the spec ran its own. In every envelope `summary` is now one line:
+when an error message has several, it is the first, and `error.message` keeps them
+all.
 
 **Verdict `1.1.0` (spec 152), MINOR.** Three changes, none of which moves an
 exit code or an `outcome`:

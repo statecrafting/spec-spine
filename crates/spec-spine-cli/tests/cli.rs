@@ -3659,7 +3659,7 @@ fn check_json_is_unchanged_by_the_message_fix() {
     // alone and the claim is carried in `unresolvedClaims`.
     assert_eq!(code(&out), 1);
     let json = envelope(&out);
-    assert_eq!(json["schemaVersion"], "1.1.0", "{json}");
+    assert_eq!(json["schemaVersion"], "1.2.0", "{json}");
     assert_eq!(json["exitCode"], 1, "{json}");
     assert_ne!(json["outcome"], "ok", "{json}");
     let members: Vec<&str> = json
@@ -3892,7 +3892,7 @@ fn spec101_json_carries_the_new_code_and_keeps_its_shape() {
     let json = envelope(&out);
     assert_eq!(json["exitCode"], 1, "{json}");
     assert_ne!(json["outcome"], "ok", "{json}");
-    assert_eq!(json["schemaVersion"], "1.1.0", "{json}");
+    assert_eq!(json["schemaVersion"], "1.2.0", "{json}");
     let members: Vec<&str> = json
         .as_object()
         .unwrap()

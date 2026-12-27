@@ -290,7 +290,7 @@ fn every_json_read_answers_a_failure_with_an_envelope() {
         let v = json(&out);
         assert_eq!(v["verb"], *verb, "{v}");
         assert_eq!(v["exitCode"], rc, "{verb}: {v}");
-        assert_eq!(v["schemaVersion"], "1.1.0", "{verb}: {v}");
+        assert_eq!(v["schemaVersion"], "1.2.0", "{verb}: {v}");
         assert_eq!(v["tool"], "spec-spine", "{verb}: {v}");
         assert!(v["error"]["kind"].is_string(), "{verb}: {v}");
         assert!(v.get("report").is_none(), "{verb}: {v}");

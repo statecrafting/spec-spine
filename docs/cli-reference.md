@@ -432,6 +432,11 @@ Refusal codes: `C-001` (a path changed without an authoring edit to any owning
 spec) and `C-002` (a changed source file no spec claims, when
 `[coupling] require_ownership` is on).
 
+For each deleted path the text names the snapshot its owners were read from:
+`merge-base`, `head-commit` (a deletion not yet committed) or `head-tree` (no
+earlier snapshot was given). `--json` carries the same as `report.deletions`
+(specs 100 and 245).
+
 A `Spec-Drift-Waiver:` line in the PR body clears the run. It is a human
 instrument; an agent never writes one on its own authority. A dependency-only
 manifest bump self-clears through `[coupling] auto_waive_dependency_only`.
@@ -508,6 +513,10 @@ executing it is the safety affordance for the one verb that runs what the
 corpus declares, which is why `verify` is deliberately outside the gate chain:
 the chain runs against branches whose contents are, in the general case, a
 stranger's.
+
+When another spec's block is the one that runs (`amends_verification`), a run
+names that spec first, `--plan` names it on stderr, and `--json` carries it as
+`acceptanceFrom` (spec 245).
 
 Under `--json`, stdout is reserved for the envelope and the child commands'
 output goes to stderr (spec 090; filed pre-collapse as 118, see docs/corpus-map.md).

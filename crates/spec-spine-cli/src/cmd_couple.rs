@@ -121,6 +121,7 @@ pub fn run(repo: &Path, args: &CoupleArgs) -> Result<u8, Error> {
             );
         }
         eprint!("{}", render_refusals(&open));
+        eprint!("{}", render_deletions(&report));
         if waivers_worth_reporting(&report) {
             eprint!("{}", render_waivers(&report));
         }
@@ -138,6 +139,7 @@ pub fn run(repo: &Path, args: &CoupleArgs) -> Result<u8, Error> {
         for v in &report.violations {
             outln!("  {} (waived)", v.message);
         }
+        out!("{}", render_deletions(&report));
         if waivers_worth_reporting(&report) {
             out!("{}", render_waivers(&report));
         }
@@ -146,6 +148,7 @@ pub fn run(repo: &Path, args: &CoupleArgs) -> Result<u8, Error> {
             "spec-spine couple: OK: {} path(s) checked, no drift.",
             report.checked_paths
         );
+        out!("{}", render_deletions(&report));
         if waivers_worth_reporting(&report) {
             out!("{}", render_waivers(&report));
         }
@@ -210,6 +213,26 @@ fn render_refusals(open: &[Violation]) -> String {
         text.push_str(")\n");
     }
     text
+}
+
+/// Which snapshot said who owned each deleted path (spec 100 §3.7, spec 245
+/// §3.4). Empty when the change deletes nothing.
+fn render_deletions(report: &CoupleReport) -> String {
+    report
+        .deletions
+        .iter()
+        .map(|d| {
+            let absent = if d.absent_at_snapshot {
+                ", which does not have it"
+            } else {
+                ""
+            };
+            format!(
+                "  deleted '{}': owners read from {}{absent}\n",
+                d.path, d.snapshot
+            )
+        })
+        .collect()
 }
 
 /// How many tracked paths differ from `HEAD` and were left out of the verdict
@@ -1208,6 +1231,7 @@ impl Drop for TempRoot {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use spec_spine_core::DeletionProvenance;
 
     #[test]
     fn parses_modification_hunks_to_inclusive_spans() {
@@ -1383,5 +1407,31 @@ mod tests {
         assert_eq!(d.files[0].hunks, vec![LineSpan::new(5, 5)], "span kept");
         assert!(d.files[1].hunks.is_empty(), "binary is whole-file");
         assert!(!d.files[0].deleted && !d.files[1].deleted);
+    }
+
+    /// Spec 245 §3.4: each token is named, and absence is said only when the
+    /// snapshot that answered does not have the path.
+    #[test]
+    fn a_deletion_names_its_snapshot_and_its_absence() {
+        let at = |path: &str, snapshot: &str, absent_at_snapshot| DeletionProvenance {
+            path: path.into(),
+            snapshot: snapshot.into(),
+            absent_at_snapshot,
+        };
+        let mut report = CoupleReport {
+            violations: Vec::new(),
+            waiver: None,
+            checked_paths: 2,
+            deletions: vec![at("a", "merge-base", true), at("b", "head-tree", false)],
+            waivers: Vec::new(),
+            unattached_waiver_lines: Vec::new(),
+        };
+        assert_eq!(
+            render_deletions(&report),
+            "  deleted 'a': owners read from merge-base, which does not have it\n\
+             \x20 deleted 'b': owners read from head-tree\n"
+        );
+        report.deletions.clear();
+        assert_eq!(render_deletions(&report), "");
     }
 }

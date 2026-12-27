@@ -153,7 +153,11 @@ pub const SPEC_ATTESTATION_SCHEMA_VERSION: &str = "0.1.0";
 /// that changes is `fresh` for a corpus whose only finding is an unresolved
 /// claim (`false` to `true`), and the contract has always been that a consumer
 /// decides on `exitCode`/`outcome`, never on `fresh`.
-pub const VERDICT_SCHEMA_VERSION: &str = "1.1.0";
+///
+/// 1.2.0 (spec 245), a MINOR: `verify`'s report gains `acceptanceFrom`, the
+/// spec whose acceptance block ran, omitted when it is the spec asked for.
+/// `summary` keeps its meaning and is now one line in every case.
+pub const VERDICT_SCHEMA_VERSION: &str = "1.2.0";
 
 /// `schemaVersion` carried by a change-classification report (spec 071).
 ///
