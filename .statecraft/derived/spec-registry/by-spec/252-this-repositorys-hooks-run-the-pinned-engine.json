@@ -1,0 +1,90 @@
+{
+  "record": {
+    "amends": [
+      "093-the-harness-this-repository-runs",
+      "094-one-gate-and-the-boundaries-it-holds"
+    ],
+    "created": "2026-12-27",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "093-the-harness-this-repository-runs",
+      "094-one-gate-and-the-boundaries-it-holds",
+      "247-a-version-may-run-ahead-of-its-pin"
+    ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": ".githooks/pinned-engine.sh",
+        "planned": true
+      },
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-core/tests/hook_engine.rs",
+        "planned": true
+      }
+    ],
+    "extends": [
+      {
+        "nature": "corrective",
+        "spec": "093-the-harness-this-repository-runs",
+        "unit": {
+          "kind": "file",
+          "path": ".claude/settings.json"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "093-the-harness-this-repository-runs",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/harness_hooks.rs"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "094-one-gate-and-the-boundaries-it-holds",
+        "unit": {
+          "kind": "file",
+          "path": ".githooks/pre-commit"
+        }
+      }
+    ],
+    "id": "252-this-repositorys-hooks-run-the-pinned-engine",
+    "implementation": "pending",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "risk": "medium",
+    "sectionDigests": {
+      "1-purpose": "c0fe3e5185f1238fe38758486ba9c88fd8fbc47252f2b937bfc0820327463934",
+      "2-territory": "83a3b061ee02beeaaa956936708401356c1f2865fcb4ff3d77b287bb2acf826e",
+      "252-this-repository-s-hooks-run-the-pinned-engine": "5383679d7dded3a98eea05911537f1bc50539a4a014e20616828e75eb8c6be45",
+      "3-1-the-order-for-an-exact-pin-amends-093-3-12-and-094-4-2": "d38ceb1459cc460bebe690449e6ad26403491750b1ae81aecccfc803ccf995ed",
+      "3-2-no-engine-reports-the-pin": "bacf8741b090b1d8cbd246c8f4ec1e5f358a6917c4a04cfefe0bfb8cdd7c1761",
+      "3-3-an-engine-git-tracks-is-not-run": "40706994c52bcea071fb1a4687f0af0245dab8b09fe3eae416b1c85d85393d06",
+      "3-4-what-does-not-change": "d1faeadc7a9d253ef2912e5d2df06ff6a615b49410462a5d1f7bdaa9c82d6293",
+      "3-behavior": "583daff92ebea4e4a0e40375dcbf1fb36bc3a6dbb2f1d41f21d552291bbf9b39",
+      "4-out-of-scope": "18c8a5533c7b769332be7cab62c21437e94ce4355cf9f6aae982f10f492bddde",
+      "5-decisions": "c72a4788ab1513286e1ee6d2ae1133fcfd133e6acb94ee6be13f9fe872c31a70",
+      "verification": "2a4cbcc5e83863a9e12002cbdf632fa8e9b13cd3472796f15527fe175489eccc"
+    },
+    "sectionHeadings": [
+      "252: This repository's hooks run the pinned engine",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The order for an exact pin (amends 093 3.12 and 094 4.2)",
+      "3.2 No engine reports the pin",
+      "3.3 An engine Git tracks is not run",
+      "3.4 What does not change",
+      "4. Out of scope",
+      "5. Decisions",
+      "Verification"
+    ],
+    "specPath": "specs/252-this-repositorys-hooks-run-the-pinned-engine/spec.md",
+    "status": "draft",
+    "summary": "The four session hooks and the commit hook take the first engine they find: an override, the repository's own build, then `PATH`. None compares it with the release the repository pins, so a machine whose `PATH` holds another release has its commits and pull requests refused. Where the pin is exact, the hooks take the first engine that reports it, look in `.bin/` as well, and name each one they pass over.\n",
+    "title": "This repository's hooks run the pinned engine"
+  },
+  "shardHash": "333c863edf54f7ed7c65411f115d2f6942bce06687fe4d5cb27c311dd0499ee5",
+  "specVersion": "1.11.0"
+}
