@@ -1,7 +1,7 @@
 ---
 id: "252-this-repositorys-hooks-run-the-pinned-engine"
 title: "This repository's hooks run the pinned engine"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-27"
 implementation: pending
@@ -114,6 +114,13 @@ request hook acts on the repository the command names, which may be another chec
 It runs the script of the project whose hooks it belongs to, and passes the other
 repository as an argument. The test that kept `CLAUDE_PROJECT_DIR` out of that hook
 will allow this one use.
+
+**2026-12-27: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 
