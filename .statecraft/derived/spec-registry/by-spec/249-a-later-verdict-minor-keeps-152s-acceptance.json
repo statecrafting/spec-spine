@@ -19,12 +19,12 @@
     "sectionDigests": {
       "1-purpose": "557adc310fd4366958f80662a2d6aa91e03279ceacef3d5a0766171977d45bff",
       "2-territory": "ab679e69e4cdc87fbe5bfb96df69eacb7c9a92891b136d2d2691b7fac28bde0b",
-      "249-a-later-verdict-minor-keeps-152-s-acceptance": "743895ae6d504ed658c1d045cc2616543d521f11ecdc7c4eaf3711603e39237e",
+      "249-a-later-verdict-minor-keeps-152-s-acceptance": "6a3c0db4a159c7e7612c4f5fd23c8f4944734d7eacf5255d04d8be224de9a0fa",
       "3-1-152-s-block-is-carried": "2327fe12b61c95849733681f48adee0937c04096c2715fcccbfe00334cdc9879",
       "3-2-the-version-line-states-the-requirement": "85a0efe10b01164359de47c07966160f460833db6149b0a9f4933ba4d33dcf6d",
       "3-behavior": "a259f981c10133b9b94741cd59d0c42485dde07ed51f43d919c87e04dc4bd91d",
       "4-out-of-scope": "59606d60e8226b18ac56222fc03acf286996812d440203d1e2001368da2e9fa8",
-      "5-resolved-decisions": "99ebfc9b494285cd32595ac78cae759951a054a7cd02fb642cdf6261398dbba1",
+      "5-resolved-decisions": "2ddd37ad33012780233b9be246fa04d74cffa0661e79a3d0459fd1213fc87c29",
       "verification": "cb9d71553db0ae0369dd2bc908640ca5f979bbdaaa04ea245f114153718513ad"
     },
     "sectionHeadings": [
@@ -39,10 +39,10 @@
       "Verification"
     ],
     "specPath": "specs/249-a-later-verdict-minor-keeps-152s-acceptance/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "Spec 152's acceptance asks for a verdict envelope at exactly `1.1.0`, the version its build moved to. The next additive member moves it again, and the line then fails on a change 152 has nothing to do with. This spec carries 152's block unchanged except that line, which now asks for `1.1.0` or a later MINOR of the same MAJOR.\n",
     "title": "A later verdict MINOR keeps 152's acceptance"
   },
-  "shardHash": "caa4e64c01b4ee99408a3cedcd8384d0ea141a05e3f6ed2dc081ef23064f884a",
+  "shardHash": "bc0f41b71a3b115455d96686d4fbb18702b8598c91ea595005c4a387b89d3cb2",
   "specVersion": "1.11.0"
 }
