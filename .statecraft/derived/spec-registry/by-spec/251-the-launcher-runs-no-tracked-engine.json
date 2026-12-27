@@ -1,0 +1,77 @@
+{
+  "record": {
+    "amends": [
+      "188-a-repository-pin-selects-the-engine"
+    ],
+    "created": "2026-12-27",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "188-a-repository-pin-selects-the-engine",
+      "233-a-launcher-reports-the-trust-it-had"
+    ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-launcher/tests/tracked_engine.rs",
+        "planned": true
+      }
+    ],
+    "extends": [
+      {
+        "nature": "corrective",
+        "spec": "188-a-repository-pin-selects-the-engine",
+        "unit": {
+          "kind": "directory",
+          "path": "crates/spec-spine-launcher/"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "188-a-repository-pin-selects-the-engine",
+        "unit": {
+          "kind": "file",
+          "path": "docs/launcher.md"
+        }
+      }
+    ],
+    "id": "251-the-launcher-runs-no-tracked-engine",
+    "implementation": "pending",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "risk": "medium",
+    "sectionDigests": {
+      "1-purpose": "632081612b4c7147fbd4638fa1ee8fff31b34d437ec9b3aef531737424671101",
+      "2-territory": "8d93508a4b51141d62b83d6f9e4bec49852b63f872f4eda732ca0b3a4f960501",
+      "251-the-launcher-runs-no-engine-that-git-tracks": "e9f20e1b79f83188321a095d6ebad63c376f4c8b84eeee9760cbefb31705d62a",
+      "3-1-the-rule-amends-188-3-4-rule-2": "d16067605782c422fb24cca93a03690302ae29a46d193286ea9e6264016c9b60",
+      "3-2-when-git-cannot-say": "8cb534bc0642476ad18351fca4192f9a59d51be61e6e33b8176dc60fc6a1306a",
+      "3-3-what-the-launcher-does": "85b2f9e0f17e8a64aeef16ec98c9477323891fcd3a3aaf2366af7417f9a09998",
+      "3-4-what-does-not-change": "5f6c9ecfca9e4fabef8729b3ad06319471ccb088c728136f28d60b51c2577828",
+      "3-5-cases": "3f69c05a1e2bf38efb2e49dce94528e8d419c934f104644edaf8acc081efe242",
+      "3-behavior": "744f31d10c39474ee1610b130265b10d00c66e374d636772fa57998020b9ae93",
+      "4-out-of-scope": "60bdb506db0659c674cf3c1a24bf7f9fea4d186b76c2e52e17dffcc670952eb6",
+      "5-decisions": "fcc7bc22789eaf71406f8aa66fd06b7924b70a9478f6dd14c3473d264d17c2b4",
+      "verification": "ac66d8b921a36606879f2aec8e4da5e302001106c0a4ef6b08d65254dc7a8491"
+    },
+    "sectionHeadings": [
+      "251: The launcher runs no engine that Git tracks",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The rule (amends 188 3.4, rule 2)",
+      "3.2 When Git cannot say",
+      "3.3 What the launcher does",
+      "3.4 What does not change",
+      "3.5 Cases",
+      "4. Out of scope",
+      "5. Decisions",
+      "Verification"
+    ],
+    "specPath": "specs/251-the-launcher-runs-no-tracked-engine/spec.md",
+    "status": "draft",
+    "summary": "The launcher of spec 188 uses the engine at `.bin/spec-spine` when the repository has one. That directory is for an engine installed on this machine, which Git does not track. This spec makes that the rule: the launcher never runs a `.bin` engine that Git tracks, for any verb and with or without a lock.\n",
+    "title": "The launcher runs no engine that Git tracks"
+  },
+  "shardHash": "ee1943ba6f78c1024faf08528ce5ec4b35e0818e1fd21df37337ee74349e4dc2",
+  "specVersion": "1.11.0"
+}
