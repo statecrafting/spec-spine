@@ -34,8 +34,8 @@
       }
     ],
     "specId": "250-the-superseded-acceptance-note-is-permitted",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "17cf3c20ceb6fe55080f06b66bc024ec0060be19b72f16b7a86e1ed648fa9c06"
+  "shardHash": "64857417ca5441313c86ae62e6e82a6aca82be11a7f0ed71dbf4fb456f3cadbf"
 }
