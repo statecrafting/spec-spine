@@ -1,0 +1,15 @@
+{
+  "mapping": {
+    "amends": [
+      "152-a-refusal-says-what-it-is-in-every-form"
+    ],
+    "dependsOn": [
+      "152-a-refusal-says-what-it-is-in-every-form"
+    ],
+    "implementingPaths": [],
+    "specId": "249-a-later-verdict-minor-keeps-152s-acceptance",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "caa4e64c01b4ee99408a3cedcd8384d0ea141a05e3f6ed2dc081ef23064f884a"
+}

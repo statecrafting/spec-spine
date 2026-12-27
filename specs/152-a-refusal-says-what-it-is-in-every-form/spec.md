@@ -218,6 +218,11 @@ constants. No signature changes.
 
 ## Verification
 
+> **Superseded acceptance (2026-12-26).** This block no longer runs.
+> `249-a-later-verdict-minor-keeps-152s-acceptance` declares this spec in `amends_verification` and carries the
+> complete block with the verdict-version line admitting a later MINOR (spec 249 3.2).
+> The commands below remain unchanged.
+
 ```verify:cli
 # Self-contained: every line below uses the release build.
 cargo build --release --locked
