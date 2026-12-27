@@ -14,13 +14,11 @@
     "establishes": [
       {
         "kind": "file",
-        "path": ".githooks/pinned-engine.sh",
-        "planned": true
+        "path": ".githooks/pinned-engine.sh"
       },
       {
         "kind": "file",
-        "path": "crates/spec-spine-core/tests/hook_engine.rs",
-        "planned": true
+        "path": "crates/spec-spine-core/tests/hook_engine.rs"
       }
     ],
     "extends": [
@@ -50,21 +48,21 @@
       }
     ],
     "id": "252-this-repositorys-hooks-run-the-pinned-engine",
-    "implementation": "pending",
+    "implementation": "complete",
     "kind": "tooling",
     "owner": "The spec-spine Authors",
     "risk": "medium",
     "sectionDigests": {
       "1-purpose": "c0fe3e5185f1238fe38758486ba9c88fd8fbc47252f2b937bfc0820327463934",
       "2-territory": "83a3b061ee02beeaaa956936708401356c1f2865fcb4ff3d77b287bb2acf826e",
-      "252-this-repository-s-hooks-run-the-pinned-engine": "bf5c0dc4a7622a986ca1874d5e35f33e25a8d6349d8e9ab625c26b608563122d",
+      "252-this-repository-s-hooks-run-the-pinned-engine": "ba9e6221457c42040a2c422529379a1a00c2292f8f695b2c6d09b2f1becd9583",
       "3-1-the-order-for-an-exact-pin-amends-093-3-12-and-094-4-2": "d38ceb1459cc460bebe690449e6ad26403491750b1ae81aecccfc803ccf995ed",
       "3-2-no-engine-reports-the-pin": "bacf8741b090b1d8cbd246c8f4ec1e5f358a6917c4a04cfefe0bfb8cdd7c1761",
       "3-3-an-engine-git-tracks-is-not-run": "40706994c52bcea071fb1a4687f0af0245dab8b09fe3eae416b1c85d85393d06",
       "3-4-what-does-not-change": "d1faeadc7a9d253ef2912e5d2df06ff6a615b49410462a5d1f7bdaa9c82d6293",
       "3-behavior": "583daff92ebea4e4a0e40375dcbf1fb36bc3a6dbb2f1d41f21d552291bbf9b39",
       "4-out-of-scope": "18c8a5533c7b769332be7cab62c21437e94ce4355cf9f6aae982f10f492bddde",
-      "5-decisions": "0684fa48668b7935b4e7e8798ede207e450582afdac3a6d410804765070fdb67",
+      "5-decisions": "3c1325c453de786e1f3c27f91923f8eef18d2c65140ebab5118fbf039b00c9e2",
       "verification": "2a4cbcc5e83863a9e12002cbdf632fa8e9b13cd3472796f15527fe175489eccc"
     },
     "sectionHeadings": [
@@ -85,6 +83,6 @@
     "summary": "The four session hooks and the commit hook take the first engine they find: an override, the repository's own build, then `PATH`. None compares it with the release the repository pins, so a machine whose `PATH` holds another release has its commits and pull requests refused. Where the pin is exact, the hooks take the first engine that reports it, look in `.bin/` as well, and name each one they pass over.\n",
     "title": "This repository's hooks run the pinned engine"
   },
-  "shardHash": "2de1ca9bcdd189ce2e313f85985c5dc8608013096456adf890411d399fa05d75",
+  "shardHash": "58d6ff1c461f07c1319e624460aeebc159f8c915c46756f2aa77a62710ebb506",
   "specVersion": "1.11.0"
 }

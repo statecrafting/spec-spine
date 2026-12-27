@@ -4,7 +4,7 @@ title: "This repository's hooks run the pinned engine"
 status: approved
 kind: "tooling"
 created: "2026-12-27"
-implementation: pending
+implementation: complete
 owner: "The spec-spine Authors"
 risk: medium
 summary: >
@@ -23,8 +23,8 @@ amends:
   - "093-the-harness-this-repository-runs"
   - "094-one-gate-and-the-boundaries-it-holds"
 establishes:
-  - { kind: file, path: ".githooks/pinned-engine.sh", planned: true }
-  - { kind: file, path: "crates/spec-spine-core/tests/hook_engine.rs", planned: true }
+  - { kind: file, path: ".githooks/pinned-engine.sh" }
+  - { kind: file, path: "crates/spec-spine-core/tests/hook_engine.rs" }
 extends:
   - { spec: "093-the-harness-this-repository-runs", unit: { kind: file, path: ".claude/settings.json" }, nature: corrective }
   - { spec: "093-the-harness-this-repository-runs", unit: { kind: file, path: "crates/spec-spine-core/tests/harness_hooks.rs" }, nature: corrective }
@@ -114,6 +114,14 @@ request hook acts on the repository the command names, which may be another chec
 It runs the script of the project whose hooks it belongs to, and passes the other
 repository as an argument. The test that kept `CLAUDE_PROJECT_DIR` out of that hook
 will allow this one use.
+
+**D-4 (2026-12-27): a name that cannot be compared is not run.** Where a link leads
+through a name of the repository that is not plain ASCII, the index may hold the same
+name in another Unicode form. That is "cannot say" of 3.3.
+
+**D-5 (2026-12-27): the advisory hooks add the reason.** With the statement that 3.3
+asks for, they say that Git tracks the only engine there is, because the way on is
+then another than for a missing one.
 
 **2026-12-27: ratification.** This pull request flips the spec from `draft` to
 `approved`. The flip takes effect only through two acts of the owner, which the

@@ -15,17 +15,29 @@
         "source": "spec-edge"
       },
       {
+        "path": ".githooks/pinned-engine.sh",
+        "source": "spec-edge"
+      },
+      {
         "path": ".githooks/pre-commit",
         "source": "spec-edge"
       },
       {
         "path": "crates/spec-spine-core/tests/harness_hooks.rs",
         "source": "spec-edge"
+      },
+      {
+        "path": "crates/spec-spine-core/tests/hook_engine.rs",
+        "source": "multiple"
       }
     ],
     "resolvedUnits": [
       {
-        "locations": [],
+        "locations": [
+          {
+            "file": ".githooks/pinned-engine.sh"
+          }
+        ],
         "ownership": true,
         "sourceField": "establishes",
         "unit": {
@@ -34,7 +46,11 @@
         }
       },
       {
-        "locations": [],
+        "locations": [
+          {
+            "file": "crates/spec-spine-core/tests/hook_engine.rs"
+          }
+        ],
         "ownership": true,
         "sourceField": "establishes",
         "unit": {
@@ -86,5 +102,5 @@
     "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "2de1ca9bcdd189ce2e313f85985c5dc8608013096456adf890411d399fa05d75"
+  "shardHash": "58d6ff1c461f07c1319e624460aeebc159f8c915c46756f2aa77a62710ebb506"
 }

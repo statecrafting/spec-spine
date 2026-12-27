@@ -203,6 +203,9 @@ fn action_hooks_are_scoped_to_the_target_repo() {
             body.contains("\"$root/specs\""),
             "{event} must no-op when the target is not a spec-spine corpus"
         );
+        // Spec 252: the session's project says where this hook's own script is,
+        // and nothing about the repository it acts on.
+        let body = body.replace("${CLAUDE_PROJECT_DIR:-.}/.githooks/pinned-engine.sh", "");
         assert!(
             !body.contains("CLAUDE_PROJECT_DIR"),
             "{event} must not bind to the session project"

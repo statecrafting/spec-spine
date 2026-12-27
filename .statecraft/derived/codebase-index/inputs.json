@@ -16,7 +16,7 @@
       "contentHash": "e085d59287b151443cee7749073f5c7798a4a3c3ea7273a65f095f4f8575904a"
     },
     ".claude/settings.json": {
-      "contentHash": "854b75afc930df4ab3414ef3f691c998ff3b64c8eacd32115b11fb81714e39f7"
+      "contentHash": "197b1b85ba9d07ef268ef6729d58990972835ed82c11844b5bd5d347083485b9"
     },
     ".claude/skills/build/SKILL.md": {
       "contentHash": "cf1103eba3d0a312774b60e93a4e6dc0a524d04688c6a460060848c99610e4df"
@@ -57,8 +57,11 @@
     ".githooks/merge-derived-index.sh": {
       "contentHash": "8cba73f91d9be52f14be1982013fc0580f3869868facfcb67000db875134ab31"
     },
+    ".githooks/pinned-engine.sh": {
+      "contentHash": "0c0e051d4959735190870302b554bcc7b6b8667b42e8d664a044079705f12ac6"
+    },
     ".githooks/pre-commit": {
-      "contentHash": "eb528990bd00e0c8f1866080661ee8d5d5cc7e2b6c72da84d3793cd111e79636"
+      "contentHash": "e316f3d96c16d2cf695b4ff161002116da377fbf49dfd51e7f42206da16db152"
     },
     ".github/workflows/acceptance.yml": {
       "contentHash": "59df1354d326fae8a3cde00d310bf320a88495cf98b58f5b54f06ecd3a1640f4"
