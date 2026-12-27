@@ -67,9 +67,12 @@ fi
 
 # Spec 093's resolution order: the explicit override, then the binary this
 # repository builds, then PATH. A repository that builds its own must be
-# governed by the one it builds.
+# governed by the one it builds. Where the repository pins an exact release,
+# spec 252 also looks in .bin and takes the first that reports that release.
 spec_spine_bin() {
   if [ -n "${SPEC_SPINE_BIN:-}" ] && [ -x "${SPEC_SPINE_BIN}" ]; then echo "${SPEC_SPINE_BIN}"; return 0; fi
+  # Spec 252: for an exact pin, the engine that reports the pinned release.
+  if [ -f "${0%/*}/pinned-engine.sh" ]; then pe=0; sh "${0%/*}/pinned-engine.sh" "$1" || pe=$?; [ "$pe" = 5 ] || return "$pe"; fi
   if [ -x "$1/target/release/spec-spine" ]; then echo "$1/target/release/spec-spine"; return 0; fi
   command -v spec-spine 2>/dev/null
 }
@@ -105,7 +108,11 @@ spec_spine_reader_predates() {
   return 0
 }
 
-sc=$(spec_spine_bin "$root") || sc=''
+src=0
+sc=$(spec_spine_bin "$root") || src=$?
+if [ "$src" = 3 ]; then
+  refuse 'the only engine found is one Git tracks, and it is not run; nothing was judged' 'set SPEC_SPINE_BIN to the pinned engine, or install it untracked at .bin/spec-spine'
+fi
 if [ -z "$sc" ]; then
   echo '[pre-commit] spec-spine absent, freshness check skipped (spec 093 3.5)'
   exit 0
