@@ -217,6 +217,9 @@ the `review-exception` environment on this pull request's run, and the owner's
 key signature over its exact head. This entry records that mechanism; it is not
 itself evidence of either act.
 
+**D-8 (2026-12-27): stable.** This spec is approved and complete, so the catalog
+now lists `index.overlap` as stable, as D-7 said it would.
+
 ## Verification
 
 The test target does not exist before the build, so the first command fails

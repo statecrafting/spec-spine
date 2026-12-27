@@ -199,7 +199,7 @@
     "sectionDigests": {
       "1-purpose": "1f17a6b1d66ba163cb6136443dd971c5384795746171d253eb7aa848b0579af8",
       "2-territory": "e98359cde88f2075bc5d82bb22c97e745f50c819507fec8384c97bbf542629fc",
-      "244-two-specs-can-be-compared-by-territory": "c82eb9c9423d1bc25f6700457e65b3dd68b1353d292997451e1bf55f076d6843",
+      "244-two-specs-can-be-compared-by-territory": "9c7019d6c2ee74473ef20a8ddd83ceb1f63a0af4dbffb0016e4fccbf6263abc5",
       "3-1-the-command": "65150885de3dca52fcb3147f3fd8665784458612bb86c6af7b545cdc61c88732",
       "3-2-what-is-compared": "d45030e60f398f0e5da1a93ca4f3b54136e9f15819ca23cca1529ddfcedd3f85",
       "3-3-what-it-answers": "f25fc00798f4dd374dfdeb77ce4e22e4cca727cd436ab4622b68be499246ca45",
@@ -208,7 +208,7 @@
       "3-6-plan-keeps-its-report": "8e96f783bd4cddfba97a7427e3f99f0e2d23e151404b5c7a9bf42b384c73a867",
       "3-behavior": "75dd6e58f2e1edb315bf277d205167185e639b4e49f4eac65ed0e36c20da0b67",
       "4-out-of-scope": "bf4259c9d29f968882f0fae77606e655f670fe9b6e6ae4ade8cb28e9e8168994",
-      "5-resolved-decisions": "ae90855713c92ae6586f14f82efc1ad62a479fef8e5b8fbe9cd3bf28fe048fe3",
+      "5-resolved-decisions": "76bfcf66712d32b097c8d8679a6496679b6a40a6bc24430fa1ea56eb9da28d03",
       "verification": "b7cf71808bd4a1b34409d91fd759f3aa7230cb3d4896552c24aac16d683e5579"
     },
     "sectionHeadings": [
@@ -231,6 +231,6 @@
     "summary": "`registry plan` reports overlapping territory between ready specs, and calls the answer a lower bound because it leaves out blocked specs and never compares a symbol with a file. A person deciding which of two specs lands first reads both front matters by hand. `index overlap <A> <B>` compares any two specs through the resolved index, names every shared unit, and names every claim it could not compare. It is a read and refuses nothing.\n",
     "title": "Two specs can be compared by territory"
   },
-  "shardHash": "2e3c7e04cc15dba8622e49701c080186a4556a680d53c87a1040e202f3464b08",
+  "shardHash": "1c4e3f65258e76ffe65200e75d47a96615929e7ad3e800b1a7369aa59a3a343e",
   "specVersion": "1.11.0"
 }
