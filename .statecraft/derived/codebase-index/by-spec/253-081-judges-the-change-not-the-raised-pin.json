@@ -1,0 +1,16 @@
+{
+  "mapping": {
+    "amends": [
+      "081-coupling-sees-the-change-being-committed"
+    ],
+    "dependsOn": [
+      "081-coupling-sees-the-change-being-committed",
+      "247-a-version-may-run-ahead-of-its-pin"
+    ],
+    "implementingPaths": [],
+    "specId": "253-081-judges-the-change-not-the-raised-pin",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "2b3f5589c16c414b1f54089453a7516e217a61da1e6e6e318a741fa3f69b0049"
+}

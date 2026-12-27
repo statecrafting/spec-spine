@@ -256,6 +256,11 @@ usage error to exit 3, and this is one.
 
 ## Verification
 
+> **Superseded acceptance (2026-12-27).** This block no longer runs.
+> `253-081-judges-the-change-not-the-raised-pin` declares this spec in `amends_verification` and carries the
+> complete block with the first command stopping before the sweep's own commit (spec 253 3.2).
+> The commands below remain unchanged.
+
 Each line is one command (spec 043 §3.2).
 
 The first line is the regression guard of §3.4, run against this repository:
