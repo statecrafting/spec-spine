@@ -39,12 +39,12 @@
     "sectionDigests": {
       "1-purpose": "2cf42be51a81f70cb6155e6a1933c7feab3343dcca43ef80b0bb5e3ef4901f63",
       "2-territory": "84aa72de08d65e272d954eb8f3b6d91eb9eae950c57c4618ed5a7bf473f0619b",
-      "243-created-is-a-date": "ea5510caf8a8d453d84041f1856cdc6e55774fd60521873254cd91c62fc24f08",
+      "243-created-is-a-date": "145bdd3a02071adc473dd0beb823914bdb173a861dc9bb5f4ad23cf7684f528a",
       "3-1-l-021": "8ff3c8ffb7cdc9749d0e48f55a821f56039ea6bf2ffc84303b1199c7bae0ce94",
       "3-2-the-starter-spec": "27bd3f419f54f4d648c6b20530b4108d354119ca306b0057bf8045a5adfb32af",
       "3-behavior": "787c4cb493a61ac98d1f92a2800e5e659003f513b37bbd87ac0311e869435996",
       "4-out-of-scope": "861b0e668b4af49719296486f3791095fcfe98505b96e66baf620d97576986db",
-      "5-resolved-decisions": "6aa3c9c1c789e81130e4d8ecd8cdbac70bbca39cb9cab59a720cfb578f311dde",
+      "5-resolved-decisions": "fdc6c1969f21b2caf1d77f450f434af796a72ded2edaa818bb251b82f9009199",
       "verification": "49b202eaa1a4305680bdb81c117f20d5c9556af2994db07d9d05797276758bc6"
     },
     "sectionHeadings": [
@@ -59,10 +59,10 @@
       "Verification"
     ],
     "specPath": "specs/243-created-is-a-date/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "Spec 000 says `created` is an ISO date. Nothing checks it, so the starter spec's placeholder, REPLACE-WITH-DATE, passes every gate. `lint` now reports a `created` that is not a date as a warning, `L-021`.\n",
     "title": "`created` is a date"
   },
-  "shardHash": "827b9bb4cf3d1fc79d8b2d498906b731f9057d6e23e4429aafcacb036393f9cd",
+  "shardHash": "3f25aa3a496a3f1625ee353b3f5a3391a09969ec5a42977e82d3ae222e7110ff",
   "specVersion": "1.11.0"
 }

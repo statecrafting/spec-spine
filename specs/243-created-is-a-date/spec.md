@@ -1,7 +1,7 @@
 ---
 id: "243-created-is-a-date"
 title: "`created` is a date"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-25"
 implementation: complete
@@ -82,6 +82,13 @@ a value this reports.
 **D-2 (2026-12-26): the condition of D-1 is met.** statecraft-cli 0.4.0, released on
 2026-12-26, writes the day it ran as the starter spec's `created`
 (statecrafting/statecraft-cli#971).
+
+**2026-12-27: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 
