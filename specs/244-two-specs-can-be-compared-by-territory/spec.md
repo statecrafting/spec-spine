@@ -1,7 +1,7 @@
 ---
 id: "244-two-specs-can-be-compared-by-territory"
 title: "Two specs can be compared by territory"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-25"
 implementation: complete
@@ -209,6 +209,13 @@ approved.** The catalog calls an operation stable only when the specs that gover
 are approved and complete (spec 162). The change to stable follows ratification. It
 writes nothing and runs nothing, so it joins the read-only projection, which has 28
 tools with it (167 D-16 counted 27).
+
+**2026-12-26: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 
