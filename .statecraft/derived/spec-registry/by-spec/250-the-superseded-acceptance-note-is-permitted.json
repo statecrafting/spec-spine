@@ -1,0 +1,57 @@
+{
+  "record": {
+    "amends": [
+      "037-amendment-authoring"
+    ],
+    "created": "2026-12-27",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "037-amendment-authoring",
+      "082-an-amended-acceptance-is-the-one-that-runs"
+    ],
+    "extends": [
+      {
+        "nature": "additive",
+        "spec": "037-amendment-authoring",
+        "unit": {
+          "anchor": "amendment-authoring",
+          "file": "standards/spec/contract.md",
+          "kind": "section"
+        }
+      }
+    ],
+    "id": "250-the-superseded-acceptance-note-is-permitted",
+    "implementation": "complete",
+    "kind": "governance",
+    "owner": "The spec-spine Authors",
+    "risk": "low",
+    "sectionDigests": {
+      "1-purpose": "6c266720696982c097de5c754272635f9262fd78ddf1076c82234d4a5e1023b8",
+      "2-territory": "5f112a91675e8ae61851bb0d57adfa145f0ae978986a2fd30188683818b31a91",
+      "250-the-superseded-acceptance-note-is-a-permitted-edit": "a7ca381e846d5c7be036c1b1122f17823587b1e2b1cdbdcca305362250c2fac5",
+      "3-1-the-exception-amends-037-3-1": "60134c013d6d14642b953647aed95957144cb650bef10baeb83cd808fabcdf78",
+      "3-2-the-contract-states-it": "1628ba74d1196c35f145326a913ac005f5d66b3f68eb66d9f9553501736813e4",
+      "3-behavior": "b6acb6d1d7c690a010a6cff9981daf992f61bbd837d0146a637ee90116ae9f53",
+      "4-out-of-scope": "c192d10afd2e3b6375f3fbc10f925eddd8f789a13307abbb7424c44196e2878d",
+      "5-decisions": "9422311897ab73f616c1924e610b5be24a306d56968c7de8a9d59401ef2abe32",
+      "verification": "e01b0082a9af3b7d4425cb34e811d2af70d77bef79626201c81df176f926560e"
+    },
+    "sectionHeadings": [
+      "250: The superseded-acceptance note is a permitted edit",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The exception (amends 037 3.1)",
+      "3.2 The contract states it",
+      "4. Out of scope",
+      "5. Decisions",
+      "Verification"
+    ],
+    "specPath": "specs/250-the-superseded-acceptance-note-is-permitted/spec.md",
+    "status": "draft",
+    "summary": "Spec 037 forbids editing an amended spec to record that it has been amended. Spec 082 requires one such edit: a note above an acceptance block that another spec has taken over. 082 did not amend 037, so the two rules contradict each other. This spec makes the note the one exception to 037 3.1, and the contract says so.\n",
+    "title": "The superseded-acceptance note is a permitted edit"
+  },
+  "shardHash": "6e8c2b9bf54b0c26cd90356cf3833b9b793f66127fd52842f698bf6595045576",
+  "specVersion": "1.11.0"
+}
