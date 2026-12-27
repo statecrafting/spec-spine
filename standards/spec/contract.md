@@ -39,8 +39,11 @@ aggregate view is recomputed from the shard set on read, never committed.
 An `amends` edge is declared **once, in the amending spec's frontmatter**. The
 amended spec's `spec.md` is not edited to record that it has been amended: its
 text is the contract as it stood, and rewriting it to mention a successor is how
-history stops being queryable (constitution V). The inbound view is a compiled
-read, `spec-spine registry relationships <amended-id>`, which reports
+history stops being queryable (constitution V). One note is the exception: when
+another spec takes over its acceptance (`amends_verification`), the amended
+spec's `## Verification` section says so above its commands, and the commands
+themselves stay as they were (spec 082). The inbound view is a compiled read,
+`spec-spine registry relationships <amended-id>`, which reports
 `amended_by (incoming)`. See spec 037.
 
 ## Amending the constitution
