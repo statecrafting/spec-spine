@@ -1,0 +1,62 @@
+{
+  "mapping": {
+    "amends": [
+      "188-a-repository-pin-selects-the-engine"
+    ],
+    "dependsOn": [
+      "188-a-repository-pin-selects-the-engine",
+      "233-a-launcher-reports-the-trust-it-had"
+    ],
+    "implementingPaths": [
+      {
+        "path": "crates/spec-spine-launcher/",
+        "source": "spec-edge"
+      },
+      {
+        "path": "docs/launcher.md",
+        "source": "spec-edge"
+      }
+    ],
+    "resolvedUnits": [
+      {
+        "locations": [],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-launcher/tests/tracked_engine.rs"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-launcher/"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "directory",
+          "path": "crates/spec-spine-launcher/"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "docs/launcher.md"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "docs/launcher.md"
+        }
+      }
+    ],
+    "specId": "251-the-launcher-runs-no-tracked-engine",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "ee1943ba6f78c1024faf08528ce5ec4b35e0818e1fd21df37337ee74349e4dc2"
+}
