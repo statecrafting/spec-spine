@@ -28,12 +28,12 @@
     "sectionDigests": {
       "1-purpose": "6c266720696982c097de5c754272635f9262fd78ddf1076c82234d4a5e1023b8",
       "2-territory": "5f112a91675e8ae61851bb0d57adfa145f0ae978986a2fd30188683818b31a91",
-      "250-the-superseded-acceptance-note-is-a-permitted-edit": "a7ca381e846d5c7be036c1b1122f17823587b1e2b1cdbdcca305362250c2fac5",
+      "250-the-superseded-acceptance-note-is-a-permitted-edit": "ea62a0dcdac5a117ec8b25e65bd7719d396c1a1cd71587f5f8cecf991ea7c34b",
       "3-1-the-exception-amends-037-3-1": "60134c013d6d14642b953647aed95957144cb650bef10baeb83cd808fabcdf78",
       "3-2-the-contract-states-it": "1628ba74d1196c35f145326a913ac005f5d66b3f68eb66d9f9553501736813e4",
       "3-behavior": "b6acb6d1d7c690a010a6cff9981daf992f61bbd837d0146a637ee90116ae9f53",
       "4-out-of-scope": "c192d10afd2e3b6375f3fbc10f925eddd8f789a13307abbb7424c44196e2878d",
-      "5-decisions": "9422311897ab73f616c1924e610b5be24a306d56968c7de8a9d59401ef2abe32",
+      "5-decisions": "0c22f94e58b05820dcfd69988e5b0cfc1c9a7bbda0bda3711eac471b4e8d8d23",
       "verification": "e01b0082a9af3b7d4425cb34e811d2af70d77bef79626201c81df176f926560e"
     },
     "sectionHeadings": [
@@ -48,10 +48,10 @@
       "Verification"
     ],
     "specPath": "specs/250-the-superseded-acceptance-note-is-permitted/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "Spec 037 forbids editing an amended spec to record that it has been amended. Spec 082 requires one such edit: a note above an acceptance block that another spec has taken over. 082 did not amend 037, so the two rules contradict each other. This spec makes the note the one exception to 037 3.1, and the contract says so.\n",
     "title": "The superseded-acceptance note is a permitted edit"
   },
-  "shardHash": "6e8c2b9bf54b0c26cd90356cf3833b9b793f66127fd52842f698bf6595045576",
+  "shardHash": "5456c0129d44b9d2eee91b4d329d8310846f219ebeffb9eb198fb09249aa3d12",
   "specVersion": "1.11.0"
 }
