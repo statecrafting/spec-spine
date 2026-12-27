@@ -99,8 +99,8 @@
       }
     ],
     "specId": "252-this-repositorys-hooks-run-the-pinned-engine",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "a3b3e95c5ba563525b113886051950702cdf44de390d74481b4e755987678c52"
+  "shardHash": "58d6ff1c461f07c1319e624460aeebc159f8c915c46756f2aa77a62710ebb506"
 }

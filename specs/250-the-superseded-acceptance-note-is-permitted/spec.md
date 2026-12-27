@@ -1,7 +1,7 @@
 ---
 id: "250-the-superseded-acceptance-note-is-permitted"
 title: "The superseded-acceptance note is a permitted edit"
-status: draft
+status: approved
 kind: "governance"
 created: "2026-12-27"
 implementation: complete
@@ -72,6 +72,13 @@ decision entry in 082 cannot change what 037 requires.
 **D-2 (2026-12-27): the contract's sentence does not call the note the one permitted
 change.** Other edits to an amended spec are permitted. The note is the one exception
 to the rule against recording the amendment.
+
+**2026-12-27: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 

@@ -15,6 +15,9 @@
 #   3  the only engines found are ones Git tracks
 #   5  the repository states no exact pin, so this script does not choose
 set -u
+# Bytes, so that names are compared the same way on every machine.
+LC_ALL=C
+export LC_ALL
 root=$(cd "${1:?usage: pinned-engine.sh <repository root>}" 2>/dev/null && pwd -P) || exit 5
 say() { echo "[engine] $*" >&2; }
 
@@ -28,16 +31,28 @@ want=$(printf '%s\n' "$pin" | sed -n 's/^=[[:space:]]*\([0-9][0-9]*\.[0-9][0-9]*
 
 # 0 when the index holds $1 (relative to the root) itself, or a link or a
 # submodule on the way to it, or when Git cannot say. Names are compared
-# without regard to case. An entry below a directory is not the directory.
+# without regard to case, the letters and invisible characters that a file
+# system reads as plain ASCII or not at all included. A name that is not ASCII
+# has several spellings and cannot be compared. An entry below a directory is
+# not the directory.
 in_index() {
-  rel=$1
-  while :; do
-    held=$(git -C "$root" -c core.fsmonitor=false -c core.quotePath=false ls-files -- ":(icase,literal)$rel" 2>/dev/null) || return 0
-    depth=$(printf '%s' "$rel" | tr -cd / | wc -c)
-    hit=$(printf '%s\n' "$held" | awk -F/ -v n="$depth" '$0 != "" && NF == n + 1 { h = 1 } END { print h + 0 }')
-    [ "$hit" = 0 ] || return 0
-    case "$rel" in */*) rel=${rel%/*} ;; *) return 1 ;; esac
-  done
+  case "$1" in *[!\ -~]*) return 0 ;; esac
+  held=$(git -C "$root" -c core.fsmonitor= -c core.quotePath=false ls-files 2>/dev/null) || return 0
+  printf '%s\n' "$held" | REL=$1 awk '
+    function fold(s) {
+      if (s ~ /[\200-\377]/) {
+        gsub(/\305\277/, "s", s); gsub(/\342\204\252/, "k", s); gsub(/\304\261/, "i", s)
+        gsub(/\342\200[\214-\217\252-\256]/, "", s); gsub(/\342\201[\252-\257]/, "", s)
+        gsub(/\357\273\277/, "", s)
+      }
+      return tolower(s)
+    }
+    BEGIN {
+      n = split(fold(ENVIRON["REL"]), part, "/")
+      for (i = 1; i <= n; i++) { way = way (i > 1 ? "/" : "") part[i]; want[way] = 1 }
+    }
+    fold($0) in want { hit = 1 }
+    END { exit !hit }'
 }
 
 # 0 when Git tracks the file at $1, or a file inside the repository that it

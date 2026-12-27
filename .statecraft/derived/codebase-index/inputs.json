@@ -16,7 +16,7 @@
       "contentHash": "e085d59287b151443cee7749073f5c7798a4a3c3ea7273a65f095f4f8575904a"
     },
     ".claude/settings.json": {
-      "contentHash": "d912b30fa8e094da6c89bb8bf25cc38a6b8f89c97457a5c720b2b3c2bb83a545"
+      "contentHash": "197b1b85ba9d07ef268ef6729d58990972835ed82c11844b5bd5d347083485b9"
     },
     ".claude/skills/build/SKILL.md": {
       "contentHash": "cf1103eba3d0a312774b60e93a4e6dc0a524d04688c6a460060848c99610e4df"
@@ -58,7 +58,7 @@
       "contentHash": "8cba73f91d9be52f14be1982013fc0580f3869868facfcb67000db875134ab31"
     },
     ".githooks/pinned-engine.sh": {
-      "contentHash": "dc9ef12d42bd69b5e4ccd8c602850bfb2d6dfb2c16eb15ce404aa5da619e0409"
+      "contentHash": "0c0e051d4959735190870302b554bcc7b6b8667b42e8d664a044079705f12ac6"
     },
     ".githooks/pre-commit": {
       "contentHash": "e316f3d96c16d2cf695b4ff161002116da377fbf49dfd51e7f42206da16db152"

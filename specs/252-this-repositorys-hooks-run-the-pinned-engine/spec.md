@@ -1,7 +1,7 @@
 ---
 id: "252-this-repositorys-hooks-run-the-pinned-engine"
 title: "This repository's hooks run the pinned engine"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-27"
 implementation: complete
@@ -12,7 +12,7 @@ summary: >
   override, the repository's own build, then `PATH`. None compares it with the
   release the repository pins, so a machine whose `PATH` holds another release
   has its commits and pull requests refused. Where the pin is exact, the hooks
-  now take the first engine that reports it, look in `.bin/` as well, and name
+  take the first engine that reports it, look in `.bin/` as well, and name
   each one they pass over.
 depends_on:
   - "093-the-harness-this-repository-runs"
@@ -81,7 +81,8 @@ where to install it.
 
 An engine at either place inside the repository MUST NOT be run, not even for its
 version, when Git tracks it or cannot say. Names are compared without regard to
-case, and links are followed. This is the rule spec 251 drafts for the launcher.
+case, and links are followed. Spec 251 states the same rule for the
+launcher.
 
 When only such engines are found, the pull request hook and the commit hook MUST
 refuse and say that nothing was judged. The hooks that only advise say that no engine
@@ -112,9 +113,26 @@ whenever the build reports the pin.
 request hook acts on the repository the command names, which may be another checkout.
 It runs the script of the project whose hooks it belongs to, and passes the other
 repository as an argument. The test that kept `CLAUDE_PROJECT_DIR` out of that hook
-now allows this one use.
+will allow this one use.
+
+**D-4 (2026-12-27): a name that cannot be compared is not run.** Where a link leads
+through a name of the repository that is not plain ASCII, the index may hold the same
+name in another Unicode form. That is "cannot say" of 3.3.
+
+**D-5 (2026-12-27): the advisory hooks add the reason.** With the statement that 3.3
+asks for, they say that Git tracks the only engine there is, because the way on is
+then another than for a missing one.
+
+**2026-12-27: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
+
+The first command fails before the build, because its test file does not exist.
 
 ```verify:cli
 cargo test -p spec-spine-core --locked --test hook_engine

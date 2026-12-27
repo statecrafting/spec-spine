@@ -145,10 +145,18 @@ impl Repo {
 
     /// The real `PreToolUse` hook, asked about opening a pull request.
     fn pr_gate(&self) -> (i32, String) {
+        self.hook(
+            "PreToolUse",
+            serde_json::json!({ "command": "gh pr create --title t --body b" }),
+        )
+    }
+
+    /// One real session hook, run in this repository.
+    fn hook(&self, event: &str, input: serde_json::Value) -> (i32, String) {
         use std::io::Write;
         let settings = fs::read_to_string(repo_root().join(".claude/settings.json")).unwrap();
         let settings: serde_json::Value = serde_json::from_str(&settings).unwrap();
-        let body = settings["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+        let body = settings["hooks"][event][0]["hooks"][0]["command"]
             .as_str()
             .unwrap()
             .to_string();
@@ -162,7 +170,7 @@ impl Repo {
             .spawn()
             .unwrap();
         let ask = serde_json::json!({
-            "tool_input": { "command": "gh pr create --title t --body b" },
+            "tool_input": input,
             "cwd": self.root,
         });
         child
@@ -275,21 +283,23 @@ fn only_tracked_engines_is_its_own_answer() {
 }
 
 #[test]
-fn an_index_entry_under_another_case_counts() {
-    let r = Repo::pinned();
-    r.local("tracked");
-    // Written to the index directly: a case-sensitive file system has no such file.
-    let blob = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391";
-    r.git(&["hash-object", "-w", "-t", "blob", "/dev/null"]);
-    r.git(&[
-        "update-index",
-        "--add",
-        "--cacheinfo",
-        &format!("100755,{blob},.BIN/Spec-Spine"),
-    ]);
-    let (code, _, said) = r.choose();
-    assert_eq!(code, 3, "{said}");
-    assert!(!r.started("tracked"));
+fn an_index_entry_under_another_spelling_counts() {
+    for name in [
+        ".BIN/Spec-Spine",
+        ".bin/\u{17f}pec-spine",
+        ".b\u{200d}in/spec-spine",
+    ] {
+        let r = Repo::pinned();
+        r.local("tracked");
+        // Written to the index directly: a case-sensitive file system has no such file.
+        let blob = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391";
+        r.git(&["hash-object", "-w", "-t", "blob", "/dev/null"]);
+        let entry = format!("100755,{blob},{name}");
+        r.git(&["update-index", "--add", "--cacheinfo", &entry]);
+        let (code, _, said) = r.choose();
+        assert_eq!(code, 3, "{name:?}: {said}");
+        assert!(!r.started("tracked"));
+    }
 }
 
 #[test]
@@ -376,6 +386,28 @@ fn both_gates_refuse_when_the_only_engine_is_tracked() {
     assert!(!committed, "{out}");
     assert!(out.contains("nothing was judged"), "{out}");
     assert!(!r.started("tracked"));
+}
+
+/// The hooks that only advise say why they read nothing, and do not call the
+/// engine absent.
+#[test]
+fn the_advisory_hooks_say_that_the_engine_is_tracked() {
+    for event in ["SessionStart", "PostToolUse", "Stop"] {
+        let r = Repo::pinned();
+        r.local("tracked");
+        r.track(LOCAL);
+        let spec = r.root.join("specs/001-a/spec.md");
+        fs::create_dir_all(spec.parent().unwrap()).unwrap();
+        fs::write(&spec, "x\n").unwrap();
+        let (code, out) = r.hook(event, serde_json::json!({ "file_path": spec }));
+        assert_eq!(code, 0, "{event}: {out}");
+        assert!(
+            out.contains("no engine that may run was found: Git tracks"),
+            "{event}: {out}"
+        );
+        assert!(!out.contains("absent"), "{event}: {out}");
+        assert!(!r.started("tracked"), "{event}");
+    }
 }
 
 #[test]
