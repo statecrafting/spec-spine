@@ -1,7 +1,7 @@
 ---
 id: "249-a-later-verdict-minor-keeps-152s-acceptance"
 title: "A later verdict MINOR keeps 152's acceptance"
-status: draft
+status: approved
 kind: "test"
 created: "2026-12-26"
 implementation: complete
@@ -70,6 +70,13 @@ and this spec is filed `complete`, as 224 was (its D-1).
 
 **D-2 (2026-12-26): a floor, not `1.2.0`.** An exact value would fail again at
 the next MINOR (224 D-2).
+
+**2026-12-27: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 
