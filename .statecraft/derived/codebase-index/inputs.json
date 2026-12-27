@@ -76,7 +76,7 @@
       "contentHash": "fc2c0e311b066918a20bfbd6a4a5796ea7eaa95ef8c208c1d755d76c5992884d"
     },
     ".github/workflows/release.yml": {
-      "contentHash": "97f3a04b2e9cff4a9e9423a72308a1fcb0e60c6762ae9e8775a9f680be520caa"
+      "contentHash": "75d13defd09b7534d8d6a24e2fea650c42028056203042c66e933edfc02f583b"
     },
     ".github/workflows/scorecard.yml": {
       "contentHash": "45d59ae9eea98dfbf226d94499cf7d9efd4f01679d81e68cb221953a7751322f"
