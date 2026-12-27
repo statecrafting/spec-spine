@@ -4,8 +4,8 @@
     "name": "spec-spine",
     "path": "npm",
     "specRef": "006-distribution",
-    "version": "0.34.0"
+    "version": "0.35.0"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "f1e9a2370e20d97123beceb16478ea29497cc6b3f88c79e10fca1ab6e94b096d"
+  "shardHash": "b9cc1f8e22fa037c272729af3212e15f941b6b4af93abc9b4efd20eb9864cd4b"
 }

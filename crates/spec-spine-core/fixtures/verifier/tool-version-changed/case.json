@@ -13,7 +13,7 @@
   "payloadType": "spec-spine/corpus-attestation",
   "schemaVersion": "1.0.0",
   "subject": {
-    "attestationHash": "sha256:9f12dc15857d3ddd462e26c7157900f0a616e7fbeff014b3a9caa49097d3a81d",
+    "attestationHash": "sha256:16c7b8af00b24847458e98e08f2e7bbb847468fbf61c825fa70c72757fc6cf6a",
     "kind": "corpus"
   },
   "toolVersion": "0.0.1-fixture"
