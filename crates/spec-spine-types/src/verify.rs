@@ -73,6 +73,9 @@ pub struct SkippedBlocks {
 #[serde(rename_all = "camelCase")]
 pub struct VerifyReport {
     pub spec_id: String,
+    /// [`VerifyPlan::acceptance_from`] of the plan that ran (spec 245 §3.1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acceptance_from: Option<String>,
     /// Mirrors [`VerifyPlan::is_declared`]. Redundant against `outcome` on
     /// purpose: a consumer branching on either reads the same fact.
     pub declared: bool,

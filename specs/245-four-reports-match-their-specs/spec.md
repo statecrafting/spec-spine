@@ -4,7 +4,7 @@ title: "Four reports match the specs that define them"
 status: draft
 kind: "tooling"
 created: "2026-12-25"
-implementation: pending
+implementation: complete
 owner: "The spec-spine Authors"
 risk: low
 summary: >
@@ -18,7 +18,27 @@ depends_on:
   - "100-a-deleted-path-is-judged-where-it-lived"
   - "132-one-exit-contract-for-the-family"
 establishes:
-  - { kind: file, path: "crates/spec-spine-cli/tests/reports_match.rs", planned: true }
+  - { kind: file, path: "crates/spec-spine-cli/tests/reports_match.rs" }
+extends:
+  # 3.1
+  - { spec: "043-verify-declared-acceptance", unit: "crates/spec-spine-cli/src/cmd_verify.rs", nature: corrective }
+  - { spec: "043-verify-declared-acceptance", unit: "crates/spec-spine-types/src/verify.rs", nature: additive }
+  # 3.2
+  - { spec: "034-machine-readable-verdicts", unit: "crates/spec-spine-types/src/verdict.rs", nature: corrective }
+  # 3.3
+  - { spec: "032-stdout-closed-reader", unit: "crates/spec-spine-cli/src/out.rs", nature: corrective }
+  # 3.4
+  - { spec: "005-coupling-gate", unit: "crates/spec-spine-cli/src/cmd_couple.rs", nature: additive }
+  # The verdict axis takes a MINOR (D-1), with its history and its pins.
+  - { spec: "034-machine-readable-verdicts", unit: "crates/spec-spine-types/src/version.rs", nature: additive }
+  - { spec: "057-the-docs-name-what-adopters-derived", unit: "docs/schema-versioning.md", nature: additive }
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-types/tests/dtos.rs", nature: additive }
+  - { spec: "034-machine-readable-verdicts", unit: "crates/spec-spine-cli/tests/cli.rs", nature: additive }
+  - { spec: "132-one-exit-contract-for-the-family", unit: "crates/spec-spine-cli/tests/exit_contract.rs", nature: additive }
+  - { spec: "152-a-refusal-says-what-it-is-in-every-form", unit: "crates/spec-spine-cli/tests/refusal_envelopes.rs", nature: additive }
+  - { spec: "113-a-waiver-has-a-declared-lifecycle", unit: "crates/spec-spine-cli/tests/waiver.rs", nature: additive }
+  # The command reference.
+  - { spec: "155-selected-content-accessor", unit: "docs/cli-reference.md", nature: additive }
 amends:
   # 3.3: a failed write exits 4, as 132 3.1 maps I/O.
   - "032-stdout-closed-reader"

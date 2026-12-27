@@ -483,6 +483,13 @@ pub fn run(repo: &Path, id: &str, json: bool, plan_only: bool) -> Result<u8, Err
             let value = serde_json::to_value(&plan).map_err(|e| Error::Internal(e.to_string()))?;
             out::verdict(&Verdict::report(verb::VERIFY, 0, value))?;
         } else {
+            // On stderr: stdout is the commands alone (spec 245 §3.1).
+            if let Some(from) = &plan.acceptance_from {
+                eprintln!(
+                    "verify: {}: acceptance amended by {from}; its block is the one that runs",
+                    plan.spec_id
+                );
+            }
             for command in &plan.commands {
                 outln!("{command}");
             }
@@ -542,6 +549,7 @@ pub fn run(repo: &Path, id: &str, json: bool, plan_only: bool) -> Result<u8, Err
 
     let report = VerifyReport {
         spec_id: plan.spec_id.clone(),
+        acceptance_from: plan.acceptance_from.clone(),
         declared,
         outcome,
         ran,

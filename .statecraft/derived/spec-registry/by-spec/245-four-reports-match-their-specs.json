@@ -13,12 +13,117 @@
     "establishes": [
       {
         "kind": "file",
-        "path": "crates/spec-spine-cli/tests/reports_match.rs",
-        "planned": true
+        "path": "crates/spec-spine-cli/tests/reports_match.rs"
+      }
+    ],
+    "extends": [
+      {
+        "nature": "corrective",
+        "spec": "043-verify-declared-acceptance",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/cmd_verify.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "043-verify-declared-acceptance",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/src/verify.rs"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "034-machine-readable-verdicts",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/src/verdict.rs"
+        }
+      },
+      {
+        "nature": "corrective",
+        "spec": "032-stdout-closed-reader",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/out.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "005-coupling-gate",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/cmd_couple.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "034-machine-readable-verdicts",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/src/version.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "057-the-docs-name-what-adopters-derived",
+        "unit": {
+          "kind": "file",
+          "path": "docs/schema-versioning.md"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/tests/dtos.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "034-machine-readable-verdicts",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/cli.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "132-one-exit-contract-for-the-family",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/exit_contract.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "152-a-refusal-says-what-it-is-in-every-form",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/refusal_envelopes.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "113-a-waiver-has-a-declared-lifecycle",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/waiver.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "155-selected-content-accessor",
+        "unit": {
+          "kind": "file",
+          "path": "docs/cli-reference.md"
+        }
       }
     ],
     "id": "245-four-reports-match-their-specs",
-    "implementation": "pending",
+    "implementation": "complete",
     "kind": "tooling",
     "owner": "The spec-spine Authors",
     "risk": "low",
@@ -53,6 +158,6 @@
     "summary": "Four approved sentences about what a command reports are not met by the code: `verify --json` does not say which spec's acceptance ran, `summary` can span several lines, a failed write to standard output exits 3 and not 4, and the text form of `couple` does not say which snapshot judged a deleted path. This spec brings the code to those sentences. No verdict changes.\n",
     "title": "Four reports match the specs that define them"
   },
-  "shardHash": "181972a060a48c8037885dedb6d5d9fbe9dec9305d67e06e7d641738c11aeccb",
+  "shardHash": "182c693466174d57c902e1eea79f91405db1fb38b0350ada9e192f1bfde7fa3a",
   "specVersion": "1.11.0"
 }

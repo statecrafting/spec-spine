@@ -201,6 +201,12 @@ pub struct VerdictError {
     pub violations: Vec<Violation>,
 }
 
+/// `summary` is one line (spec 132 §3.4). A parser's message can be several, and
+/// `error.message` keeps them all (spec 245 §3.2).
+fn first_line(text: &str) -> String {
+    text.split(['\n', '\r']).next().unwrap_or("").to_string()
+}
+
 impl Verdict {
     /// A verdict carrying the verb's payload. `outcome` is derived from
     /// `exit_code`, never passed separately, so the two cannot disagree. The
@@ -230,7 +236,7 @@ impl Verdict {
             verb: verb.to_string(),
             outcome: error.outcome().to_string(),
             exit_code,
-            summary: error.to_string(),
+            summary: first_line(&error.to_string()),
             report: None,
             error: Some(VerdictError {
                 kind: error_kind(error).to_string(),
@@ -243,9 +249,9 @@ impl Verdict {
         }
     }
 
-    /// Replace the summary line.
+    /// Replace the summary line. Only the first line of `summary` is kept.
     pub fn with_summary(mut self, summary: impl Into<String>) -> Self {
-        self.summary = summary.into();
+        self.summary = first_line(&summary.into());
         self
     }
 

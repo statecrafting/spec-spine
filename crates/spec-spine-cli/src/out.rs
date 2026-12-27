@@ -39,8 +39,8 @@ pub(crate) fn classify(res: &io::Result<()>) -> Outcome {
 /// Write one line to stdout, ending the process cleanly if the reader is gone.
 ///
 /// Exits `0` on a closed pipe: the reader chose to stop, and the shell
-/// convention is that `producer | head` succeeds. Exits `3` on a real I/O
-/// failure, matching the `Error::exit_code()` mapping for I/O in `main.rs`.
+/// convention is that `producer | head` succeeds. Exits `4` on a real I/O
+/// failure, the code [`Error::exit_code`] gives I/O (spec 245 §3.3).
 pub(crate) fn line(args: Arguments<'_>) {
     let stdout = io::stdout();
     let mut handle = stdout.lock();
@@ -68,27 +68,30 @@ pub(crate) fn verdict(v: &Verdict) -> Result<(), Error> {
     Ok(())
 }
 
+/// The status an unfinished write ends the process with, or `None` to go on.
+fn exit_status(outcome: &Outcome) -> Option<u8> {
+    match outcome {
+        Outcome::Wrote => None,
+        Outcome::ReaderGone => Some(0),
+        Outcome::Failed => Some(Error::Io(String::new()).exit_code()),
+    }
+}
+
 /// Apply [`classify`]'s verdict to the process. Shared by both entry points so
-/// the policy exists once; matching on the result directly keeps the error in
-/// hand without an `unwrap_err` that could only ever be reached by a bug.
+/// the policy exists once.
 fn finish(res: io::Result<()>) {
-    match (classify(&res), res) {
-        (Outcome::Wrote, _) => {}
-        (Outcome::ReaderGone, _) => std::process::exit(0),
-        (Outcome::Failed, Err(e)) => {
-            eprintln!("spec-spine: cannot write to stdout: {e}");
-            std::process::exit(3);
-        }
-        // `classify` returns `Failed` only for `Err`, so this arm is a type
-        // formality. Treat it as a write failure rather than panicking: the
-        // exit-code contract this spec restores has no entry for 101.
-        (Outcome::Failed, Ok(())) => std::process::exit(3),
+    let outcome = classify(&res);
+    if let (Outcome::Failed, Err(e)) = (&outcome, &res) {
+        eprintln!("spec-spine: cannot write to stdout: {e}");
+    }
+    if let Some(status) = exit_status(&outcome) {
+        std::process::exit(i32::from(status));
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Outcome, classify};
+    use super::{Outcome, classify, exit_status};
     use std::io::{self, ErrorKind};
 
     #[test]
@@ -108,5 +111,13 @@ mod tests {
             let e = io::Error::new(kind, "x");
             assert_eq!(classify(&Err(e)), Outcome::Failed, "{kind:?}");
         }
+    }
+
+    /// Spec 245 §3.3: a failed write is I/O, which is 4; a closed reader is 0.
+    #[test]
+    fn a_failed_write_exits_four() {
+        assert_eq!(exit_status(&Outcome::Failed), Some(4));
+        assert_eq!(exit_status(&Outcome::ReaderGone), Some(0));
+        assert_eq!(exit_status(&Outcome::Wrote), None);
     }
 }
