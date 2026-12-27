@@ -4,7 +4,7 @@ title: "Two specs can be compared by territory"
 status: draft
 kind: "tooling"
 created: "2026-12-25"
-implementation: pending
+implementation: complete
 owner: "The spec-spine Authors"
 risk: low
 summary: >
@@ -19,7 +19,41 @@ depends_on:
   - "048-the-ledger-answers-what-consumers-rebuild"
   - "072-two-ready-specs-can-collide"
 establishes:
-  - { kind: file, path: "crates/spec-spine-cli/tests/overlap.rs", planned: true }
+  - { kind: file, path: "crates/spec-spine-cli/tests/overlap.rs" }
+extends:
+  # The query, beside `owner`.
+  - { spec: "004-codebase-index", unit: "crates/spec-spine-core/src/index.rs", nature: additive }
+  # The subcommand and its text form.
+  - { spec: "004-codebase-index", unit: "crates/spec-spine-cli/src/cmd_index.rs", nature: additive }
+  # 072's unit helpers, shared.
+  - { spec: "002-registry-query", unit: "crates/spec-spine-core/src/query.rs", nature: additive }
+  # The facade.
+  - { spec: "001-compile-registry", unit: "crates/spec-spine-core/src/lib.rs", nature: additive }
+  # The catalog entry.
+  - { spec: "162-capability-catalog", unit: "crates/spec-spine-core/src/capability.rs", nature: additive }
+  # Its output axis.
+  - { spec: "170-a-consumer-is-served-answers-not-access", unit: "crates/spec-spine-cli/src/cmd_capabilities.rs", nature: additive }
+  # The read axis takes a MINOR.
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-types/src/version.rs", nature: additive }
+  # Its history.
+  - { spec: "057-the-docs-name-what-adopters-derived", unit: "docs/schema-versioning.md", nature: additive }
+  # The version pins.
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-core/tests/read.rs", nature: additive }
+  - { spec: "108-a-work-scope-is-declared", unit: "crates/spec-spine-core/tests/scope.rs", nature: additive }
+  - { spec: "108-a-work-scope-is-declared", unit: "crates/spec-spine-cli/tests/scope.rs", nature: additive }
+  - { spec: "155-selected-content-accessor", unit: "crates/spec-spine-core/tests/content.rs", nature: additive }
+  - { spec: "155-selected-content-accessor", unit: "crates/spec-spine-cli/tests/content.rs", nature: additive }
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-types/tests/dtos.rs", nature: additive }
+  - { spec: "169-declared-obligation-traceability", unit: "crates/spec-spine-core/tests/fixtures/traceability/", nature: additive }
+  # The verb joins two censuses.
+  - { spec: "152-a-refusal-says-what-it-is-in-every-form", unit: "crates/spec-spine-cli/tests/refusal_envelopes.rs", nature: additive }
+  - { spec: "094-one-gate-and-the-boundaries-it-holds", unit: "crates/spec-spine-core/tests/gate.rs", nature: additive }
+  # The verb's name in a failure envelope.
+  - { spec: "034-machine-readable-verdicts", unit: "crates/spec-spine-types/src/verdict.rs", nature: additive }
+  - { spec: "001-compile-registry", unit: "crates/spec-spine-cli/src/main.rs", nature: additive }
+  # The catalog's inventories.
+  - { spec: "162-capability-catalog", unit: "crates/spec-spine-cli/tests/capability_catalog.rs", nature: additive }
+  - { spec: "167-read-only-tool-projection", unit: "crates/spec-spine-core/tests/projection.rs", nature: additive }
 ---
 
 # 244: Two specs can be compared by territory
@@ -52,13 +86,13 @@ sections resolve.
 
 ## 2. Territory
 
-- **`crates/spec-spine-cli/tests/overlap.rs`** (new, planned by this draft).
+- **`crates/spec-spine-cli/tests/overlap.rs`** (new): the tests.
 
-The build adds `extends` edges for the files other specs own: the query beside
-`owner` in the core index module, the subcommand in `cmd_index.rs`, its entry in
-the capability catalog, the read schema's version and history, and the command
+In files other specs own: the query beside `owner` in the core index module, the
+subcommand in `cmd_index.rs`, its entry in the capability catalog, the read
+schema's version and history with the tests that pin it, and the command
 reference. A merged draft that claims shared files can hold up other changes to
-them, so those edges come with the build.
+them, so those edges came with the build.
 
 ## 3. Behavior
 
@@ -152,6 +186,27 @@ compiled specs alone.
 **D-2 (2026-12-25): it exits `0` on an overlap.** 072 section 4 settled that
 refusing would need a claim of safety the data cannot support. A script reads
 the JSON.
+
+**D-3 (2026-12-26): the two specs are reported in ascending order.** Which one is
+named first means nothing here, and equal questions then give equal bytes.
+
+**D-4 (2026-12-26): a planned path is compared, and is not listed.** The index has
+no location for a file, directory or section that is not written yet, but the
+claim itself names the path, so nothing is left uncompared. 3.3 lists a planned
+symbol, crate or module, and any claim that is not planned and does not resolve.
+
+**D-5 (2026-12-26): a unit handed to a successor is not the predecessor's.** Under a
+partial `supersedes` the index records the predecessor's claim as non-owning (spec
+142), and the comparison follows the index.
+
+**D-6 (2026-12-26): one entry for each path.** When two claims meet in several
+paths, each path is one entry, and the count in the last line counts entries.
+
+**D-7 (2026-12-26): in the catalog it is experimental until this spec is
+approved.** The catalog calls an operation stable only when the specs that govern it
+are approved and complete (spec 162). The change to stable follows ratification. It
+writes nothing and runs nothing, so it joins the read-only projection, which has 28
+tools with it (167 D-16 counted 27).
 
 ## Verification
 

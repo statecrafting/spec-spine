@@ -103,6 +103,7 @@ fn is_read_only(cmd: &str) -> bool {
                 | Some("diagnostics")
                 | Some("render")
                 | Some("owner")
+                | Some("overlap")
         ),
         // Spec 062 3.2: `check` carries the never-writes contract of the two
         // primitives it composes, which is what lets the gate call it.

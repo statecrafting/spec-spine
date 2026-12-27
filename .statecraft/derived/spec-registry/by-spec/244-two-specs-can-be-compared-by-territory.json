@@ -10,19 +10,188 @@
     "establishes": [
       {
         "kind": "file",
-        "path": "crates/spec-spine-cli/tests/overlap.rs",
-        "planned": true
+        "path": "crates/spec-spine-cli/tests/overlap.rs"
+      }
+    ],
+    "extends": [
+      {
+        "nature": "additive",
+        "spec": "004-codebase-index",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/index.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "004-codebase-index",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/cmd_index.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "002-registry-query",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/query.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "001-compile-registry",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/lib.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "162-capability-catalog",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/capability.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "170-a-consumer-is-served-answers-not-access",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/cmd_capabilities.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/src/version.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "057-the-docs-name-what-adopters-derived",
+        "unit": {
+          "kind": "file",
+          "path": "docs/schema-versioning.md"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/read.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "108-a-work-scope-is-declared",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/scope.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "108-a-work-scope-is-declared",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/scope.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "155-selected-content-accessor",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/content.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "155-selected-content-accessor",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/content.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/tests/dtos.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "169-declared-obligation-traceability",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/fixtures/traceability/"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "152-a-refusal-says-what-it-is-in-every-form",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/refusal_envelopes.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "094-one-gate-and-the-boundaries-it-holds",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/gate.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "034-machine-readable-verdicts",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/src/verdict.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "001-compile-registry",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/main.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "162-capability-catalog",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/capability_catalog.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "167-read-only-tool-projection",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/projection.rs"
+        }
       }
     ],
     "id": "244-two-specs-can-be-compared-by-territory",
-    "implementation": "pending",
+    "implementation": "complete",
     "kind": "tooling",
     "owner": "The spec-spine Authors",
     "risk": "low",
     "sectionDigests": {
       "1-purpose": "1f17a6b1d66ba163cb6136443dd971c5384795746171d253eb7aa848b0579af8",
-      "2-territory": "0f962f06d9981192bd849bd950980f5784b96ee71493ce48177c6906a5ff0c54",
-      "244-two-specs-can-be-compared-by-territory": "f19187d137ddd6e19996878829791fb318f1ee158bcda88ae575b23908e13ddc",
+      "2-territory": "e98359cde88f2075bc5d82bb22c97e745f50c819507fec8384c97bbf542629fc",
+      "244-two-specs-can-be-compared-by-territory": "fd3f37f2746cab1065423cff224f76c05469e3fdc8cde29ae4a5dca9fe76a2e6",
       "3-1-the-command": "65150885de3dca52fcb3147f3fd8665784458612bb86c6af7b545cdc61c88732",
       "3-2-what-is-compared": "d45030e60f398f0e5da1a93ca4f3b54136e9f15819ca23cca1529ddfcedd3f85",
       "3-3-what-it-answers": "f25fc00798f4dd374dfdeb77ce4e22e4cca727cd436ab4622b68be499246ca45",
@@ -31,7 +200,7 @@
       "3-6-plan-keeps-its-report": "8e96f783bd4cddfba97a7427e3f99f0e2d23e151404b5c7a9bf42b384c73a867",
       "3-behavior": "75dd6e58f2e1edb315bf277d205167185e639b4e49f4eac65ed0e36c20da0b67",
       "4-out-of-scope": "bf4259c9d29f968882f0fae77606e655f670fe9b6e6ae4ade8cb28e9e8168994",
-      "5-resolved-decisions": "52069cb839d1b970b4f15a25d2ffb011fe659548fdbd4b4fd850d5b92b976ca2",
+      "5-resolved-decisions": "e3a17512696bb2954ad93209768ff267a78b773e22d57a5c13362881f6d8b93f",
       "verification": "b7cf71808bd4a1b34409d91fd759f3aa7230cb3d4896552c24aac16d683e5579"
     },
     "sectionHeadings": [
@@ -54,6 +223,6 @@
     "summary": "`registry plan` reports overlapping territory between ready specs, and calls the answer a lower bound because it leaves out blocked specs and never compares a symbol with a file. A person deciding which of two specs lands first reads both front matters by hand. `index overlap <A> <B>` compares any two specs through the resolved index, names every shared unit, and names every claim it could not compare. It is a read and refuses nothing.\n",
     "title": "Two specs can be compared by territory"
   },
-  "shardHash": "9ed730d147759a7ef32ce8e391e57528bf76b7a2c6eea4088cb34d8a6532acc7",
+  "shardHash": "1d23564ed48e9b4d9b50e465377ae19172a4310ff2f43d0a9e3c8b790901ea21",
   "specVersion": "1.11.0"
 }

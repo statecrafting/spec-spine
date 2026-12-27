@@ -1221,6 +1221,25 @@ fn operations() -> Vec<Operation> {
         .pinned_example(&["index", "orphans"])
         .done(),
         op(
+            "index.overlap",
+            "Report what two specs both claim (spec 244)",
+            &["244-two-specs-can-be-compared-by-territory"],
+        )
+        .cli("index overlap", "read-document", &["<first>=SPEC!", "<second>=SPEC!", "--json"])
+        .experimental()
+        .finding(&["not-found", "stale", "validation"])
+        .read("index-overlap")
+        .facade("overlap_json", None, false)
+        .example(
+            "index-overlap",
+            Some("corpus"),
+            &["index", "overlap", "001", "002", "--json"],
+            0,
+            &["\"notCompared\""],
+        )
+        .pinned_example(&["index", "overlap", "001", "002"])
+        .done(),
+        op(
             "index.owner",
             "Report which specs own one path, and how (spec 048)",
             &["048-the-ledger-answers-what-consumers-rebuild"],

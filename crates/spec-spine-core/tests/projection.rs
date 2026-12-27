@@ -58,12 +58,14 @@ const NOT_HOST_PATHS: &[(&str, &str)] = &[
     ("--target", "an impact target reference"),
     ("--waiver-as-of", "a date"),
     ("--waiver-uses", "a waiver use count"),
+    ("first", "a spec id"),
     ("id", "a spec id"),
     (
         "path",
         "a repository-relative path, read under the bound repository",
     ),
     ("reference", "an obligation reference"),
+    ("second", "a spec id"),
 ];
 
 fn catalog() -> CapabilityCatalog {
@@ -232,7 +234,8 @@ fn every_operation_is_projected_or_excluded_once_by_the_rule() {
     }
 }
 
-/// The measured projection (167 D-8, recorded as D-16). A change to the
+/// The measured projection (167 D-8, recorded as D-16; `index.overlap` joined
+/// it in 244 D-7). A change to the
 /// catalog that moves an operation in or out fails here until the decision
 /// entry moves with it.
 #[test]
@@ -253,6 +256,7 @@ fn the_projected_set_is_the_recorded_one() {
             "index.coverage",
             "index.diagnostics",
             "index.orphans",
+            "index.overlap",
             "index.owner",
             "interface.verify",
             "lint",

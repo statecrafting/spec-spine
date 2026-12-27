@@ -71,6 +71,21 @@ pub enum IndexAction {
         #[arg(long)]
         json: bool,
     },
+    /// Report what two specs both claim (spec 244).
+    ///
+    /// Exits 0 whether or not they overlap: the answer is about what the two
+    /// specs declare, and two that share nothing here can still share a
+    /// generated file, a lockfile or an API.
+    Overlap {
+        /// A spec id, short or full.
+        #[arg(value_name = "SPEC")]
+        first: String,
+        /// The spec to compare it with.
+        #[arg(value_name = "SPEC")]
+        second: String,
+        #[arg(long)]
+        json: bool,
+    },
     /// Report which source files no spec specifically claims (spec 029).
     Coverage {
         #[arg(long)]
@@ -180,6 +195,19 @@ pub fn run(repo: &Path, action: Option<&IndexAction>) -> Result<u8, Error> {
                         width = width
                     );
                 }
+            }
+            Ok(0)
+        }
+        Some(IndexAction::Overlap {
+            first,
+            second,
+            json,
+        }) => {
+            let report = spec_spine_core::overlap(&cfg, repo, first, second)?;
+            if *json {
+                out!("{}", read_document(&report, Versioning::Stamp)?);
+            } else {
+                out!("{}", render_overlap(&report));
             }
             Ok(0)
         }
@@ -657,6 +685,62 @@ fn slices_output(
         .map_err(|e| Error::Internal(e.to_string()))?
         + "\n";
     Ok(run.write(dir, name, json))
+}
+
+/// The prose form of `index overlap` (spec 244 §3.3, §3.4).
+fn render_overlap(report: &spec_spine_core::TerritoryOverlap) -> String {
+    use std::fmt::Write as _;
+    let claim = |c: &spec_spine_core::TerritoryClaim| {
+        let planned = if c.unit.is_planned() {
+            " (planned)"
+        } else {
+            ""
+        };
+        format!(
+            "{} {}{planned}",
+            c.source,
+            spec_spine_core::unit_identity(&c.unit)
+        )
+    };
+    let mut out = format!("{} and {}\n", report.specs[0], report.specs[1]);
+    for o in &report.overlaps {
+        let kind = match o.kind {
+            spec_spine_core::OverlapKind::SameTerritory => "same-territory",
+            spec_spine_core::OverlapKind::SameFile => "same-file",
+        };
+        let path = o.path.as_deref().unwrap_or("(no location)");
+        let _ = writeln!(out, "  {kind:<14}  {path}");
+        for (id, c) in report.specs.iter().zip(&o.claims) {
+            let _ = writeln!(out, "      {id}: {}", claim(c));
+        }
+    }
+    if !report.not_compared.is_empty() {
+        out.push_str("could not be compared by location:\n");
+        for c in &report.not_compared {
+            let reason = match c.reason {
+                spec_spine_core::NotComparedReason::Planned => "not written yet",
+                spec_spine_core::NotComparedReason::Unresolved => "does not resolve",
+            };
+            let _ = writeln!(out, "  {}: {}: {reason}", c.spec_id, claim(&c.claim));
+        }
+    }
+    out.push_str(
+        "Two specs without a declared overlap can still share generated files, lockfiles or an API.\n",
+    );
+    let (n, m) = (report.overlaps.len(), report.not_compared.len());
+    let _ = match (n, m) {
+        (0, 0) => writeln!(out, "no declared overlap; every claim was compared"),
+        (0, m) => writeln!(
+            out,
+            "no declared overlap; {m} claim(s) could not be compared"
+        ),
+        (n, 0) => writeln!(out, "{n} overlapping claim(s)"),
+        (n, m) => writeln!(
+            out,
+            "{n} overlapping claim(s); {m} claim(s) could not be compared"
+        ),
+    };
+    out
 }
 
 /// The token the prose form prints for a linkage kind (spec 048 §3.1).

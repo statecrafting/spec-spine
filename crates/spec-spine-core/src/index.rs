@@ -2402,3 +2402,276 @@ fn source_field_name(f: SourceField) -> &'static str {
         SourceField::References => "references",
     }
 }
+
+// ===== spec 244: do two specs claim the same territory =====
+
+/// One claim of a spec, as the spec declares it (spec 244 §3.3).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TerritoryClaim {
+    /// The edge that makes the claim (`establishes`, `extends`, ...), or
+    /// `comment-header` for a `// Spec:` header.
+    pub source: String,
+    pub unit: Unit,
+}
+
+/// How closely two claims meet (spec 244 §3.2).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum OverlapKind {
+    SameTerritory,
+    /// Both claims have recorded lines in one file, and the lines are apart.
+    SameFile,
+}
+
+/// Two claims, one from each spec, that meet (spec 244 §3.3).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClaimOverlap {
+    /// In the order of [`TerritoryOverlap::specs`].
+    pub claims: [TerritoryClaim; 2],
+    /// The path both cover. Absent when the claims were matched by identity
+    /// and the index gives neither a location.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    pub kind: OverlapKind,
+}
+
+/// Why the index gives a claim no location (spec 244 §3.3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum NotComparedReason {
+    Planned,
+    Unresolved,
+}
+
+/// A claim that was matched by what it names and not by where it is.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UncomparedClaim {
+    pub spec_id: String,
+    pub claim: TerritoryClaim,
+    pub reason: NotComparedReason,
+}
+
+/// What two specs both claim (spec 244). An answer about declarations and never
+/// a clearance: specs that share nothing here can share a lockfile or an API.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TerritoryOverlap {
+    /// Ascending, whichever was named first (D-3).
+    pub specs: [String; 2],
+    pub overlaps: Vec<ClaimOverlap>,
+    /// Empty when every claim was compared by where it is.
+    pub not_compared: Vec<UncomparedClaim>,
+}
+
+/// A claim with the locations it is compared at.
+struct LocatedClaim {
+    claim: TerritoryClaim,
+    locations: Vec<ResolvedLocation>,
+    not_compared: Option<NotComparedReason>,
+}
+
+/// Compare two specs' claims through the committed ledger, refusing a stale one.
+pub fn overlap(
+    cfg: &Config,
+    repo_root: &Path,
+    a: &str,
+    b: &str,
+) -> Result<TerritoryOverlap, Error> {
+    let registry = crate::traceability::fresh_committed_registry(cfg, repo_root)?;
+    guard_committed_index(cfg, repo_root)?;
+    let index = load_committed_index(cfg, repo_root)?;
+    overlap_with(&registry, &index, a, b)
+}
+
+/// [`overlap`] over already-loaded artifacts.
+pub fn overlap_with(
+    registry: &Registry,
+    index: &CodebaseIndex,
+    a: &str,
+    b: &str,
+) -> Result<TerritoryOverlap, Error> {
+    let mut specs = [
+        crate::query::show(registry, a)?,
+        crate::query::show(registry, b)?,
+    ];
+    if specs[0].id == specs[1].id {
+        return Err(Error::Usage(format!(
+            "'{a}' and '{b}' name one spec, {}: name two to compare",
+            specs[0].id
+        )));
+    }
+    specs.sort_by(|x, y| x.id.cmp(&y.id));
+    let [left, right] = [
+        located_claims(specs[0], index)?,
+        located_claims(specs[1], index)?,
+    ];
+
+    let mut overlaps = Vec::new();
+    for x in &left {
+        for y in &right {
+            for (path, kind) in claims_meet(x, y) {
+                overlaps.push(ClaimOverlap {
+                    claims: [x.claim.clone(), y.claim.clone()],
+                    path,
+                    kind,
+                });
+            }
+        }
+    }
+    overlaps.sort_by_cached_key(|o| {
+        (
+            o.path.clone(),
+            o.kind,
+            claim_key(&o.claims[0]),
+            claim_key(&o.claims[1]),
+        )
+    });
+    let mut not_compared = Vec::new();
+    for (spec, claims) in specs.iter().zip([&left, &right]) {
+        for c in claims {
+            if let Some(reason) = c.not_compared {
+                not_compared.push(UncomparedClaim {
+                    spec_id: spec.id.clone(),
+                    claim: c.claim.clone(),
+                    reason,
+                });
+            }
+        }
+    }
+    Ok(TerritoryOverlap {
+        specs: specs.map(|s| s.id.clone()),
+        overlaps,
+        not_compared,
+    })
+}
+
+fn claim_key(claim: &TerritoryClaim) -> (String, String) {
+    (
+        claim.source.clone(),
+        crate::query::unit_identity(&claim.unit),
+    )
+}
+
+/// Every claim of one spec, sorted: its owning units as the index resolved
+/// them, and the files whose header names it.
+fn located_claims(
+    spec: &spec_spine_types::SpecRecord,
+    index: &CodebaseIndex,
+) -> Result<Vec<LocatedClaim>, Error> {
+    let mapping = index
+        .traceability
+        .mappings
+        .iter()
+        .find(|m| m.spec_id == spec.id)
+        .ok_or_else(|| Error::NotFound(format!("the index has no entry for '{}'", spec.id)))?;
+    // The index stores a unit without its `planned` flag; the registry has the
+    // unit as declared.
+    let declared = crate::query::owned_units(spec);
+    let mut out = Vec::new();
+    for ru in mapping
+        .resolved_units
+        .iter()
+        .filter(|ru| ru.ownership && ru.source_field.is_ownership())
+    {
+        let unit = declared
+            .iter()
+            .find(|u| u.is_planned() && u.subject() == ru.unit)
+            .map_or_else(|| ru.unit.clone(), |u| (*u).clone());
+        let planned = unit.is_planned();
+        let mut locations = ru.locations.clone();
+        let mut not_compared = None;
+        if locations.is_empty() {
+            // A path is known before the file is written (D-4); a symbol,
+            // crate or module is nowhere until the index finds it.
+            let path = crate::query::unit_path(&unit);
+            if path.is_none() || !planned {
+                not_compared = Some(if planned {
+                    NotComparedReason::Planned
+                } else {
+                    NotComparedReason::Unresolved
+                });
+            }
+            locations.extend(path.map(|p| ResolvedLocation {
+                file: p.to_string(),
+                span: None,
+            }));
+        }
+        out.push(LocatedClaim {
+            claim: TerritoryClaim {
+                source: source_field_name(ru.source_field).to_string(),
+                unit,
+            },
+            locations,
+            not_compared,
+        });
+    }
+    for ip in &mapping.implementing_paths {
+        // `Multiple` on a file means its header agrees with a unit; on a
+        // package directory it can only be the manifest floor.
+        let header = match ip.source {
+            TraceSource::CommentHeader => true,
+            TraceSource::Multiple => !index.packages.iter().any(|p| p.path == ip.path),
+            TraceSource::SpecEdge | TraceSource::ManifestMetadata => false,
+        };
+        if header {
+            out.push(LocatedClaim {
+                claim: TerritoryClaim {
+                    source: "comment-header".to_string(),
+                    unit: Unit::File {
+                        path: ip.path.clone(),
+                        planned: false,
+                    },
+                },
+                locations: vec![ResolvedLocation {
+                    file: ip.path.clone(),
+                    span: None,
+                }],
+                not_compared: None,
+            });
+        }
+    }
+    out.sort_by_cached_key(|c| claim_key(&c.claim));
+    out.dedup_by(|x, y| x.claim == y.claim);
+    Ok(out)
+}
+
+/// Where two claims meet: one answer for each shared path.
+fn claims_meet(x: &LocatedClaim, y: &LocatedClaim) -> Vec<(Option<String>, OverlapKind)> {
+    let mut met: std::collections::BTreeMap<String, OverlapKind> =
+        std::collections::BTreeMap::new();
+    for a in &x.locations {
+        for b in &y.locations {
+            let path = if territory_covers(&a.file, &b.file) {
+                &b.file
+            } else if territory_covers(&b.file, &a.file) {
+                &a.file
+            } else {
+                continue;
+            };
+            let kind = match (a.span, b.span) {
+                (Some(s), Some(t)) if s.end_line < t.start_line || t.end_line < s.start_line => {
+                    OverlapKind::SameFile
+                }
+                _ => OverlapKind::SameTerritory,
+            };
+            met.entry(path.clone())
+                .and_modify(|k| *k = (*k).min(kind))
+                .or_insert(kind);
+        }
+    }
+    if met.is_empty() && x.claim.unit.subject() == y.claim.unit.subject() {
+        // Named alike and located on one side at most. The located side, when
+        // there is one, says where.
+        let path = x.locations.iter().chain(&y.locations).next();
+        return vec![(path.map(|l| l.file.clone()), OverlapKind::SameTerritory)];
+    }
+    met.into_iter().map(|(p, k)| (Some(p), k)).collect()
+}
+
+/// [`claim_covers`], with a package at the repository root covering everything.
+fn territory_covers(claim: &str, path: &str) -> bool {
+    claim == "." || claim_covers(claim, path)
+}

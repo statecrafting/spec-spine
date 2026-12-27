@@ -745,6 +745,7 @@ impl Command {
                     A::Orphans { json: true, .. } => Some(verb::INDEX_ORPHANS),
                     A::Diagnostics { json: true, .. } => Some(verb::INDEX_DIAGNOSTICS),
                     A::Owner { json: true, .. } => Some(verb::INDEX_OWNER),
+                    A::Overlap { json: true, .. } => Some(verb::INDEX_OVERLAP),
                     A::Coverage { json: true, .. } => Some(verb::INDEX_COVERAGE),
                     _ => None,
                 }

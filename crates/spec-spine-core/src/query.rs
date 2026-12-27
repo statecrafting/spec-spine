@@ -662,7 +662,7 @@ fn ready_overlaps(ready: &[&str], by_id: &BTreeMap<&str, &SpecRecord>) -> Vec<Ov
 /// A `planned` unit (spec 063) counts. A spec that has declared territory it
 /// has not written yet is exactly the one most likely to collide with a spec
 /// that has.
-fn owned_units(spec: &SpecRecord) -> Vec<&spec_spine_types::Unit> {
+pub(crate) fn owned_units(spec: &SpecRecord) -> Vec<&spec_spine_types::Unit> {
     let mut out: Vec<&spec_spine_types::Unit> = Vec::new();
     out.extend(spec.establishes.iter());
     out.extend(spec.extends.iter().filter_map(|i| i.unit.as_ref()));
@@ -681,7 +681,7 @@ fn owned_units(spec: &SpecRecord) -> Vec<&spec_spine_types::Unit> {
 /// A `section` answers with its file: two anchors in one file are not the same
 /// bytes, but they are the same file, and this report is a lower bound on
 /// collision rather than a diff.
-fn unit_path(unit: &spec_spine_types::Unit) -> Option<&str> {
+pub(crate) fn unit_path(unit: &spec_spine_types::Unit) -> Option<&str> {
     use spec_spine_types::Unit;
     match unit {
         Unit::File { path, .. } | Unit::Directory { path, .. } => Some(path),
@@ -803,7 +803,7 @@ fn planned_units(spec: &SpecRecord) -> Vec<String> {
 }
 
 /// A unit as the identity string a reader recognizes.
-pub(crate) fn unit_identity(unit: &spec_spine_types::Unit) -> String {
+pub fn unit_identity(unit: &spec_spine_types::Unit) -> String {
     use spec_spine_types::Unit;
     match unit {
         Unit::File { path, .. } => format!("file:{path}"),

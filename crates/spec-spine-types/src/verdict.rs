@@ -120,6 +120,8 @@ pub mod verb {
     pub const INDEX_DIAGNOSTICS: &str = "index.diagnostics";
     /// `spec-spine index owner <path>`.
     pub const INDEX_OWNER: &str = "index.owner";
+    /// `spec-spine index overlap <SPEC> <SPEC>` (spec 244).
+    pub const INDEX_OVERLAP: &str = "index.overlap";
     /// `spec-spine index coverage`.
     pub const INDEX_COVERAGE: &str = "index.coverage";
     /// `spec-spine config show`.

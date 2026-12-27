@@ -298,6 +298,7 @@ pub fn json_axes(path: &str) -> Vec<SchemaAxis> {
         | "index coverage"
         | "index diagnostics"
         | "index orphans"
+        | "index overlap"
         | "index owner"
         | "interface verify"
         | "registry closure"
