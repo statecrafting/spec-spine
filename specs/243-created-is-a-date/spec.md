@@ -79,6 +79,10 @@ project would otherwise fail its first strict lint. The corpora of
 the maintainers' own repositories were read on that day, and no spec in them has
 a value this reports.
 
+**D-2 (2026-12-26): the condition of D-1 is met.** statecraft-cli 0.4.0, released on
+2026-12-26, writes the day it ran as the starter spec's `created`
+(statecrafting/statecraft-cli#971).
+
 ## Verification
 
 The test target does not exist before the build, so the first command fails
