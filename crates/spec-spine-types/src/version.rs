@@ -231,7 +231,11 @@ pub const DELTA_SCHEMA_VERSION: &str = "0.3.0";
 /// specs that plan the declared path, and its findings read owners and
 /// planners together. An evaluation over a corpus with no planned unit is
 /// unchanged.
-pub const READ_SCHEMA_VERSION: &str = "0.13.0";
+///
+/// `0.14.0` (spec 244): additive. A new read document, the comparison of two
+/// specs' territory (`index overlap --json`, `overlap_json`). Existing read
+/// documents are unchanged.
+pub const READ_SCHEMA_VERSION: &str = "0.14.0";
 
 /// `schemaVersion` of an authority snapshot (spec 070): its own axis, defined
 /// beside the DTO it versions and re-exported here with the others.

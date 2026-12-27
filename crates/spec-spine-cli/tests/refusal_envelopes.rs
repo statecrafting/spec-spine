@@ -270,6 +270,10 @@ fn every_json_read_answers_a_failure_with_an_envelope() {
         ("index.orphans", &["index", "orphans", "--json"]),
         ("index.diagnostics", &["index", "diagnostics", "--json"]),
         ("index.owner", &["index", "owner", "src/a.rs", "--json"]),
+        (
+            "index.overlap",
+            &["index", "overlap", "001", "002", "--json"],
+        ),
         ("index.coverage", &["index", "coverage", "--json"]),
         ("config.show", &["config", "show", "--json"]),
         ("interface.verify", &["interface", "verify", "--json"]),

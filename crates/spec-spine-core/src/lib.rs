@@ -137,11 +137,12 @@ pub use documentation_manifest::{
 pub use edit_plan::{edit_plan, edit_plan_document, edit_plan_json};
 pub use impact::{ConflictEntry, ImpactEntry, ImpactSet, impacts};
 pub use index::{
-    BlockingClaim, Freshness, INPUTS_FILE, IndexFreshnessReport, IndexOutcome, IndexShardSet,
-    OwnerKind, OwnerLink, OwnerReport, UnwitnessedClaim, authorities, check_index_freshness,
-    check_slice_freshness, guard_committed_index, index, index_dir, index_freshness_report,
-    index_inputs_file, index_shard_files, load_committed_index, owner, owner_with, slices_path,
-    unwitnessed_claims, witnessed_paths,
+    BlockingClaim, ClaimOverlap, Freshness, INPUTS_FILE, IndexFreshnessReport, IndexOutcome,
+    IndexShardSet, NotComparedReason, OverlapKind, OwnerKind, OwnerLink, OwnerReport,
+    TerritoryClaim, TerritoryOverlap, UncomparedClaim, UnwitnessedClaim, authorities,
+    check_index_freshness, check_slice_freshness, guard_committed_index, index, index_dir,
+    index_freshness_report, index_inputs_file, index_shard_files, load_committed_index, overlap,
+    overlap_with, owner, owner_with, slices_path, unwitnessed_claims, witnessed_paths,
 };
 pub use interface::{
     ExportedSpec, Exports, interface_verify, load_export, verify_interface_references,
@@ -156,7 +157,7 @@ pub use projection::{HOST_PATH_ARGUMENTS, STDIN_REQUESTS, project, tool_name, to
 pub use query::{
     BlockedSpec, Blocker, ListFilter, ObligationView, Plan, ReadySpec, RelationshipView,
     StatusReport, StatusReportNonzero, list, list_ids, load_index, load_registry, obligation, plan,
-    relationships, shard_content_hash, show, status_report,
+    relationships, shard_content_hash, show, status_report, unit_identity,
 };
 pub use read::{Versioning, read_document};
 pub use reference::{
@@ -717,6 +718,28 @@ pub fn orphans_json(index_json: &str) -> Result<String, Error> {
     let index = load_index(index_json.as_bytes())?;
     // Spec 074 §3.3: a read document, so the id array is wrapped under `items`.
     read_document(&render::orphans(&index), Versioning::Stamp)
+}
+
+/// Compare what two specs claim (spec 244), as a read document.
+///
+/// `request_json`: `{ "registry": "<registry.json text>", "index":
+/// "<index.json text>", "specs": ["<id>", "<id>"] }`, unknown members refused.
+/// The caller vouches that both are current; the CLI verb checks it. Naming one
+/// spec twice is [`Error::Usage`], an id that names none [`Error::NotFound`].
+pub fn overlap_json(request_json: &str) -> Result<String, Error> {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Request {
+        registry: String,
+        index: String,
+        specs: [String; 2],
+    }
+    let request: Request = serde_json::from_str(request_json)
+        .map_err(|e| Error::Usage(format!("invalid overlap request: {e}")))?;
+    let registry = load_registry(request.registry.as_bytes())?;
+    let index = load_index(request.index.as_bytes())?;
+    let [a, b] = &request.specs;
+    read_document(&overlap_with(&registry, &index, a, b)?, Versioning::Stamp)
 }
 
 /// Parse a `spec-spine.toml` and return the normalized [`Config`] as JSON.
