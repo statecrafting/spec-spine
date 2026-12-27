@@ -77,6 +77,17 @@ fn verify_plan_names_it_beside_the_commands() {
     assert_eq!(text(&own.stderr), "");
 }
 
+/// 3.1: the text form of a run stays as it is: it names the spec before the
+/// first command (spec 082 3.4).
+#[test]
+fn verify_text_names_it_before_the_first_command() {
+    let tmp = amended();
+    let out = text(&spine(tmp.path(), &["verify", "001"]).stdout);
+    let named = out.find("acceptance amended by 002-b").expect(&out);
+    let first = out.find("[verify] $ echo carried").expect(&out);
+    assert!(named < first, "{out}");
+}
+
 /// 3.2: a parser's message of several lines gives a `summary` of one, and
 /// `error.message` keeps the whole.
 #[test]
