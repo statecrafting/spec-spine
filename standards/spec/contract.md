@@ -101,8 +101,8 @@ does not move. An `amends` edge does not reopen the amended spec, because the
 amending spec carries its own state. An unbuilt spec that depends on a reopened
 spec waits until that spec is `complete` again (spec 237).
 
-The specs behind the rows are 041 (completion held to claims), 044 (in-progress
-is in flight) and 045 (absent implementation defers to status). This page is a
+The specs behind the rows are 038 (completion held to claims), 041 (in-progress
+is in flight) and 042 (absent implementation defers to status). This page is a
 summary; those are the argument.
 
 ## Extra keys

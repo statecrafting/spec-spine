@@ -186,6 +186,12 @@ A lint for it would be a lint on prose.
 **Restructuring the contract.** Two sections added in the register of the rest
 of the page.
 
+**D-1 (2026-12-27): the contract's closing citations use the current numbers.**
+The sentence naming the specs behind the table was written before the corpus was
+renumbered and still said 041, 044 and 045. It now says 038, 041 and 042, as
+`docs/corpus-map.md` maps them and as the table already did. No rule changes.
+This spec's own text keeps the numbers it was written with.
+
 ## 5. Verification
 
 > **Superseded acceptance (2026-09-21).** This block no longer runs.
