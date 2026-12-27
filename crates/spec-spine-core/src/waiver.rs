@@ -414,7 +414,7 @@ fn failed(check: &str, declared: &str, input: Option<&str>, detail: &str) -> Wai
 /// `YYYY-MM-DD` with a month 01 to 12 and a day 01 to 31. Not a calendar: a
 /// date like 2026-02-31 is accepted and compares as written, which is all an
 /// inclusive "until" needs.
-fn is_date(s: &str) -> bool {
+pub(crate) fn is_date(s: &str) -> bool {
     let b = s.as_bytes();
     if b.len() != 10 || b[4] != b'-' || b[7] != b'-' {
         return false;

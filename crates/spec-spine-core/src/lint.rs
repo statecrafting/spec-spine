@@ -469,6 +469,22 @@ pub fn lint(cfg: &Config, repo_root: &Path) -> Result<LintReport, Error> {
         }
     }
 
+    // L-021 (spec 243): `created` is an ISO date (spec 000), and nothing held
+    // it to that, so a scaffold's placeholder passed every gate.
+    for spec in &registry.specs {
+        if !crate::waiver::is_date(&spec.created) {
+            violations.push(warn(
+                "L-021",
+                format!(
+                    "spec '{}' has `created: {:?}`, which is not a date: write the day the spec \
+                     was filed as \"YYYY-MM-DD\"",
+                    spec.id, spec.created
+                ),
+                Some(spec.spec_path.clone()),
+            ));
+        }
+    }
+
     // L-008 (spec 050): a claimed path that exists and that no content hash
     // covers. Its contents can be rewritten end to end with `index check` and
     // `compile --check` both reporting fresh, which is the sentence this

@@ -1,7 +1,7 @@
 ---
 id: "245-four-reports-match-their-specs"
 title: "Four reports match the specs that define them"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-25"
 implementation: complete
@@ -117,6 +117,13 @@ verdict schema takes a MINOR and no consumer has to change.
 
 **D-2 (2026-12-25): the first line, not the lines joined.** The parser's later
 lines draw a pointer under a column, which means nothing on one line.
+
+**2026-12-26: ratification.** This pull request flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on this pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 

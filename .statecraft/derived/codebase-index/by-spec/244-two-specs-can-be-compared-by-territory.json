@@ -401,8 +401,8 @@
       }
     ],
     "specId": "244-two-specs-can-be-compared-by-territory",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "cc77ad251d4a2c0f007e2675ce6f34c0efbd7dbb9cfc1a4a0f370cc737737115"
+  "shardHash": "2e3c7e04cc15dba8622e49701c080186a4556a680d53c87a1040e202f3464b08"
 }

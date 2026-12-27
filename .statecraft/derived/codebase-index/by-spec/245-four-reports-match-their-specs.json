@@ -251,8 +251,8 @@
       }
     ],
     "specId": "245-four-reports-match-their-specs",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "182c693466174d57c902e1eea79f91405db1fb38b0350ada9e192f1bfde7fa3a"
+  "shardHash": "c546d337ed0fca66bf93d5545f33c2afa3433f561949aa517e6f162247109ae5"
 }

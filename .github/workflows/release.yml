@@ -383,7 +383,9 @@ jobs:
             else
               # --access public: scoped packages default to restricted.
               npm publish "${dir}" --provenance --access public || exit 1
-              for _ in $(seq 1 30); do
+              # Up to 30 minutes (spec 209 D-1): npm can take longer than five to
+              # show a version it has accepted.
+              for _ in $(seq 1 180); do
                 attested "${id}" && break
                 sleep 10
               done
