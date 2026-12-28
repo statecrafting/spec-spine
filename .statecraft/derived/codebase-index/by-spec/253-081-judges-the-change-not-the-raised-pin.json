@@ -9,8 +9,8 @@
     ],
     "implementingPaths": [],
     "specId": "253-081-judges-the-change-not-the-raised-pin",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "2b3f5589c16c414b1f54089453a7516e217a61da1e6e6e318a741fa3f69b0049"
+  "shardHash": "e470c0b5e5863f7e758c5147b1fe5aebcb322afc1619c5de273177777823ac03"
 }
