@@ -201,6 +201,25 @@ The window of spec 247 is therefore open for the whole cycle. Until the pin move
 engine built from the tree refuses this repository, and a change to what `compile` or
 `index` writes for it is refused (247 3.3).
 
+**D-10 (2026-12-30): the pin moves to 0.35.0.** Every channel carries 0.35.0 and its
+build commit is on `main`, so `required_version` and `pins.spec_spine` follow the
+version and the window of spec 247 closes.
+
+**D-11 (2026-12-30): the 0.35.0 release record.** Tag `v0.35.0` names `87d77cd5`, the
+head of `main`. It is the first release cut from `main` under spec 247, and the tag
+needed no change of its own.
+
+- *Release sweep.* Acceptance run 52770268522 swept `87d77cd5` with `--release` in four
+  shards. All 253 specs were asked, each exactly once, and every shard passed.
+- *Channels.* Release run 52857603829 passed on its first attempt, the job that verifies
+  the published release included. The GitHub release holds five archives, and each
+  passes its checksum and its attestation, against the attached bundle and against the
+  store. crates.io records all three crates as published by that run. All six npm
+  packages carry SLSA provenance, and all six PyPI files carry an attestation that names
+  `release.yml`.
+- *npm.* The longer wait that D-8 asked for (spec 209 D-1) was in place. The job took 13
+  minutes for six packages.
+
 ## Verification
 
 > **Superseded acceptance (2026-11-07).** This block no longer runs.
