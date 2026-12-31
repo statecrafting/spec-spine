@@ -281,8 +281,8 @@
       }
     ],
     "specId": "255-an-owner-record-names-its-edge",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "09312a85b8fcf16d7ecf9fba28ea902035c323c31f6de509ffeac5bc17122c21"
+  "shardHash": "9b2c2d174fd250122c2301c80bef67d18521e3c82eb66c0fe9a2f400d90f39a9"
 }

@@ -1,7 +1,7 @@
 ---
 id: "255-an-owner-record-names-its-edge"
 title: "An owner record names its edge"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-30"
 implementation: complete
@@ -128,6 +128,13 @@ owner by amendment that also supersedes some other spec was reported as `superse
 spec, though the superseded one claims nothing on the path. Copying that into `edge` would
 give a consumer a false word. A successor is now one that takes over a claim on the path;
 otherwise the amendment is named. `claim` says the same, so the two cannot disagree.
+
+**2026-12-31: ratification.** Pull request #668 flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on that pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 
