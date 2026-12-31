@@ -108,5 +108,5 @@ second asks the built engine about a file with a floor, an `establishes` and an 
 
 ```verify:cli
 cargo test -p spec-spine-cli --test owner_edge --locked
-sh -c 'target/release/spec-spine index owner crates/spec-spine-core/src/lint.rs --json | python3 -c "import json,sys; e={(o[\"kind\"],o[\"edge\"]) for o in json.load(sys.stdin)[\"owners\"]}; assert {(\"floor\",\"establishes\"),(\"unit\",\"establishes\"),(\"unit\",\"extends\")} <= e, e"'
+sh -c 'target/release/spec-spine index owner crates/spec-spine-core/src/lint.rs --json | python3 -c "import json,sys; e={(o[\"kind\"],o.get(\"edge\")) for o in json.load(sys.stdin)[\"owners\"]}; assert {(\"floor\",\"establishes\"),(\"unit\",\"establishes\"),(\"unit\",\"extends\")} <= e, e"'
 ```
