@@ -1,0 +1,24 @@
+{
+  "mapping": {
+    "dependsOn": [
+      "048-the-ledger-answers-what-consumers-rebuild",
+      "254-each-read-document-has-its-own-version"
+    ],
+    "implementingPaths": [],
+    "resolvedUnits": [
+      {
+        "locations": [],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/owner_edge.rs"
+        }
+      }
+    ],
+    "specId": "255-an-owner-record-names-its-edge",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "5e8618652bab33004bf4acb7042965f817c092d9c69ff1052105c2b310ea4441"
+}

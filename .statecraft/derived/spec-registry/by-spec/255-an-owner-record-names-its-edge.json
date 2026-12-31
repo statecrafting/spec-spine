@@ -1,0 +1,52 @@
+{
+  "record": {
+    "created": "2026-12-30",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "048-the-ledger-answers-what-consumers-rebuild",
+      "254-each-read-document-has-its-own-version"
+    ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/owner_edge.rs",
+        "planned": true
+      }
+    ],
+    "id": "255-an-owner-record-names-its-edge",
+    "implementation": "pending",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "risk": "low",
+    "sectionDigests": {
+      "1-purpose": "d3f6b44bcc477edb3fe4b2031839fb7e8feef843b630197842d236ff0ee9eb1e",
+      "2-territory": "c6a68400f62bb6cb5e8e186a6fca03b421edc47bfc77e09d319839e796057895",
+      "255-an-owner-record-names-its-edge": "39b8b7fea7460bf8486a8f3f9b4a114a8dc26b9951919d66122819d772f0ed6c",
+      "3-1-the-member": "aa3eae93b03258583129cf9662a75f4c5806ec5f513db6492af713ca0179b88a",
+      "3-2-what-does-not-change": "40f66da3275a994e3171536a8902089d6080e2835589de1343de2e94f6844195",
+      "3-3-the-version": "d5542c73cef9e9f4627b2f82a8609100ceeaf7a09b82fdcf92a61ff1816d3dca",
+      "3-behavior": "ee6776470801ef59b259f0002f063eeff56cc4ebc48236b8df9790002df66892",
+      "4-out-of-scope": "b5ebf8d89f63870e168e54aa16416ba5fafa5a29f7cb91aaa827bf542970440c",
+      "5-resolved-decisions": "d3eb47384647c79fcfe6c50812585a8632ca73bc3a484636d2ebc2ebcd44ca67",
+      "verification": "08d0858d804a0fa7ab9238d33aa9f36f65f5cbae32d642a9698afb4b01ce9d60"
+    },
+    "sectionHeadings": [
+      "255: An owner record names its edge",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The member",
+      "3.2 What does not change",
+      "3.3 The version",
+      "4. Out of scope",
+      "5. Resolved decisions",
+      "Verification"
+    ],
+    "specPath": "specs/255-an-owner-record-names-its-edge/spec.md",
+    "status": "draft",
+    "summary": "`index owner --json` says which edge makes a spec an owner only inside `claim`, a sentence for people. A gate that must tell `extends` from `establishes` reads the end of that sentence. Each record now carries `edge`, the edge's own name, and leaves it out when there is no name to give.\n",
+    "title": "An owner record names its edge"
+  },
+  "shardHash": "5e8618652bab33004bf4acb7042965f817c092d9c69ff1052105c2b310ea4441",
+  "specVersion": "1.11.0"
+}
