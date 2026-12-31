@@ -8,9 +8,9 @@ use std::path::Path;
 use clap::Subcommand;
 use spec_spine_core::query::acceptance_sources;
 use spec_spine_core::{
-    ListFilter, MoveLookup, Plan, ReadySpec, Versioning, flattened_moves, list, list_ids,
-    load_committed_registry, lookup_move, plan, read_document, relationships, shard_content_hash,
-    show, status_report,
+    ListFilter, MoveLookup, Plan, ReadDocument, ReadySpec, Versioning, flattened_moves, list,
+    list_ids, load_committed_registry, lookup_move, plan, read_document, relationships,
+    shard_content_hash, show, status_report,
 };
 use spec_spine_types::{Error, Implementation, Status, TraceState, TraceabilityRequest};
 
@@ -177,7 +177,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
                 // nothing (no "(no specs)" placeholder) and still exits 0.
                 let ids = list_ids(&registry, &filter);
                 if *json {
-                    print_json(&ids)?;
+                    print_json(ReadDocument::RegistryListIds, &ids)?;
                 } else {
                     for id in ids {
                         outln!("{id}");
@@ -199,9 +199,9 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
                         }
                         items.push(value);
                     }
-                    print_json(&items)?;
+                    print_json(ReadDocument::RegistryList, &items)?;
                 } else if *json {
-                    print_json(&specs)?;
+                    print_json(ReadDocument::RegistryList, &specs)?;
                 } else if specs.is_empty() {
                     outln!("(no specs)");
                 } else {
@@ -225,7 +225,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
                 if let (Some(obj), Some(h)) = (value.as_object_mut(), content_hash.as_ref()) {
                     obj.insert("contentHash".to_string(), serde_json::json!(h));
                 }
-                print_json(&value)?;
+                print_json(ReadDocument::RegistryShow, &value)?;
             } else {
                 outln!("id:      {}", spec.id);
                 outln!("title:   {}", spec.title);
@@ -262,7 +262,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
             if *nonzero_only {
                 let projected = report.nonzero_only();
                 if *json {
-                    print_json(&projected)?;
+                    print_json(ReadDocument::RegistryStatusReportNonzero, &projected)?;
                 } else {
                     outln!("total:      {}", projected.total);
                     print_count("draft:     ", projected.draft);
@@ -271,7 +271,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
                     print_count("retired:   ", projected.retired);
                 }
             } else if *json {
-                print_json(&report)?;
+                print_json(ReadDocument::RegistryStatusReport, &report)?;
             } else {
                 outln!("total:      {}", report.total);
                 outln!("draft:      {}", report.draft);
@@ -295,13 +295,16 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
                 // key. Still the object itself, not a one-element array.
                 match plan.next() {
                     pick if *json => {
-                        print_json(&serde_json::json!({ "next": pick }))?;
+                        print_json(
+                            ReadDocument::RegistryPlanNext,
+                            &serde_json::json!({ "next": pick }),
+                        )?;
                     }
                     Some(pick) => outln!("{}  {}{}", pick.id, pick.title, draft_mark(pick)),
                     None => outln!("(nothing ready)"),
                 }
             } else if *json {
-                print_json(&plan)?;
+                print_json(ReadDocument::RegistryPlan, &plan)?;
             } else {
                 print_plan(&plan);
             }
@@ -317,7 +320,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
                 if let (Some(obj), Some(h)) = (value.as_object_mut(), content_hash.as_ref()) {
                     obj.insert("contentHash".to_string(), serde_json::json!(h));
                 }
-                print_json(&value)?;
+                print_json(ReadDocument::RegistryObligation, &value)?;
             } else {
                 let ob = view.obligation;
                 let kind = serde_json::to_value(ob.kind)
@@ -352,7 +355,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
             let set =
                 spec_spine_core::impacts(&registry, target.as_deref(), declared_by.as_deref())?;
             if *json {
-                print_json(&set)?;
+                print_json(ReadDocument::RegistryImpacts, &set)?;
             } else if set.impacts.is_empty() && set.conflicts.is_empty() {
                 outln!("(no declarations)");
             } else {
@@ -420,7 +423,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
             let report =
                 spec_spine_core::traceability(&cfg, repo, &registry, index.as_ref(), &request)?;
             if *json {
-                print_json(&report)?;
+                print_json(ReadDocument::RegistryTraceability, &report)?;
             } else if report.relations.is_empty() {
                 outln!("(no declarations)");
             } else {
@@ -455,7 +458,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
                         MoveLookup::Ambiguous { .. } | MoveLookup::Cycle { .. } => 1,
                     };
                     if *json {
-                        print_json(&outcome)?;
+                        print_json(ReadDocument::RegistryMovesLookup, &outcome)?;
                     } else {
                         print_move_lookup(&outcome);
                     }
@@ -464,7 +467,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
                 None => {
                     let entries = flattened_moves(&registry);
                     if *json {
-                        print_json(&entries)?;
+                        print_json(ReadDocument::RegistryMoves, &entries)?;
                     } else if entries.is_empty() {
                         outln!("(no declared moves)");
                     } else {
@@ -500,7 +503,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
                 .map_err(|e| Error::Usage(format!("invalid closure request: {e}")))?;
             let resolved = spec_spine_core::closure(&cfg, repo, &req)?;
             if *json {
-                print_json(&resolved)?;
+                print_json(ReadDocument::RegistryClosure, &resolved)?;
             } else {
                 for m in &resolved.members {
                     match m {
@@ -532,7 +535,7 @@ pub fn run(repo: &Path, query: &RegistryQuery) -> Result<u8, Error> {
         RegistryQuery::Relationships { id, json } => {
             let view = relationships(&registry, id)?;
             if *json {
-                print_json(&view)?;
+                print_json(ReadDocument::RegistryRelationships, &view)?;
             } else {
                 outln!("{}", view.id);
                 print_ids("depends_on", &view.depends_on);
@@ -762,10 +765,11 @@ fn print_move_lookup(outcome: &MoveLookup) {
     }
 }
 
-/// Emit a read document (spec 074): sorted keys, object form, `schemaVersion`.
+/// Emit a read document (spec 074): sorted keys, object form, `schemaVersion`,
+/// and the version of the `document` the caller names (spec 254).
 /// Every `--json` arm of this verb comes through here, which is what makes a
 /// projection flag a versioned document rather than a call site that forgot.
-fn print_json<T: serde::Serialize>(value: &T) -> Result<(), Error> {
-    out!("{}", read_document(value, Versioning::Stamp)?);
+fn print_json<T: serde::Serialize>(document: ReadDocument, value: &T) -> Result<(), Error> {
+    out!("{}", read_document(value, Versioning::Stamp(document))?);
     Ok(())
 }

@@ -17,7 +17,7 @@
 | authority snapshot (`attestation/snapshot.json`, spec 070) | `schemaVersion` | `0.1.0` | library |
 | verdict envelope (any `--json` verdict verb, and every `--json` read's failure) | `schemaVersion` | `1.2.0` | library |
 | change-classification report (`delta --json`, spec 071) | `schemaVersion` | `0.3.0` | library |
-| read documents (`--json` on the read verbs, and the facades behind them; spec 074) | `schemaVersion` | `0.14.0` | library |
+| read documents (`--json` on the read verbs, and the facades behind them; spec 074) | `schemaVersion` | `0.15.0` | library |
 | traceability report (`registry traceability --json`, `traceability_json`; spec 169) | `traceabilityVersion` | `1.0.0` | library (beside the read stamp) |
 | capabilities document (`capabilities --json`, spec 170) | `schemaVersion` | `0.2.0` | library |
 | capability catalog (the document's `catalog`, `capability_catalog_json()`, spec 162) | `schemaVersion` | `1.1.0` | library |
@@ -453,6 +453,74 @@ unchanged.
 **`0.14.0` (spec 244), additive.** A new read document, the comparison of two
 specs' territory (`index overlap --json`, `overlap_json`): `specs`, `overlaps`
 and `notCompared`. Existing read documents are unchanged.
+
+**`0.15.0` (spec 254), additive.** Every read document gains `documentVersion`,
+its own version. This version keeps its rule: it moves when any read document
+does.
+
+## Each read document's own version: spec 254
+
+A read document on the shared axis carries two versions at the top level:
+
+- `documentVersion` moves only when that document changes. Decide on this one.
+- `schemaVersion` moves when any read document changes, or when one is added.
+  Decide on it only when `documentVersion` is absent, which is every release
+  before the one that brought read schema `0.15.0`.
+
+Refuse a `documentVersion` that is present and that you do not understand, a
+value that is not a string included. A refusal under `--json` is a verdict
+envelope and has no `documentVersion`.
+
+| Read document | `documentVersion` |
+|---|---|
+| `registry list` | `1.0.0` |
+| `registry list --ids-only` | `1.0.0` |
+| `registry show` | `1.0.0` |
+| `registry status-report` | `1.0.0` |
+| `registry status-report --nonzero-only` | `1.0.0` |
+| `registry relationships` | `1.0.0` |
+| `registry plan` | `1.0.0` |
+| `registry plan --next` | `1.0.0` |
+| `registry obligation` | `1.0.0` |
+| `registry closure` | `1.0.0` |
+| `registry impacts` | `1.0.0` |
+| `registry moves <path>` | `1.0.0` |
+| `registry moves` | `1.0.0` |
+| `registry traceability` | `1.0.0` |
+| `index owner` | `1.0.0` |
+| `index overlap` | `1.0.0` |
+| `index coverage` | `1.0.0` |
+| `index diagnostics` | `1.0.0` |
+| `index orphans` | `1.0.0` |
+| `interface verify` | `1.0.0` |
+| `scope evaluate` | `1.0.0` |
+| `scope compare` | `1.0.0` |
+| `content select` | `1.0.0` |
+| `verify --affected-by <base> --plan` | `1.0.0` |
+| `orphans_json` | `1.0.0` |
+
+`orphans_json` is a facade with no command: `index orphans` answers another
+shape. `registry list --has-acceptance` is the `registry list` document. The
+traceability report's `documentVersion` always equals its `traceabilityVersion`,
+and moves by that axis's rule, under which a new kind or state is MAJOR.
+A document with a version of its own and not the shared one (`config show`,
+`capabilities`, the context packet and the others in the first table) has no
+`documentVersion`.
+
+| Change to a document | Moves |
+|---|---|
+| a new member, when every existing member keeps its meaning | MINOR |
+| a new value in a member's closed list, for a case that had no value before | MINOR |
+| a member removed or renamed, or its type changed | MAJOR |
+| a changed meaning, a narrower one included, in an unchanged shape | MAJOR |
+| a new value that takes over cases an existing value covered | MAJOR |
+
+A document that embeds a registry or index record moves when that record does.
+`crates/spec-spine-core/tests/document_versions.rs` compares each document's
+members and their types with `tests/fixtures/read-documents/shapes.json`, and fails when
+a shape moves without its version. It cannot see a changed meaning, a new value
+in a closed list, or a member that becomes optional: the spec that makes such a
+change names the document and its new version.
 
 ## The context-packet axis: spec 159
 

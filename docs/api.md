@@ -625,8 +625,10 @@ pub fn verify_spec_attestation_json(request_json: &str)         -> Result<String
   "declaredBy"?: string, "path"?: string }` (the projection fields, spec 009,
   default to `false`). Every answer is a **read document**
   (spec 074): an object with sorted keys and `schemaVersion` =
-  `READ_SCHEMA_VERSION`; `list` (with or without `idsOnly`) carries its array
-  under `items`. `obligation` (spec 106) takes `id` as a qualified
+  `READ_SCHEMA_VERSION`, and `documentVersion`, the version of that one
+  document (spec 254). Decide on `documentVersion` when it is present, and on
+  `schemaVersion` when it is not: see `schema-versioning.md`. `list` (with or
+  without `idsOnly`) carries its array under `items`. `obligation` (spec 106) takes `id` as a qualified
   `<spec-id>#<obligation-id>` and returns `{ "spec", "specPath",
   "obligation", "sectionDigest", "schemaVersion" }`; an unqualified `id` is a
   usage error (exit 3; `error.kind` was `parse`, now `usage`), never resolved

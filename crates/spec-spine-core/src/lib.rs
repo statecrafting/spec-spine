@@ -159,7 +159,7 @@ pub use query::{
     StatusReport, StatusReportNonzero, list, list_ids, load_index, load_registry, obligation, plan,
     relationships, shard_content_hash, show, status_report, unit_identity,
 };
-pub use read::{Versioning, read_document};
+pub use read::{ReadDocument, Versioning, read_document};
 pub use reference::{
     ReferenceExport, ReferenceInputs, gather_reference_inputs, ledger_is_fresh, reference_check,
     reference_check_document, reference_check_json, reference_check_with, reference_export,
@@ -219,7 +219,7 @@ pub fn closure_json(
     let request: ClosureRequest = serde_json::from_str(request_json)
         .map_err(|e| Error::Usage(format!("invalid closure request: {e}")))?;
     let resolved = closure(&config, std::path::Path::new(repo_root), &request)?;
-    read_document(&resolved, Versioning::Stamp)
+    read_document(&resolved, Versioning::Stamp(ReadDocument::RegistryClosure))
 }
 
 /// Evaluate a work scope against the committed ownership index (spec 108).
@@ -236,7 +236,7 @@ pub fn scope_json(config_json: &str, repo_root: &str, scope_json: &str) -> Resul
     let request: ScopeRequest = serde_json::from_str(scope_json)
         .map_err(|e| Error::Usage(format!("invalid scope request: {e}")))?;
     let evaluated = evaluate(&config, std::path::Path::new(repo_root), &request)?;
-    read_document(&evaluated, Versioning::Stamp)
+    read_document(&evaluated, Versioning::Stamp(ReadDocument::ScopeEvaluate))
 }
 
 /// Compare two declared work scopes for conflicting intentions (spec 108
@@ -248,7 +248,7 @@ pub fn scope_compare_json(a_json: &str, b_json: &str) -> Result<String, Error> {
     let b: ScopeRequest = serde_json::from_str(b_json)
         .map_err(|e| Error::Usage(format!("invalid scope request 'b': {e}")))?;
     let comparison = compare_scopes(&a, &b)?;
-    read_document(&comparison, Versioning::Stamp)
+    read_document(&comparison, Versioning::Stamp(ReadDocument::ScopeCompare))
 }
 
 /// Run a read-only query described by `request_json`.
@@ -320,30 +320,48 @@ pub fn query_json(request_json: &str) -> Result<String, Error> {
                 ..ListFilter::default()
             };
             if request.ids_only {
-                read_document(&query::list_ids(&registry, &filter), Versioning::Stamp)?
+                read_document(
+                    &query::list_ids(&registry, &filter),
+                    Versioning::Stamp(ReadDocument::RegistryListIds),
+                )?
             } else {
-                read_document(&list(&registry, &filter), Versioning::Stamp)?
+                read_document(
+                    &list(&registry, &filter),
+                    Versioning::Stamp(ReadDocument::RegistryList),
+                )?
             }
         }
         Op::Show => {
             let id = request
                 .id
                 .ok_or_else(|| Error::NotFound("missing 'id' for show".into()))?;
-            read_document(show(&registry, &id)?, Versioning::Stamp)?
+            read_document(
+                show(&registry, &id)?,
+                Versioning::Stamp(ReadDocument::RegistryShow),
+            )?
         }
         Op::StatusReport => {
             let report = status_report(&registry);
             if request.nonzero_only {
-                read_document(&report.nonzero_only(), Versioning::Stamp)?
+                read_document(
+                    &report.nonzero_only(),
+                    Versioning::Stamp(ReadDocument::RegistryStatusReportNonzero),
+                )?
             } else {
-                read_document(&report, Versioning::Stamp)?
+                read_document(
+                    &report,
+                    Versioning::Stamp(ReadDocument::RegistryStatusReport),
+                )?
             }
         }
         Op::Relationships => {
             let id = request
                 .id
                 .ok_or_else(|| Error::NotFound("missing 'id' for relationships".into()))?;
-            read_document(&relationships(&registry, &id)?, Versioning::Stamp)?
+            read_document(
+                &relationships(&registry, &id)?,
+                Versioning::Stamp(ReadDocument::RegistryRelationships),
+            )?
         }
         Op::Obligation => {
             let reference = request
@@ -351,23 +369,32 @@ pub fn query_json(request_json: &str) -> Result<String, Error> {
                 .ok_or_else(|| Error::NotFound("missing 'id' for obligation".into()))?;
             read_document(
                 &query::obligation(&registry, &reference)?,
-                Versioning::Stamp,
+                Versioning::Stamp(ReadDocument::RegistryObligation),
             )?
         }
         // Spec 035. Not the spec 034 verdict envelope, which wraps the
         // adjudicating verbs; a read document instead (spec 074).
-        Op::Plan => read_document(&plan(&registry)?, Versioning::Stamp)?,
+        Op::Plan => read_document(
+            &plan(&registry)?,
+            Versioning::Stamp(ReadDocument::RegistryPlan),
+        )?,
         Op::Impacts => read_document(
             &impacts(
                 &registry,
                 request.target.as_deref(),
                 request.declared_by.as_deref(),
             )?,
-            Versioning::Stamp,
+            Versioning::Stamp(ReadDocument::RegistryImpacts),
         )?,
         Op::Moves => match request.path.as_deref() {
-            Some(p) => read_document(&lookup_move(&registry, p), Versioning::Stamp)?,
-            None => read_document(&flattened_moves(&registry), Versioning::Stamp)?,
+            Some(p) => read_document(
+                &lookup_move(&registry, p),
+                Versioning::Stamp(ReadDocument::RegistryMovesLookup),
+            )?,
+            None => read_document(
+                &flattened_moves(&registry),
+                Versioning::Stamp(ReadDocument::RegistryMoves),
+            )?,
         },
     };
     Ok(json)
@@ -398,7 +425,7 @@ pub fn interface_verify_json(request_json: &str) -> Result<String, Error> {
         .map_err(|e| Error::Usage(format!("invalid interface verify request: {e}")))?;
     let registry = load_registry(request.registry.as_bytes())?;
     let report = verify_interface_references(&registry, &request.exports, request.spec.as_deref())?;
-    read_document(&report, Versioning::Stamp)
+    read_document(&report, Versioning::Stamp(ReadDocument::InterfaceVerify))
 }
 
 /// Index the corpus under `repo_root`, returning `index.json`.
@@ -613,7 +640,7 @@ pub fn coverage_json(config_json: &str, repo_root: &str) -> Result<String, Error
     let config = config_from_json(config_json)?;
     read_document(
         &coverage(&config, std::path::Path::new(repo_root))?,
-        Versioning::Stamp,
+        Versioning::Stamp(ReadDocument::IndexCoverage),
     )
 }
 
@@ -642,7 +669,7 @@ pub fn coverage_inventory_json(request_json: &str) -> Result<String, Error> {
             std::path::Path::new(&request.repo_root),
             request.inventory.as_ref(),
         )?,
-        Versioning::Stamp,
+        Versioning::Stamp(ReadDocument::IndexCoverage),
     )
 }
 
@@ -717,7 +744,10 @@ pub fn render_json(config_json: &str, index_json: &str) -> Result<String, Error>
 pub fn orphans_json(index_json: &str) -> Result<String, Error> {
     let index = load_index(index_json.as_bytes())?;
     // Spec 074 §3.3: a read document, so the id array is wrapped under `items`.
-    read_document(&render::orphans(&index), Versioning::Stamp)
+    read_document(
+        &render::orphans(&index),
+        Versioning::Stamp(ReadDocument::OrphansFacade),
+    )
 }
 
 /// Compare what two specs claim (spec 244), as a read document.
@@ -739,7 +769,10 @@ pub fn overlap_json(request_json: &str) -> Result<String, Error> {
     let registry = load_registry(request.registry.as_bytes())?;
     let index = load_index(request.index.as_bytes())?;
     let [a, b] = &request.specs;
-    read_document(&overlap_with(&registry, &index, a, b)?, Versioning::Stamp)
+    read_document(
+        &overlap_with(&registry, &index, a, b)?,
+        Versioning::Stamp(ReadDocument::IndexOverlap),
+    )
 }
 
 /// Parse a `spec-spine.toml` and return the normalized [`Config`] as JSON.

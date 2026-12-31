@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use clap::Subcommand;
-use spec_spine_core::{Versioning, interface_verify, read_document};
+use spec_spine_core::{ReadDocument, Versioning, interface_verify, read_document};
 use spec_spine_types::{Error, InterfaceReport, Outcome, SectionOutcome};
 
 use crate::load_repo_config;
@@ -90,7 +90,10 @@ fn verify(repo: &Path, exports: &[String], spec: Option<&str>, json: bool) -> Re
     let cfg = load_repo_config(repo)?;
     let report = interface_verify(&cfg, repo, &dirs, spec)?;
     if json {
-        out!("{}", read_document(&report, Versioning::Stamp)?);
+        out!(
+            "{}",
+            read_document(&report, Versioning::Stamp(ReadDocument::InterfaceVerify))?
+        );
     } else {
         print_text(&report);
     }

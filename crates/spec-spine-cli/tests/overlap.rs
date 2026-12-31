@@ -111,6 +111,7 @@ fn a_symbol_meets_the_file_that_holds_it() {
     assert_eq!(
         doc,
         json!({
+            "documentVersion": spec_spine_core::ReadDocument::IndexOverlap.version(),
             "schemaVersion": spec_spine_types::READ_SCHEMA_VERSION,
             "specs": ["001-a", "002-b"],
             "overlaps": [{

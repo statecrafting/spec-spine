@@ -595,8 +595,11 @@ fn the_facade_answers_the_same_document_without_a_filesystem() {
 
     // The same report the library answers, byte for byte once stamped.
     let direct = verify(&out.registry, &exports_from(exp.path()));
-    let stamped =
-        spec_spine_core::read_document(&direct, spec_spine_core::Versioning::Stamp).unwrap();
+    let stamped = spec_spine_core::read_document(
+        &direct,
+        spec_spine_core::Versioning::Stamp(spec_spine_core::ReadDocument::InterfaceVerify),
+    )
+    .unwrap();
     assert_eq!(
         interface_verify_json(&request.to_string()).unwrap(),
         stamped

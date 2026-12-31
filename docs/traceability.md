@@ -108,7 +108,8 @@ exits `0` whatever the states are, and `1` when a spec has changed since
 `compile`, because the declarations themselves come from the registry; filters intersect; an unqualified
 `--obligation` or an unknown `--state` exits `3`, and an unknown spec exits
 `1`. The JSON form is a read document (stamped on the read axis) that also carries
-`traceabilityVersion` (`1.0.0`), the document's own axis. A reader accepts any
+`traceabilityVersion` (`1.0.0`), the document's own axis, with the same value in
+`documentVersion` (spec 254). A reader accepts any
 `1.x` and refuses another major, and it never downcasts an unknown state. A
 new relation kind, target kind, or state is a new major, so a `1.x` reader never
 meets one.

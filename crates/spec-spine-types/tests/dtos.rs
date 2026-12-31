@@ -112,7 +112,7 @@ fn schema_versions_are_pinned() {
 #[test]
 fn spec219_fulfilled_token_and_both_version_moves_are_pinned() {
     assert_eq!(DELTA_SCHEMA_VERSION, "0.3.0");
-    assert_eq!(spec_spine_types::READ_SCHEMA_VERSION, "0.14.0");
+    assert_eq!(spec_spine_types::READ_SCHEMA_VERSION, "0.15.0");
     assert_eq!(
         serde_json::to_value(DeltaClass::Fulfilled).unwrap(),
         serde_json::json!("fulfilled")

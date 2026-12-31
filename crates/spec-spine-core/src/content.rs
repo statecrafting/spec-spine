@@ -13,8 +13,8 @@ use spec_spine_types::{
 use crate::index::Freshness;
 use crate::snapshot::{PieceKind, PieceSet};
 use crate::{
-    Versioning, canonical_json, check_registry_freshness, guard_committed_index, hash,
-    load_committed_index, load_committed_registry, read_document,
+    ReadDocument, Versioning, canonical_json, check_registry_freshness, guard_committed_index,
+    hash, load_committed_index, load_committed_registry, read_document,
 };
 
 #[derive(Clone)]
@@ -231,7 +231,7 @@ pub fn selected_content_json(
     let snapshot: ContentSnapshot = serde_json::from_str(snapshot_json)
         .map_err(|e| Error::Usage(format!("invalid content snapshot: {e}")))?;
     let response = selected_content(&cfg, Path::new(repo_root), &request, &snapshot)?;
-    read_document(&response, Versioning::Stamp)
+    read_document(&response, Versioning::Stamp(ReadDocument::ContentSelect))
 }
 
 /// One selector resolved against a repository export: the seam the context

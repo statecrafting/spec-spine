@@ -4,13 +4,14 @@
   "title": "spec-spine obligation traceability report",
   "description": "The read document `registry traceability --json` and `traceability_json` emit (spec 169): every declared relation from an obligation to a typed target, and the state its target resolves to. A read document on the read axis (READ_SCHEMA_VERSION) that also carries its own traceabilityVersion axis. A state is a structural binding, never evidence that anything ran or passed. Additional members are admitted, since a new optional member is a MINOR of traceabilityVersion (spec 169 D-7); the relation, target kind and state enums and the summary keys are closed, since adding to them is a MAJOR.",
   "type": "object",
-  "required": ["schemaVersion", "traceabilityVersion", "relations", "summary"],
+  "required": ["documentVersion", "schemaVersion", "traceabilityVersion", "relations", "summary"],
   "$defs": {
     "state": {
       "enum": ["resolved", "unresolved", "ambiguous", "unsupported", "unknown", "withdrawn"]
     }
   },
   "properties": {
+    "documentVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "schemaVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "traceabilityVersion": { "type": "string", "pattern": "^1\\.[0-9]+\\.[0-9]+$" },
     "relations": {
