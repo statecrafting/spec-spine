@@ -1,0 +1,54 @@
+{
+  "record": {
+    "created": "2026-12-30",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "046-depends-on-ordinal-monotonicity"
+    ],
+    "extends": [
+      {
+        "nature": "additive",
+        "spec": "061-shipped-is-not-the-same-as-working",
+        "unit": {
+          "kind": "file",
+          "path": "spec-spine.toml"
+        }
+      }
+    ],
+    "id": "256-a-dependency-names-an-earlier-spec-here",
+    "implementation": "complete",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "risk": "low",
+    "sectionDigests": {
+      "1-purpose": "0dacc6f1e29d3d0bb91ceb7d537cc3d53c0870e03e9e5b42cad221860f0d85dc",
+      "2-territory": "36eae258a6aa4f963dddb6338caf19b30dcebb113908e53a7ebbaa9d4efb2300",
+      "256-a-dependency-names-an-earlier-spec-here": "76c01c3eaa258c13143b947aecc7fee4d8f4cf41ff44820e7c99984351d73b94",
+      "3-1-the-setting": "0abeca36991195146b519f87d96761e2715f50316bc03bd59d9c3c8780e4f5e8",
+      "3-2-what-an-author-does-instead": "b67f6629535e2629305055c069ddf9188cb325e130d2eb92b7c8a532db618d4c",
+      "3-3-what-does-not-change": "1a62e14d7fc69fed45c551e22dc36dd5eaf2df5948e51a4d228d41b31fd134e2",
+      "3-behavior": "38faf516c7af5156829d7731a403621bf787f26aabb2b59fc409ef1b4b5e2a38",
+      "4-out-of-scope": "077158958afde13775437430214fe5c6e16ec174a68194a70246242a90b4a6e9",
+      "5-resolved-decisions": "e4eb1f3f56c525351eb789476f78d9ad0bf3ccde38780150d43a93788f943fa4",
+      "verification": "de5a4444b9d245f9206015bffecafc027f8f19962f0f124670a21228661cc8ab"
+    },
+    "sectionHeadings": [
+      "256: A dependency names an earlier spec here",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The setting",
+      "3.2 What an author does instead",
+      "3.3 What does not change",
+      "4. Out of scope",
+      "5. Resolved decisions",
+      "Verification"
+    ],
+    "specPath": "specs/256-a-dependency-names-an-earlier-spec-here/spec.md",
+    "status": "draft",
+    "summary": "This repository's acceptance already refuses a `depends_on` that names a later spec, but only in the merge queue, where the refusal stops other changes. This turns on the existing lint setting, so the pull request that writes the edge is refused itself. It changes this repository's configuration and nothing for an adopter.\n",
+    "title": "A dependency names an earlier spec here"
+  },
+  "shardHash": "8e9162a76e0f7dabc82d53a77fa3665f422f2bc5581f183d707e986b1c533ef2",
+  "specVersion": "1.11.0"
+}

@@ -228,6 +228,12 @@ extra_known_keys = []
 # this list covers, so the exception is explicit rather than invisible.
 unwitnessed_allowed = ["crates/**/*.rs"]
 
+# Spec 256: a `depends_on` that names a later spec is refused by `L-007` in the
+# pull request that writes it. Spec 046's acceptance holds this corpus to the
+# same rule, but only in the merge queue. Declare a relation to a later spec
+# with `extends` or `references`.
+require_ordinal_monotonic_depends_on = true
+
 # Spec 105: the ownership ratchet's universe is otherwise inferred, as a source
 # extension inside a discovered package, which leaves every governance file at
 # the root, every script and hook in no package, and every non-code extension
