@@ -8,8 +8,8 @@
 #     SPEC_SPINE_VERSION="$V" sh spec-spine-install.sh
 #
 # Detects your platform/arch, downloads the matching release archive and its
-# .sha256 sidecar from GitHub Releases, verifies the checksum, and drops the
-# `spec-spine` binary on your PATH.
+# .sha256 sidecar from GitHub Releases, verifies the checksum, checks that the
+# binary is the version asked for, and drops `spec-spine` on your PATH.
 #
 # Environment overrides:
 #   SPEC_SPINE_VERSION            release tag to install (default: latest), e.g. v0.1.0
@@ -132,6 +132,12 @@ fi
 tar -C "$tmp" -xzf "${tmp}/${archive}" || die "extract failed"
 [ -f "${tmp}/${BIN}" ] || die "archive did not contain ${BIN}"
 chmod +x "${tmp}/${BIN}"
+
+# --- check the version (spec 257) --------------------------------------------
+reported="$("${tmp}/${BIN}" --version 2>/dev/null)" || reported=""
+[ "$reported" = "${BIN} ${tag#v}" ] \
+  || die "the binary in ${archive} reports '${reported:-no version}', not '${BIN} ${tag#v}'; nothing was installed"
+say "version checked: ${reported}"
 
 # --- choose an install dir ---------------------------------------------------
 bindir="${SPEC_SPINE_BIN_DIR:-}"

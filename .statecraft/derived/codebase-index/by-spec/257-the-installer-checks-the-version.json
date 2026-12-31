@@ -1,0 +1,50 @@
+{
+  "mapping": {
+    "dependsOn": [
+      "006-distribution",
+      "149-the-installer-is-tested"
+    ],
+    "implementingPaths": [
+      {
+        "path": "crates/spec-spine-cli/tests/installer_version.rs",
+        "source": "multiple"
+      },
+      {
+        "path": "install.sh",
+        "source": "spec-edge"
+      }
+    ],
+    "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-cli/tests/installer_version.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/installer_version.rs"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "install.sh"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "install.sh"
+        }
+      }
+    ],
+    "specId": "257-the-installer-checks-the-version",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "e18f90aa5a3ccd622fbac919e90d1558f0412500151b862d2022ded52c72be7f"
+}
