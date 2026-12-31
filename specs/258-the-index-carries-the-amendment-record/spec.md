@@ -1,7 +1,7 @@
 ---
 id: "258-the-index-carries-the-amendment-record"
 title: "The index carries the amendment record"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-31"
 implementation: complete
@@ -77,6 +77,13 @@ what authors were told.
 **D-2 (2026-12-31): this lets some changes through that were refused.** They are the ones
 005 section 3.3 names. No change that passed before is refused now, because the owners of
 a document only grow and only when it has one.
+
+**2026-12-31: ratification.** Pull request #676 flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on that pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 
