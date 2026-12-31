@@ -215,6 +215,7 @@ fn stamping_a_document_that_already_names_schema_version_is_refused() {
             .contains("already carries `schemaVersion`; stamping"),
         "the message reads as one sentence: {err}"
     );
+    assert!(err.to_string().contains("(spec 074 §3.2)"), "{err}");
 }
 
 #[test]
@@ -226,5 +227,10 @@ fn stamping_a_document_that_already_names_its_own_version_is_refused() {
     )
     .unwrap_err();
     assert!(matches!(err, Error::Schema(_)), "{err:?}");
-    assert!(err.to_string().contains("documentVersion"), "{err}");
+    assert!(
+        err.to_string()
+            .contains("already carries `documentVersion`; stamping"),
+        "{err}"
+    );
+    assert!(err.to_string().contains("(spec 254 §3.1)"), "{err}");
 }

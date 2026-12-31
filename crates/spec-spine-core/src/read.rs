@@ -151,13 +151,13 @@ pub fn read_document<T: Serialize + ?Sized>(value: &T, mode: Versioning) -> Resu
             // put there. The caller must say `Preexisting` instead, and saying
             // the wrong thing is an internal error rather than a corrupted
             // document.
-            for (member, version) in [
-                (READ_VERSION_MEMBER, READ_SCHEMA_VERSION),
-                (DOCUMENT_VERSION_MEMBER, document.version()),
+            for (member, version, rule) in [
+                (READ_VERSION_MEMBER, READ_SCHEMA_VERSION, "spec 074 §3.2"),
+                (DOCUMENT_VERSION_MEMBER, document.version(), "spec 254 §3.1"),
             ] {
                 if object.contains_key(member) {
                     return Err(Error::Schema(format!(
-                        "internal: a read document to be stamped already carries `{member}`; stamping would overwrite it (spec 074 §3.2)"
+                        "internal: a read document to be stamped already carries `{member}`; stamping would overwrite it ({rule})"
                     )));
                 }
                 object.insert(member.to_string(), Value::String(version.to_string()));
