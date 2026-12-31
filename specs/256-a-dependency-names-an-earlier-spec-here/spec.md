@@ -4,7 +4,7 @@ title: "A dependency names an earlier spec here"
 status: draft
 kind: "tooling"
 created: "2026-12-30"
-implementation: pending
+implementation: complete
 owner: "The spec-spine Authors"
 risk: low
 summary: >

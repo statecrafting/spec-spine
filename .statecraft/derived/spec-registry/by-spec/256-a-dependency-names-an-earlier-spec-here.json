@@ -16,7 +16,7 @@
       }
     ],
     "id": "256-a-dependency-names-an-earlier-spec-here",
-    "implementation": "pending",
+    "implementation": "complete",
     "kind": "tooling",
     "owner": "The spec-spine Authors",
     "risk": "low",
@@ -49,6 +49,6 @@
     "summary": "This repository's acceptance already refuses a `depends_on` that names a later spec, but only in the merge queue, where the refusal stops other changes. This turns on the existing lint setting, so the pull request that writes the edge is refused itself. It changes this repository's configuration and nothing for an adopter.\n",
     "title": "A dependency names an earlier spec here"
   },
-  "shardHash": "c02de36088e53e6b4c009274c67bddffeb47060435a4d535de40516a4aa795c2",
+  "shardHash": "8e9162a76e0f7dabc82d53a77fa3665f422f2bc5581f183d707e986b1c533ef2",
   "specVersion": "1.11.0"
 }
