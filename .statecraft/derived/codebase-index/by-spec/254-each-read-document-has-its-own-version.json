@@ -1,0 +1,37 @@
+{
+  "mapping": {
+    "amends": [
+      "074-a-governed-read-names-its-version"
+    ],
+    "dependsOn": [
+      "074-a-governed-read-names-its-version",
+      "158-the-affected-selection-is-a-governed-read",
+      "169-declared-obligation-traceability"
+    ],
+    "implementingPaths": [],
+    "resolvedUnits": [
+      {
+        "locations": [],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/document_versions.rs"
+        }
+      },
+      {
+        "locations": [],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/fixtures/read-shapes.json"
+        }
+      }
+    ],
+    "specId": "254-each-read-document-has-its-own-version",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "65e60a5b7578ff348b48075f2ae4862b6548c6e83751731acf3a45371863ee52"
+}
