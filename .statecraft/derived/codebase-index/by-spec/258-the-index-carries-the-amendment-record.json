@@ -44,8 +44,8 @@
       }
     ],
     "specId": "258-the-index-carries-the-amendment-record",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "c7493e37db659090ba3678932d33b67ca612921fd40523bf2a1f3519d50c345a"
+  "shardHash": "240ba79a4c99966681a41f15b790e9562e09b2e1b1bcc00f8afa7b7102f8f0f5"
 }

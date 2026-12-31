@@ -31,13 +31,13 @@
     "sectionDigests": {
       "1-purpose": "63de2aff5c747ec34dc17a581a925cb105f1369c0072cfc4b032b5dad9b073d7",
       "2-territory": "53883d1890d05d1f5705237e0f81881f7c3d85f17c9c6d8a918a6df76011450a",
-      "258-the-index-carries-the-amendment-record": "0501bbc403ee450428216d7dd0e1b382815bc40568ff12da4c7eb4a09771b9d7",
+      "258-the-index-carries-the-amendment-record": "caffc67abb46e2beb6e814fe7e4629bc2add0c1f0dc16af3244259b0b1668c04",
       "3-1-the-value": "bb6f6f6a2549f3413dc4bc8f6671f6589ce7550b1a456123343aa0ec0d320668",
       "3-2-what-reads-it": "a675af8bbd0f22a081f97f48a17a3b7ae8ad4d4a47fd2c4b649baf4bda00d9c9",
       "3-3-what-does-not-change": "dd5ef423490cdaa5a0b7b330e3bf72a18ae1ff255d7b006ad5cea98cc38d4729",
       "3-behavior": "b2a99296988fe330bcece06d812d9e8e5e7fca71c0cc2ceae4f7df7e2ec8af6f",
       "4-out-of-scope": "9e2e9c3fcac1b3bc3458ae588f34a2da49ddc5a3e36bb28e37ee053a928d9362",
-      "5-resolved-decisions": "99469e3430d2099cb8f89b4e14a32fce8907294d7167ed9b03454b7977697b94",
+      "5-resolved-decisions": "9199a52374ffd1c637f541b0c08ec511e21e38cf63df4072e2a64e653c7ac62a",
       "verification": "87950f444249b98b38963af511d60d02e8d57e55faa864ed2c87fdeb2d279b6f"
     },
     "sectionHeadings": [
@@ -53,10 +53,10 @@
       "Verification"
     ],
     "specPath": "specs/258-the-index-carries-the-amendment-record/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "A spec can name, in `amendment_record`, the spec that records its amendments. Spec 005 makes that spec an owner of the amended document, and the index never carried the value, so no verb that reads the index saw that owner. The index now carries it.\n",
     "title": "The index carries the amendment record"
   },
-  "shardHash": "c7493e37db659090ba3678932d33b67ca612921fd40523bf2a1f3519d50c345a",
+  "shardHash": "240ba79a4c99966681a41f15b790e9562e09b2e1b1bcc00f8afa7b7102f8f0f5",
   "specVersion": "1.11.0"
 }
