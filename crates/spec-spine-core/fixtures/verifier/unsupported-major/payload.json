@@ -1,10 +1,10 @@
 {
   "inputsManifestHash": "60d0ea9b6afcedcb19b4b974e4fc4130424b79aed363f65468346c9a6447570f",
-  "registryHash": "114beeefd4911bde553bfa002a58a028daf1f28d061fb1429576fb5d0a04135b",
+  "registryHash": "58581bf15325af2c8f5381a0f1707d2cea765d5641dbaf9a6faeb3bc9f4fb961",
   "schemaVersion": "9.0.0",
   "tool": {
     "name": "spec-spine",
-    "version": "0.35.0"
+    "version": "0.36.0"
   },
   "verdicts": {
     "compile": {
