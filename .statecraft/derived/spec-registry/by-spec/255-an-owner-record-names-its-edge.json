@@ -9,25 +9,146 @@
     "establishes": [
       {
         "kind": "file",
-        "path": "crates/spec-spine-cli/tests/owner_edge.rs",
-        "planned": true
+        "path": "crates/spec-spine-cli/tests/owner_edge.rs"
+      }
+    ],
+    "extends": [
+      {
+        "nature": "additive",
+        "spec": "004-codebase-index",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/index.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "005-coupling-gate",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/couple.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/read.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/src/version.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "254-each-read-document-has-its-own-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/document_versions.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "254-each-read-document-has-its-own-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/fixtures/read-documents/"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "057-the-docs-name-what-adopters-derived",
+        "unit": {
+          "kind": "file",
+          "path": "docs/schema-versioning.md"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "155-selected-content-accessor",
+        "unit": {
+          "kind": "file",
+          "path": "docs/cli-reference.md"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/read.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/tests/dtos.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "108-a-work-scope-is-declared",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/scope.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "108-a-work-scope-is-declared",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/scope.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "155-selected-content-accessor",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/content.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "155-selected-content-accessor",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/content.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "169-declared-obligation-traceability",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/fixtures/traceability/"
+        }
       }
     ],
     "id": "255-an-owner-record-names-its-edge",
-    "implementation": "pending",
+    "implementation": "complete",
     "kind": "tooling",
     "owner": "The spec-spine Authors",
     "risk": "low",
     "sectionDigests": {
       "1-purpose": "d3f6b44bcc477edb3fe4b2031839fb7e8feef843b630197842d236ff0ee9eb1e",
-      "2-territory": "c6a68400f62bb6cb5e8e186a6fca03b421edc47bfc77e09d319839e796057895",
-      "255-an-owner-record-names-its-edge": "8f6409fb491ac466e10d550a9fc8025f4fbe50b5f0bba58a3a8e5f52b551d945",
+      "2-territory": "4d7a914a365d6ddc7ba245f0fb03fba3c0b0b45467bbca646a781ec316c47b2c",
+      "255-an-owner-record-names-its-edge": "d12d5da628453eff67d15b1e54efe77b151583a4202f2885f55d00d4e38b4a0b",
       "3-1-the-member": "aa3eae93b03258583129cf9662a75f4c5806ec5f513db6492af713ca0179b88a",
-      "3-2-what-does-not-change": "40f66da3275a994e3171536a8902089d6080e2835589de1343de2e94f6844195",
+      "3-2-what-does-not-change": "e99379074915fcb27fc0a13aaa94399d17aca08c0d564e0c629a69d99e5f54ff",
       "3-3-the-version": "d5542c73cef9e9f4627b2f82a8609100ceeaf7a09b82fdcf92a61ff1816d3dca",
-      "3-behavior": "ee6776470801ef59b259f0002f063eeff56cc4ebc48236b8df9790002df66892",
+      "3-behavior": "a747e0cdc2b02a5b1b6224b32d3f5f50f5a2f421feccf631bfb15292e6d74fd1",
       "4-out-of-scope": "b5ebf8d89f63870e168e54aa16416ba5fafa5a29f7cb91aaa827bf542970440c",
-      "5-resolved-decisions": "d3eb47384647c79fcfe6c50812585a8632ca73bc3a484636d2ebc2ebcd44ca67",
+      "5-resolved-decisions": "780a8143e217be07abf456a82376be6b7b373b6772cf0a55fdc833996d1c9812",
       "verification": "6bba7bca419d08795d05f02e0fd57216440aa58df1d3b70cc858c31422bdd154"
     },
     "sectionHeadings": [
@@ -47,6 +168,6 @@
     "summary": "`index owner --json` says which edge makes a spec an owner only inside `claim`, a sentence for people. A gate that must tell `extends` from `establishes` reads the end of that sentence. Each record now carries `edge`, the edge's own name, and leaves it out when there is no name to give.\n",
     "title": "An owner record names its edge"
   },
-  "shardHash": "ca34be53ba6dbf620f875dadd54975e7420dcabca2c429d8a4c590b92ca43909",
+  "shardHash": "09312a85b8fcf16d7ecf9fba28ea902035c323c31f6de509ffeac5bc17122c21",
   "specVersion": "1.11.0"
 }

@@ -4,7 +4,7 @@ title: "An owner record names its edge"
 status: draft
 kind: "tooling"
 created: "2026-12-30"
-implementation: pending
+implementation: complete
 owner: "The spec-spine Authors"
 risk: low
 summary: >
@@ -16,7 +16,28 @@ depends_on:
   - "048-the-ledger-answers-what-consumers-rebuild"
   - "254-each-read-document-has-its-own-version"
 establishes:
-  - { kind: file, path: "crates/spec-spine-cli/tests/owner_edge.rs", planned: true }
+  - { kind: file, path: "crates/spec-spine-cli/tests/owner_edge.rs" }
+extends:
+  # 3.1: the member, and 3.2: the reason of an inherited owner.
+  - { spec: "004-codebase-index", unit: "crates/spec-spine-core/src/index.rs", nature: additive }
+  # The gate's own successor walk, shared inside the crate.
+  - { spec: "005-coupling-gate", unit: "crates/spec-spine-core/src/couple.rs", nature: additive }
+  # 3.3: the document's version, the shared one, and the recorded shape.
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-core/src/read.rs", nature: additive }
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-types/src/version.rs", nature: additive }
+  - { spec: "254-each-read-document-has-its-own-version", unit: "crates/spec-spine-core/tests/document_versions.rs", nature: additive }
+  - { spec: "254-each-read-document-has-its-own-version", unit: "crates/spec-spine-core/tests/fixtures/read-documents/", nature: additive }
+  # The version's history, and the command reference.
+  - { spec: "057-the-docs-name-what-adopters-derived", unit: "docs/schema-versioning.md", nature: additive }
+  - { spec: "155-selected-content-accessor", unit: "docs/cli-reference.md", nature: additive }
+  # The pins of the shared version.
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-core/tests/read.rs", nature: additive }
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-types/tests/dtos.rs", nature: additive }
+  - { spec: "108-a-work-scope-is-declared", unit: "crates/spec-spine-core/tests/scope.rs", nature: additive }
+  - { spec: "108-a-work-scope-is-declared", unit: "crates/spec-spine-cli/tests/scope.rs", nature: additive }
+  - { spec: "155-selected-content-accessor", unit: "crates/spec-spine-core/tests/content.rs", nature: additive }
+  - { spec: "155-selected-content-accessor", unit: "crates/spec-spine-cli/tests/content.rs", nature: additive }
+  - { spec: "169-declared-obligation-traceability", unit: "crates/spec-spine-core/tests/fixtures/traceability/", nature: additive }
 ---
 
 # 255: An owner record names its edge
@@ -43,8 +64,9 @@ what it admits. Its owner decided on 2026-12-13 to ask for a typed member
 
 - **`crates/spec-spine-cli/tests/owner_edge.rs`** (new): the tests.
 
-The build also changes the owner query in the core index module, the recorded shape and
-version of spec 254, and the documentation. Those edges come with the build.
+The change also touches the owner query in the core index module, the recorded shape and
+version of spec 254, the pins of the shared version, and the documentation. Each is an
+`extends` edge above.
 
 ## 3. Behavior
 
@@ -72,7 +94,7 @@ Each record of `index owner --json` gains `edge`:
 ### 3.2 What does not change
 
 `claim`, `kind`, `specId`, the set of owners, their order and the text form stay as they
-are. No verdict of `couple` or `index coverage` reads `edge`.
+are, except for the one `claim` that D-4 corrects. No verdict of `couple` or `index coverage` reads `edge`.
 
 ### 3.3 The version
 
@@ -100,6 +122,12 @@ front matter. Both claim the file outright and add to no other spec, which is wh
 
 **D-3 (2026-12-30): absent, not a word for "unknown".** An owner with no relation to name
 has no edge, and a word for that would look like one.
+
+**D-4 (2026-12-30, build): an inherited owner gives the relation that made it one.** An
+owner by amendment that also supersedes some other spec was reported as `supersedes` that
+spec, though the superseded one claims nothing on the path. Copying that into `edge` would
+give a consumer a false word. A successor is now one that takes over a claim on the path;
+otherwise the amendment is named. `claim` says the same, so the two cannot disagree.
 
 ## Verification
 

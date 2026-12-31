@@ -529,6 +529,7 @@ fn values(document: ReadDocument) -> Vec<Value> {
                 spec_id: s(),
                 kind: OwnerKind::Unit,
                 claim: s(),
+                edge: os(),
             }],
         }),
         ReadDocument::IndexOverlap => one(TerritoryOverlap {

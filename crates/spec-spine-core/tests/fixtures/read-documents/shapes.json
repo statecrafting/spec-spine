@@ -149,12 +149,13 @@
     }
   },
   "index owner": {
-    "documentVersion": "1.0.0",
+    "documentVersion": "1.1.0",
     "members": {
       "documentVersion": "string",
       "owners": "array",
       "owners[]": "object",
       "owners[].claim": "string",
+      "owners[].edge": "string",
       "owners[].kind": "string",
       "owners[].specId": "string",
       "path": "string",

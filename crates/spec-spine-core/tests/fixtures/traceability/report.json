@@ -267,7 +267,7 @@
       "withdrawn": false
     }
   ],
-  "schemaVersion": "0.15.0",
+  "schemaVersion": "0.16.0",
   "summary": {
     "ambiguous": 1,
     "resolved": 6,
