@@ -17,7 +17,7 @@
 | authority snapshot (`attestation/snapshot.json`, spec 070) | `schemaVersion` | `0.1.0` | library |
 | verdict envelope (any `--json` verdict verb, and every `--json` read's failure) | `schemaVersion` | `1.2.0` | library |
 | change-classification report (`delta --json`, spec 071) | `schemaVersion` | `0.3.0` | library |
-| read documents (`--json` on the read verbs, and the facades behind them; spec 074) | `schemaVersion` | `0.15.0` | library |
+| read documents (`--json` on the read verbs, and the facades behind them; spec 074) | `schemaVersion` | `0.16.0` | library |
 | traceability report (`registry traceability --json`, `traceability_json`; spec 169) | `traceabilityVersion` | `1.0.0` | library (beside the read stamp) |
 | capabilities document (`capabilities --json`, spec 170) | `schemaVersion` | `0.2.0` | library |
 | capability catalog (the document's `catalog`, `capability_catalog_json()`, spec 162) | `schemaVersion` | `1.1.0` | library |
@@ -458,6 +458,11 @@ and `notCompared`. Existing read documents are unchanged.
 its own version. This version keeps its rule: it moves when any read document
 does.
 
+**`0.16.0` (spec 255), additive.** A record of `index owner` gains `edge`, the
+front matter's name for the edge behind the claim, and that document moves to
+`1.1.0`. It is absent when there is no relation to name. No other document
+moves.
+
 ## Each read document's own version: spec 254
 
 A read document on the shared axis carries two versions at the top level:
@@ -487,7 +492,7 @@ envelope and has no `documentVersion`.
 | `registry moves <path>` | `1.0.0` |
 | `registry moves` | `1.0.0` |
 | `registry traceability` | `1.0.0` |
-| `index owner` | `1.0.0` |
+| `index owner` | `1.1.0` |
 | `index overlap` | `1.0.0` |
 | `index coverage` | `1.0.0` |
 | `index diagnostics` | `1.0.0` |

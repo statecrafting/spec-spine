@@ -72,7 +72,7 @@ read_documents! {
     RegistryMovesLookup => "registry moves <path>", "1.0.0";
     RegistryMoves => "registry moves", "1.0.0";
     RegistryTraceability => "registry traceability", TRACEABILITY_SCHEMA_VERSION;
-    IndexOwner => "index owner", "1.0.0";
+    IndexOwner => "index owner", "1.1.0";
     IndexOverlap => "index overlap", "1.0.0";
     IndexCoverage => "index coverage", "1.0.0";
     IndexDiagnostics => "index diagnostics", "1.0.0";

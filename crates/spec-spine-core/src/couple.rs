@@ -877,7 +877,7 @@ pub fn build_superseders(registry: &Registry) -> BTreeMap<String, BTreeSet<Strin
 }
 
 /// Transitive closure of superseders of `id` (handles supersedes chains).
-fn transitive_superseders(
+pub(crate) fn transitive_superseders(
     id: &str,
     superseders: &BTreeMap<String, BTreeSet<String>>,
 ) -> BTreeSet<String> {

@@ -2239,6 +2239,12 @@ pub struct OwnerLink {
     /// The claim itself: the unit's location, the package directory, the file,
     /// or, for `Inherited`, the relation that conferred the authority.
     pub claim: String,
+    /// The front matter's name for the edge behind the claim (spec 255 §3.1).
+    /// A floor and a header claim the file outright, so theirs is
+    /// `establishes`. Absent when there is no relation to name, which is not
+    /// any particular edge.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub edge: Option<String>,
 }
 
 /// Who owns one path (spec 048 §3.1).
@@ -2282,6 +2288,7 @@ pub fn owner_with(
     let ids = crate::couple::owners_for_path(specs_dir, path, &[], index, &superseders);
 
     let mut owners: Vec<OwnerLink> = Vec::new();
+    let mut inherited: Vec<&String> = Vec::new();
     for id in &ids {
         let before = owners.len();
         for m in index
@@ -2296,6 +2303,7 @@ pub fn owner_with(
                         spec_id: id.clone(),
                         kind: OwnerKind::Unit,
                         claim: format!("{} ({})", loc.file, source_field_name(ru.source_field)),
+                        edge: Some(source_field_name(ru.source_field).to_string()),
                     });
                 }
             }
@@ -2311,6 +2319,7 @@ pub fn owner_with(
                         spec_id: id.clone(),
                         kind: OwnerKind::Header,
                         claim: format!("{path} (// Spec: header)"),
+                        edge: Some("establishes".to_string()),
                     });
                 }
             }
@@ -2325,18 +2334,36 @@ pub fn owner_with(
                 spec_id: id.clone(),
                 kind: OwnerKind::Floor,
                 claim: format!("{} (package manifest)", p.path),
+                edge: Some("establishes".to_string()),
             });
         }
         if owners.len() == before {
-            // In the gate's set with no direct claim: supersession transfer, or
-            // the amends widening on a `spec.md` path. Both are rules the gate
-            // applies and this verb reports rather than hides.
-            owners.push(OwnerLink {
-                spec_id: id.clone(),
-                kind: OwnerKind::Inherited,
-                claim: inherited_reason(specs_dir, path, id, index, &superseders),
-            });
+            inherited.push(id);
         }
+    }
+    // In the gate's set with no direct claim: supersession transfer, or the
+    // amends widening on a `spec.md` path. Both are rules the gate applies and
+    // this verb reports rather than hides. The successors are those of the
+    // specs that do have a claim, since only a claim is transferred.
+    let successors: BTreeSet<String> = owners
+        .iter()
+        .flat_map(|o| crate::couple::transitive_superseders(&o.spec_id, &superseders))
+        .collect();
+    for id in inherited {
+        let (claim, edge) = inherited_reason(
+            specs_dir,
+            path,
+            id,
+            index,
+            &superseders,
+            successors.contains(id),
+        );
+        owners.push(OwnerLink {
+            spec_id: id.clone(),
+            kind: OwnerKind::Inherited,
+            claim,
+            edge: edge.map(str::to_string),
+        });
     }
     owners.sort_by(|a, b| (&a.spec_id, a.kind, &a.claim).cmp(&(&b.spec_id, b.kind, &b.claim)));
     owners.dedup();
@@ -2346,34 +2373,42 @@ pub fn owner_with(
     }
 }
 
-/// Why a spec holds authority it never claimed directly.
+/// Why a spec holds authority it never claimed directly, and the edge that
+/// says so. `is_successor` is whether a claim on this path was transferred to
+/// it: a spec can supersede one that has nothing to do with the path.
 fn inherited_reason(
     specs_dir: &str,
     path: &str,
     id: &str,
     index: &CodebaseIndex,
     superseders: &std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
-) -> String {
-    let predecessors: Vec<&str> = superseders
-        .iter()
-        .filter(|(_, succs)| succs.contains(id))
-        .map(|(pred, _)| pred.as_str())
-        .collect();
-    if !predecessors.is_empty() {
-        return format!("supersedes {}", predecessors.join(", "));
+    is_successor: bool,
+) -> (String, Option<&'static str>) {
+    if is_successor {
+        let predecessors: Vec<&str> = superseders
+            .iter()
+            .filter(|(_, succs)| succs.contains(id))
+            .map(|(pred, _)| pred.as_str())
+            .collect();
+        let claim = format!("supersedes {}", predecessors.join(", "));
+        return (claim, Some("supersedes"));
     }
     if let Some(amended) = crate::couple::spec_id_for_spec_md_path(specs_dir, path) {
-        if index
-            .traceability
-            .mappings
+        let mappings = &index.traceability.mappings;
+        if mappings
             .iter()
             .any(|m| m.spec_id == id && m.amends.iter().any(|a| a == amended))
         {
-            return format!("amends {amended}");
+            return (format!("amends {amended}"), Some("amends"));
         }
-        return format!("amendment record of {amended}");
+        if mappings
+            .iter()
+            .any(|m| m.spec_id == amended && m.amendment_record.as_deref() == Some(id))
+        {
+            return (format!("amendment record of {amended}"), Some("amends"));
+        }
     }
-    "inherited".to_string()
+    ("inherited".to_string(), None)
 }
 
 /// Exact match, or a directory-prefix match for a subtree claim: the same
