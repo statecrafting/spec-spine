@@ -1,7 +1,7 @@
 ---
 id: "257-the-installer-checks-the-version"
 title: "The installer checks the version it installs"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-30"
 summary: >
@@ -75,6 +75,13 @@ would replace both blocks for no gain.
 **D-3 (2026-12-30): every published release passes.** Release binaries answer with their
 own tag's version; `v0.1.0`, `v0.5.0`, `v0.20.0` and `v0.35.0` were installed and asked. No
 release has a pre-release tag.
+
+**2026-12-31: ratification.** Pull request #669 flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on that pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 

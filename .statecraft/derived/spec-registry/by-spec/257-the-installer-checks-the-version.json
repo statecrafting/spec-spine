@@ -30,12 +30,12 @@
     "sectionDigests": {
       "1-purpose": "7f38b274dd7fe2c33b6883f6c320552d6ce09f9fca7dd993d9529ba1413af341",
       "2-territory": "cbf1fe097c2c819adf1c266565a22885c05e41bbe800f8ce640c3395cc40df9c",
-      "257-the-installer-checks-the-version-it-installs": "34a22ee4f63014ffed009f7738ef6485115e833690171a91013c0260b916310d",
+      "257-the-installer-checks-the-version-it-installs": "289e731bdd604e35c89b1c2319315f4362ccfb98910670e53f36aaabc7ee5b92",
       "3-1-the-check": "6cad4e675905cd2aa1b48e772747153aafc8db025d83cea406928041487be48b",
       "3-2-a-binary-that-does-not-run": "48930683297b7363d4efe8b50f3352a3120be19215b8f2a05a827f5494fe5bcd",
       "3-behavior": "7546b79ca7d59ce7899fb94b41a6f595ca0b253f4d548bb7595a7e24e305c031",
       "4-out-of-scope": "9c852067b450697d9ccf15faf55a783cddfdb0a0f566205d23265cf41ec47d47",
-      "5-resolved-decisions": "d1ab7937869ad3e1845670d25ca05ab5f7643e3cb0b4574bacb60d98601787d9",
+      "5-resolved-decisions": "fa4a2b4ada38174b7d081c6807d3c60f135a9af8b956d3df3bc98bef08234f62",
       "verification": "42cde8c7aa19fdd6c4572253ec7a8e2e1394c1385cd9579bc457581885731acb"
     },
     "sectionHeadings": [
@@ -50,10 +50,10 @@
       "Verification"
     ],
     "specPath": "specs/257-the-installer-checks-the-version/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "`install.sh` checks an archive's checksum and, when it can, its provenance. It does not check that the binary inside is the version that was asked for. This spec makes it ask the binary for its version before installing it, and refuse any other answer.\n",
     "title": "The installer checks the version it installs"
   },
-  "shardHash": "e18f90aa5a3ccd622fbac919e90d1558f0412500151b862d2022ded52c72be7f",
+  "shardHash": "1dbda2a6d31985c0e93d9066b756096d6ce7448e9fd929026fcfcd21cfeb5bf5",
   "specVersion": "1.11.0"
 }
