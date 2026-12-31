@@ -142,13 +142,13 @@
     "sectionDigests": {
       "1-purpose": "d3f6b44bcc477edb3fe4b2031839fb7e8feef843b630197842d236ff0ee9eb1e",
       "2-territory": "4d7a914a365d6ddc7ba245f0fb03fba3c0b0b45467bbca646a781ec316c47b2c",
-      "255-an-owner-record-names-its-edge": "d12d5da628453eff67d15b1e54efe77b151583a4202f2885f55d00d4e38b4a0b",
+      "255-an-owner-record-names-its-edge": "c27a06f316f34260205c342b201bfa89a71155c78f59abf10c56df5b4313a50a",
       "3-1-the-member": "aa3eae93b03258583129cf9662a75f4c5806ec5f513db6492af713ca0179b88a",
       "3-2-what-does-not-change": "e99379074915fcb27fc0a13aaa94399d17aca08c0d564e0c629a69d99e5f54ff",
       "3-3-the-version": "d5542c73cef9e9f4627b2f82a8609100ceeaf7a09b82fdcf92a61ff1816d3dca",
       "3-behavior": "a747e0cdc2b02a5b1b6224b32d3f5f50f5a2f421feccf631bfb15292e6d74fd1",
       "4-out-of-scope": "b5ebf8d89f63870e168e54aa16416ba5fafa5a29f7cb91aaa827bf542970440c",
-      "5-resolved-decisions": "780a8143e217be07abf456a82376be6b7b373b6772cf0a55fdc833996d1c9812",
+      "5-resolved-decisions": "58d1c61106ef5b007100638c29c70aa2bfc61e6c96e78ecd1feecf8b520d6302",
       "verification": "6bba7bca419d08795d05f02e0fd57216440aa58df1d3b70cc858c31422bdd154"
     },
     "sectionHeadings": [
@@ -164,10 +164,10 @@
       "Verification"
     ],
     "specPath": "specs/255-an-owner-record-names-its-edge/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "`index owner --json` says which edge makes a spec an owner only inside `claim`, a sentence for people. A gate that must tell `extends` from `establishes` reads the end of that sentence. Each record now carries `edge`, the edge's own name, and leaves it out when there is no name to give.\n",
     "title": "An owner record names its edge"
   },
-  "shardHash": "09312a85b8fcf16d7ecf9fba28ea902035c323c31f6de509ffeac5bc17122c21",
+  "shardHash": "9b2c2d174fd250122c2301c80bef67d18521e3c82eb66c0fe9a2f400d90f39a9",
   "specVersion": "1.11.0"
 }
