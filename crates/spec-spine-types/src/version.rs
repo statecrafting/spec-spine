@@ -239,7 +239,11 @@ pub const DELTA_SCHEMA_VERSION: &str = "0.3.0";
 /// `0.14.0` (spec 244): additive. A new read document, the comparison of two
 /// specs' territory (`index overlap --json`, `overlap_json`). Existing read
 /// documents are unchanged.
-pub const READ_SCHEMA_VERSION: &str = "0.14.0";
+///
+/// `0.15.0` (spec 254): additive. Every read document gains `documentVersion`,
+/// its own version, which moves only when that document does. This version
+/// still moves when any of them does.
+pub const READ_SCHEMA_VERSION: &str = "0.15.0";
 
 /// `schemaVersion` of an authority snapshot (spec 070): its own axis, defined
 /// beside the DTO it versions and re-exported here with the others.

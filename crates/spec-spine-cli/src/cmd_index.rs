@@ -13,7 +13,7 @@ use std::path::Path;
 use clap::Subcommand;
 use spec_spine_core::shard::{self, BY_PACKAGE_DIR, BY_SPEC_DIR};
 use spec_spine_core::{
-    DiagnosticCounts, Freshness, IndexCheckReport, UnwitnessedCounts, Versioning,
+    DiagnosticCounts, Freshness, IndexCheckReport, ReadDocument, UnwitnessedCounts, Versioning,
     annotate_unreadable, check_slice_freshness, committed_diagnostics, coverage_with_inventory,
     empty_universe, index, index_dir, index_freshness_report, index_inputs_file, index_shard_files,
     load_committed_index, load_committed_registry, partition_orphans, read_document,
@@ -127,7 +127,10 @@ pub fn run(repo: &Path, action: Option<&IndexAction>) -> Result<u8, Error> {
                 .unwrap_or_default();
             let report = partition_orphans(&idx, &records);
             if *json {
-                out!("{}", read_document(&report, Versioning::Stamp)?);
+                out!(
+                    "{}",
+                    read_document(&report, Versioning::Stamp(ReadDocument::IndexOrphans))?
+                );
             } else if !report.orphaned.is_empty() || !report.in_flight.is_empty() {
                 // Both groups are printed whenever either has members, so a
                 // reader always sees which side of the partition an id fell on.
@@ -157,7 +160,10 @@ pub fn run(repo: &Path, action: Option<&IndexAction>) -> Result<u8, Error> {
             if *json {
                 // Spec 074 §3.6: the listing sits under `items` in a versioned
                 // object; the emitter wraps the array.
-                out!("{}", read_document(&diags, Versioning::Stamp)?);
+                out!(
+                    "{}",
+                    read_document(&diags, Versioning::Stamp(ReadDocument::IndexDiagnostics))?
+                );
             } else {
                 for d in &diags {
                     let at = d.path.as_deref().unwrap_or("-");
@@ -172,7 +178,10 @@ pub fn run(repo: &Path, action: Option<&IndexAction>) -> Result<u8, Error> {
             // because its caller is deciding what to edit.
             let report = spec_spine_core::owner(&cfg, repo, path)?;
             if *json {
-                out!("{}", read_document(&report, Versioning::Stamp)?);
+                out!(
+                    "{}",
+                    read_document(&report, Versioning::Stamp(ReadDocument::IndexOwner))?
+                );
             } else {
                 outln!("{}", report.path);
                 if report.owners.is_empty() {
@@ -205,7 +214,10 @@ pub fn run(repo: &Path, action: Option<&IndexAction>) -> Result<u8, Error> {
         }) => {
             let report = spec_spine_core::overlap(&cfg, repo, first, second)?;
             if *json {
-                out!("{}", read_document(&report, Versioning::Stamp)?);
+                out!(
+                    "{}",
+                    read_document(&report, Versioning::Stamp(ReadDocument::IndexOverlap))?
+                );
             } else {
                 out!("{}", render_overlap(&report));
             }
@@ -233,7 +245,10 @@ pub fn run(repo: &Path, action: Option<&IndexAction>) -> Result<u8, Error> {
             // ledger.
             let report = coverage_with_inventory(&cfg, repo, inventory.as_ref())?;
             if *json {
-                out!("{}", read_document(&report, Versioning::Stamp)?);
+                out!(
+                    "{}",
+                    read_document(&report, Versioning::Stamp(ReadDocument::IndexCoverage))?
+                );
             } else {
                 out!("{}", render_coverage(&report));
             }

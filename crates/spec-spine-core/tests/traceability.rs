@@ -7,7 +7,8 @@ use std::fs;
 use std::path::Path;
 
 use spec_spine_core::{
-    Versioning, compile, index, parse_traceability_report, read_document, traceability,
+    ReadDocument, Versioning, compile, index, parse_traceability_report, read_document,
+    traceability,
 };
 use spec_spine_types::{
     CodebaseIndex, Config, Error, REGISTRY_SCHEMA_VERSION, Registry, TRACEABILITY_SCHEMA_VERSION,
@@ -389,12 +390,12 @@ fn output_bytes_do_not_depend_on_authoring_order() {
     let backward = full_corpus(&rev);
     let a = read_document(
         &report(forward.path(), &TraceabilityRequest::default()),
-        Versioning::Stamp,
+        Versioning::Stamp(ReadDocument::RegistryTraceability),
     )
     .unwrap();
     let b = read_document(
         &report(backward.path(), &TraceabilityRequest::default()),
-        Versioning::Stamp,
+        Versioning::Stamp(ReadDocument::RegistryTraceability),
     )
     .unwrap();
     assert_eq!(a, b);
@@ -411,7 +412,7 @@ fn the_report_matches_its_committed_fixture() {
     let tmp = full_corpus(&all());
     let doc = read_document(
         &report(tmp.path(), &TraceabilityRequest::default()),
-        Versioning::Stamp,
+        Versioning::Stamp(ReadDocument::RegistryTraceability),
     )
     .unwrap();
     let fixture =
@@ -519,7 +520,7 @@ fn a_reader_accepts_a_minor_and_refuses_another_major() {
     let tmp = full_corpus(&all());
     let doc = read_document(
         &report(tmp.path(), &TraceabilityRequest::default()),
-        Versioning::Stamp,
+        Versioning::Stamp(ReadDocument::RegistryTraceability),
     )
     .unwrap();
     let parsed = parse_traceability_report(&doc).unwrap();
@@ -720,7 +721,7 @@ fn the_report_conforms_to_its_embedded_schema() {
     let tmp = full_corpus(&all());
     let doc = read_document(
         &report(tmp.path(), &TraceabilityRequest::default()),
-        Versioning::Stamp,
+        Versioning::Stamp(ReadDocument::RegistryTraceability),
     )
     .unwrap();
     let value: serde_json::Value = serde_json::from_str(&doc).unwrap();

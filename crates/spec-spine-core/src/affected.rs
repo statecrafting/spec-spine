@@ -30,7 +30,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use spec_spine_types::{Config, Error};
 
-use crate::read::{Versioning, read_document};
+use crate::read::{ReadDocument, Versioning, read_document};
 use crate::spec_id::leading_segment;
 use crate::verify::plans_in_corpus;
 
@@ -220,7 +220,7 @@ pub fn affected_document(affected: &Affected, commits: &AffectedCommits) -> Resu
             merge_base: &commits.merge_base,
             affected,
         },
-        Versioning::Stamp,
+        Versioning::Stamp(ReadDocument::VerifyAffected),
     )
 }
 

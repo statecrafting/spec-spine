@@ -19,7 +19,7 @@ use spec_spine_types::{
     valid_obligation_id,
 };
 
-use crate::{Versioning, read_document};
+use crate::{ReadDocument, Versioning, read_document};
 
 /// The local shape rules of §3.1, §3.2 and §4 that need no other spec.
 pub const LOCAL_CODE: &str = "V-044";
@@ -818,7 +818,10 @@ pub fn traceability_json(
     let registry = fresh_committed_registry(&cfg, root)?;
     let index = committed_index_if_fresh(&cfg, root)?;
     let report = traceability(&cfg, root, &registry, index.as_ref(), &request)?;
-    read_document(&report, Versioning::Stamp)
+    read_document(
+        &report,
+        Versioning::Stamp(ReadDocument::RegistryTraceability),
+    )
 }
 
 /// The committed registry, refused as stale when a spec has moved since it was

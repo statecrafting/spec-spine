@@ -12,8 +12,8 @@ use std::path::Path;
 
 use clap::Subcommand;
 use spec_spine_core::{
-    Conflict, EvaluatedEntry, Finding, Role, ScopeComparison, ScopeEvaluation, ScopeRequest,
-    Versioning, compare_scopes, evaluate, read_document,
+    Conflict, EvaluatedEntry, Finding, ReadDocument, Role, ScopeComparison, ScopeEvaluation,
+    ScopeRequest, Versioning, compare_scopes, evaluate, read_document,
 };
 use spec_spine_types::Error;
 
@@ -80,7 +80,10 @@ fn run_evaluate(repo: &Path, scope: &str, json: bool) -> Result<u8, Error> {
     let cfg = load_repo_config(repo)?;
     let evaluated = evaluate(&cfg, repo, &request)?;
     if json {
-        out!("{}", read_document(&evaluated, Versioning::Stamp)?);
+        out!(
+            "{}",
+            read_document(&evaluated, Versioning::Stamp(ReadDocument::ScopeEvaluate))?
+        );
     } else {
         print_evaluation(&evaluated);
     }
@@ -97,7 +100,10 @@ fn run_compare(a: &str, b: &str, json: bool) -> Result<u8, Error> {
     let b_req = parse_request(&b_text)?;
     let comparison = compare_scopes(&a_req, &b_req)?;
     if json {
-        out!("{}", read_document(&comparison, Versioning::Stamp)?);
+        out!(
+            "{}",
+            read_document(&comparison, Versioning::Stamp(ReadDocument::ScopeCompare))?
+        );
     } else {
         print_comparison(&comparison);
     }

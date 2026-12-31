@@ -4,7 +4,7 @@
 //! because the defect was a set of call sites, not this function.
 
 use serde::Serialize;
-use spec_spine_core::{Versioning, read_document};
+use spec_spine_core::{ReadDocument, Versioning, read_document};
 use spec_spine_types::{Error, READ_SCHEMA_VERSION};
 
 /// Declared out of alphabetical order on purpose, nested too.
@@ -38,12 +38,18 @@ fn keys_are_sorted_at_every_depth_whatever_the_struct_order() {
             mango: Inner { yak: 2, bee: 3 },
             apple: 4,
         },
-        Versioning::Stamp,
+        Versioning::Stamp(ReadDocument::IndexOwner),
     )
     .unwrap();
     assert_eq!(
         top_level_keys(&doc),
-        ["apple", "mango", "schemaVersion", "zebra"]
+        [
+            "apple",
+            "documentVersion",
+            "mango",
+            "schemaVersion",
+            "zebra"
+        ]
     );
     // serde_json's parser sorts too, so read the bytes for the nested order.
     assert!(
@@ -58,7 +64,11 @@ fn keys_are_sorted_at_every_depth_whatever_the_struct_order() {
 
 #[test]
 fn a_stamped_document_carries_the_read_axis_version() {
-    let doc = read_document(&Inner { yak: 1, bee: 2 }, Versioning::Stamp).unwrap();
+    let doc = read_document(
+        &Inner { yak: 1, bee: 2 },
+        Versioning::Stamp(ReadDocument::IndexOwner),
+    )
+    .unwrap();
     let v: serde_json::Value = serde_json::from_str(&doc).unwrap();
     assert_eq!(v["schemaVersion"], READ_SCHEMA_VERSION);
     // The axis started at 0.1.0 (§3.4) and has moved nine times, additively:
@@ -70,27 +80,36 @@ fn a_stamped_document_carries_the_read_axis_version() {
     // the affected-acceptance selection, spec 169 the traceability report, and
     // spec 163 the `indeterminate-selector` omission and resolving `test`
     // selectors, and spec 219 the `planned` member of a scope evaluation entry,
-    // and spec 244 the comparison of two specs' territory.
+    // and spec 244 the comparison of two specs' territory, and spec 254 each
+    // document's own version.
     // Pinned, so the next move is a decision someone writes down rather than a
     // constant that drifts.
     assert_eq!(
-        READ_SCHEMA_VERSION, "0.14.0",
+        READ_SCHEMA_VERSION, "0.15.0",
         "0.1.0 at spec 074, 0.2.0 at spec 102, 0.3.0 at spec 106, 0.4.0 at spec 107, \
          0.5.0 at spec 109, 0.6.0 at spec 110, 0.7.0 at spec 108, 0.8.0 at spec 111, \
          0.9.0 at spec 155, 0.10.0 at spec 158, 0.11.0 at spec 169, \
-         0.12.0 at spec 163, 0.13.0 at spec 219, 0.14.0 at spec 244"
+         0.12.0 at spec 163, 0.13.0 at spec 219, 0.14.0 at spec 244, \
+         0.15.0 at spec 254"
     );
 }
 
 #[test]
 fn an_array_is_wrapped_under_items_in_order() {
-    let doc = read_document(&["c", "a", "b"], Versioning::Stamp).unwrap();
+    let doc = read_document(
+        &["c", "a", "b"],
+        Versioning::Stamp(ReadDocument::IndexOwner),
+    )
+    .unwrap();
     let v: serde_json::Value = serde_json::from_str(&doc).unwrap();
     assert_eq!(v["items"], serde_json::json!(["c", "a", "b"]), "order kept");
-    assert_eq!(top_level_keys(&doc), ["items", "schemaVersion"]);
+    assert_eq!(
+        top_level_keys(&doc),
+        ["documentVersion", "items", "schemaVersion"]
+    );
     // An empty array is still a document, not a refusal.
     let empty: Vec<String> = Vec::new();
-    let doc = read_document(&empty, Versioning::Stamp).unwrap();
+    let doc = read_document(&empty, Versioning::Stamp(ReadDocument::IndexOwner)).unwrap();
     assert_eq!(
         serde_json::from_str::<serde_json::Value>(&doc).unwrap()["items"],
         serde_json::json!([])
@@ -99,7 +118,11 @@ fn an_array_is_wrapped_under_items_in_order() {
 
 #[test]
 fn the_layout_is_canonical() {
-    let doc = read_document(&Inner { yak: 1, bee: 2 }, Versioning::Stamp).unwrap();
+    let doc = read_document(
+        &Inner { yak: 1, bee: 2 },
+        Versioning::Stamp(ReadDocument::IndexOwner),
+    )
+    .unwrap();
     assert!(
         doc.ends_with("}\n") && !doc.ends_with("\n\n"),
         "one trailing newline"
@@ -110,11 +133,19 @@ fn the_layout_is_canonical() {
 
 #[test]
 fn a_bare_null_is_refused_because_the_caller_names_an_absent_answer() {
-    let err = read_document(&serde_json::Value::Null, Versioning::Stamp).unwrap_err();
+    let err = read_document(
+        &serde_json::Value::Null,
+        Versioning::Stamp(ReadDocument::IndexOwner),
+    )
+    .unwrap_err();
     assert!(matches!(err, Error::Schema(_)), "{err:?}");
     assert!(err.to_string().contains("null"), "{err}");
     // The caller's shape for the same answer is accepted.
-    let doc = read_document(&serde_json::json!({ "next": null }), Versioning::Stamp).unwrap();
+    let doc = read_document(
+        &serde_json::json!({ "next": null }),
+        Versioning::Stamp(ReadDocument::IndexOwner),
+    )
+    .unwrap();
     assert_eq!(
         serde_json::from_str::<serde_json::Value>(&doc).unwrap()["next"],
         serde_json::Value::Null
@@ -128,7 +159,7 @@ fn a_scalar_is_refused() {
         serde_json::json!("x"),
         serde_json::json!(true),
     ] {
-        let err = read_document(&scalar, Versioning::Stamp).unwrap_err();
+        let err = read_document(&scalar, Versioning::Stamp(ReadDocument::IndexOwner)).unwrap_err();
         assert!(matches!(err, Error::Schema(_)), "{scalar}: {err:?}");
     }
 }
@@ -140,6 +171,7 @@ fn a_preexisting_version_is_kept_and_nothing_is_stamped() {
         Versioning::Preexisting("config_version"),
     )
     .unwrap();
+    // Neither version is added: one member, one answer (spec 254 §3.2).
     assert_eq!(top_level_keys(&doc), ["config_version", "zeta"]);
 }
 
@@ -158,7 +190,11 @@ fn a_preexisting_mode_without_its_member_is_refused() {
 
 #[test]
 fn a_member_named_like_a_version_does_not_exempt_a_stamped_document() {
-    let doc = read_document(&serde_json::json!({ "version": "9" }), Versioning::Stamp).unwrap();
+    let doc = read_document(
+        &serde_json::json!({ "version": "9" }),
+        Versioning::Stamp(ReadDocument::IndexOwner),
+    )
+    .unwrap();
     let v: serde_json::Value = serde_json::from_str(&doc).unwrap();
     assert_eq!(v["schemaVersion"], READ_SCHEMA_VERSION, "{doc}");
     assert_eq!(v["version"], "9");
@@ -169,7 +205,7 @@ fn stamping_a_document_that_already_names_schema_version_is_refused() {
     // Overwriting would silently replace a version another contract put there.
     let err = read_document(
         &serde_json::json!({ "schemaVersion": "9.9.9" }),
-        Versioning::Stamp,
+        Versioning::Stamp(ReadDocument::IndexOwner),
     )
     .unwrap_err();
     assert!(matches!(err, Error::Schema(_)), "{err:?}");
@@ -179,4 +215,16 @@ fn stamping_a_document_that_already_names_schema_version_is_refused() {
             .contains("already carries `schemaVersion`; stamping"),
         "the message reads as one sentence: {err}"
     );
+}
+
+#[test]
+fn stamping_a_document_that_already_names_its_own_version_is_refused() {
+    // Spec 254 §3.1: the same rule for the second member.
+    let err = read_document(
+        &serde_json::json!({ "documentVersion": "9.9.9" }),
+        Versioning::Stamp(ReadDocument::IndexOwner),
+    )
+    .unwrap_err();
+    assert!(matches!(err, Error::Schema(_)), "{err:?}");
+    assert!(err.to_string().contains("documentVersion"), "{err}");
 }

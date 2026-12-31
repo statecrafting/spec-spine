@@ -13,33 +13,249 @@
     "establishes": [
       {
         "kind": "file",
-        "path": "crates/spec-spine-core/tests/document_versions.rs",
-        "planned": true
+        "path": "crates/spec-spine-core/tests/document_versions.rs"
       },
       {
-        "kind": "file",
-        "path": "crates/spec-spine-core/tests/fixtures/read-shapes.json",
-        "planned": true
+        "kind": "directory",
+        "path": "crates/spec-spine-core/tests/fixtures/read-documents/"
+      }
+    ],
+    "extends": [
+      {
+        "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/read.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/src/version.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "001-compile-registry",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/lib.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "158-the-affected-selection-is-a-governed-read",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/affected.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "155-selected-content-accessor",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/content.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "169-declared-obligation-traceability",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/traceability.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "002-registry-query",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/cmd_registry.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "004-codebase-index",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/cmd_index.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "108-a-work-scope-is-declared",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/cmd_scope.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "110-an-interface-reference-is-digest-pinned",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/cmd_interface.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "155-selected-content-accessor",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/src/cmd_content.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "158-the-affected-selection-is-a-governed-read",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/schemas/affected.schema.json"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "169-declared-obligation-traceability",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/schemas/traceability.schema.json"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "057-the-docs-name-what-adopters-derived",
+        "unit": {
+          "kind": "file",
+          "path": "docs/schema-versioning.md"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "057-the-docs-name-what-adopters-derived",
+        "unit": {
+          "kind": "file",
+          "path": "docs/api.md"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "169-declared-obligation-traceability",
+        "unit": {
+          "kind": "file",
+          "path": "docs/traceability.md"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/cli.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/read.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "074-a-governed-read-names-its-version",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/tests/dtos.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "108-a-work-scope-is-declared",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/scope.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "108-a-work-scope-is-declared",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/scope.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "110-an-interface-reference-is-digest-pinned",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/interface.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "155-selected-content-accessor",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/content.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "155-selected-content-accessor",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/content.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "169-declared-obligation-traceability",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/traceability.rs"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "169-declared-obligation-traceability",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/tests/fixtures/traceability/"
+        }
+      },
+      {
+        "nature": "additive",
+        "spec": "244-two-specs-can-be-compared-by-territory",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/overlap.rs"
+        }
       }
     ],
     "id": "254-each-read-document-has-its-own-version",
-    "implementation": "pending",
+    "implementation": "complete",
     "kind": "tooling",
     "owner": "The spec-spine Authors",
     "risk": "medium",
     "sectionDigests": {
       "1-purpose": "911a5c4460108c88a39e9456ce6674a4dd3bc67c70ff8ca3260fdba65f64bf54",
-      "2-territory": "f6546446e2296cfb37421f578abd3ae9d91613c9961861f50f9c1c772bba0f60",
-      "254-each-read-document-has-its-own-version": "945bf4f5468afd57abcdd61e79825183f35e3301617663130cbbd1fc9e279698",
+      "2-territory": "58e21c140151f3a74ba077547c417e9ee7cc0049f0ab95f9ab9a52e585de7d1e",
+      "254-each-read-document-has-its-own-version": "a163c0ddd2bdbf0fa429ed4d8bf4023884e07997632486cc2081c6ea93792fc8",
       "3-1-the-member": "60b966ea3916c84f365081873639dfdd78515d479f76147be5310fcf65a085c9",
-      "3-2-the-documents": "adce453bdcbcb3caf75c2f150ae19f3fa60daeb700e244bc1b7a293441430af1",
+      "3-2-the-documents": "b1e665e446957106795e913490eee54c1429e053fa6203c93085e3fdcee06568",
       "3-3-when-it-moves": "1ddf1ff47d614fe29101eeb05b2583fb210c65d7b3f477281db13dde50548e5e",
-      "3-4-what-holds-the-rule": "ff31da4dbbd7921e96c1b34417fdccb4870f756d06cc9fa1e803916e1695da5c",
-      "3-5-what-nothing-holds": "17e7d4c5edb656fee108e6c61ee05f49f4f8dc3b2fc6f1ace971df21280539b3",
+      "3-4-what-holds-the-rule": "44f1ebfb97797664724e89c941267e1628f51d98df34217f38ee64d8fc0ddd06",
+      "3-5-what-nothing-holds": "2b14bfcf8b606eed60ae89e173b263f38dd3bfeedcb20e5f380308db738c6779",
       "3-6-what-is-said-about-it": "6f208bbec8495d81bab06a7de6c621169b5fce499e81675406083d4f85c0ec61",
-      "3-behavior": "47abf19c909ae888d2992c0358c9412410014d21c31c4c2f21384a19d3001e00",
+      "3-behavior": "613819db82014459d49f44e4542f27652ab09b60108a198301412e9375a942a6",
       "4-out-of-scope": "b6f1a8216e497b81340950b60c45aef6ea04d07c3d0a17cbf945950539f7edbd",
-      "5-resolved-decisions": "e857862f12b82083eb7aa92b4f5fcc86a77b9d42b96f01cef65c04623fdc475e",
+      "5-resolved-decisions": "4dbbb7666e9431622dc4c61e4faa418fd8e3126b24bd5d38ec93b1330ad10a1f",
       "verification": "a799b65270594aab9673dc59638e2e6eb918f300a027085ae554298f6810a0f3"
     },
     "sectionHeadings": [
@@ -62,6 +278,6 @@
     "summary": "Every read document carries one shared `schemaVersion`, so a new document moves the version of all the others. A consumer that lists the versions it reads then refuses an answer that did not change. Each document now also carries `documentVersion`, which moves only when that document does. `schemaVersion` stays as it is.\n",
     "title": "Each read document has its own version"
   },
-  "shardHash": "8e796e9ed8c4fed9ff8c0d7367450fc093eacc1f2683c6ccf3a9d90c60d49dfb",
+  "shardHash": "21511824ec0de46e57f105176d9b34a187b83218c643d9693bba47bc6f214bc9",
   "specVersion": "1.11.0"
 }

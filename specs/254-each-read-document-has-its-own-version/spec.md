@@ -4,7 +4,7 @@ title: "Each read document has its own version"
 status: draft
 kind: "tooling"
 created: "2026-12-30"
-implementation: pending
+implementation: complete
 owner: "The spec-spine Authors"
 risk: medium
 summary: >
@@ -18,8 +18,43 @@ depends_on:
   - "158-the-affected-selection-is-a-governed-read"
   - "169-declared-obligation-traceability"
 establishes:
-  - { kind: file, path: "crates/spec-spine-core/tests/document_versions.rs", planned: true }
-  - { kind: file, path: "crates/spec-spine-core/tests/fixtures/read-shapes.json", planned: true }
+  - { kind: file, path: "crates/spec-spine-core/tests/document_versions.rs" }
+  - { kind: directory, path: "crates/spec-spine-core/tests/fixtures/read-documents/" }
+extends:
+  # 3.1, 3.4: the member, and the list of documents.
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-core/src/read.rs", nature: additive }
+  # The shared version takes a MINOR.
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-types/src/version.rs", nature: additive }
+  # 3.2: each caller names its document.
+  - { spec: "001-compile-registry", unit: "crates/spec-spine-core/src/lib.rs", nature: additive }
+  - { spec: "158-the-affected-selection-is-a-governed-read", unit: "crates/spec-spine-core/src/affected.rs", nature: additive }
+  - { spec: "155-selected-content-accessor", unit: "crates/spec-spine-core/src/content.rs", nature: additive }
+  - { spec: "169-declared-obligation-traceability", unit: "crates/spec-spine-core/src/traceability.rs", nature: additive }
+  - { spec: "002-registry-query", unit: "crates/spec-spine-cli/src/cmd_registry.rs", nature: additive }
+  - { spec: "004-codebase-index", unit: "crates/spec-spine-cli/src/cmd_index.rs", nature: additive }
+  - { spec: "108-a-work-scope-is-declared", unit: "crates/spec-spine-cli/src/cmd_scope.rs", nature: additive }
+  - { spec: "110-an-interface-reference-is-digest-pinned", unit: "crates/spec-spine-cli/src/cmd_interface.rs", nature: additive }
+  - { spec: "155-selected-content-accessor", unit: "crates/spec-spine-cli/src/cmd_content.rs", nature: additive }
+  # The two documents with an embedded schema.
+  - { spec: "158-the-affected-selection-is-a-governed-read", unit: "crates/spec-spine-types/schemas/affected.schema.json", nature: additive }
+  - { spec: "169-declared-obligation-traceability", unit: "crates/spec-spine-types/schemas/traceability.schema.json", nature: additive }
+  # 3.6: the rule, the table and the reader's choice.
+  - { spec: "057-the-docs-name-what-adopters-derived", unit: "docs/schema-versioning.md", nature: additive }
+  - { spec: "057-the-docs-name-what-adopters-derived", unit: "docs/api.md", nature: additive }
+  - { spec: "169-declared-obligation-traceability", unit: "docs/traceability.md", nature: additive }
+  # 3.4: each command.
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-cli/tests/cli.rs", nature: additive }
+  # The version pins, the callers in tests, and the answers compared whole.
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-core/tests/read.rs", nature: additive }
+  - { spec: "074-a-governed-read-names-its-version", unit: "crates/spec-spine-types/tests/dtos.rs", nature: additive }
+  - { spec: "108-a-work-scope-is-declared", unit: "crates/spec-spine-core/tests/scope.rs", nature: additive }
+  - { spec: "108-a-work-scope-is-declared", unit: "crates/spec-spine-cli/tests/scope.rs", nature: additive }
+  - { spec: "110-an-interface-reference-is-digest-pinned", unit: "crates/spec-spine-core/tests/interface.rs", nature: additive }
+  - { spec: "155-selected-content-accessor", unit: "crates/spec-spine-core/tests/content.rs", nature: additive }
+  - { spec: "155-selected-content-accessor", unit: "crates/spec-spine-cli/tests/content.rs", nature: additive }
+  - { spec: "169-declared-obligation-traceability", unit: "crates/spec-spine-core/tests/traceability.rs", nature: additive }
+  - { spec: "169-declared-obligation-traceability", unit: "crates/spec-spine-core/tests/fixtures/traceability/", nature: additive }
+  - { spec: "244-two-specs-can-be-compared-by-territory", unit: "crates/spec-spine-cli/tests/overlap.rs", nature: additive }
 amends:
   # 3.1: a second version member, beside the shared one. 3.3: when it moves.
   - "074-a-governed-read-names-its-version"
@@ -53,13 +88,12 @@ accept a later document in which a new member narrows what `owners` means.
 ## 2. Territory
 
 - **`crates/spec-spine-core/tests/document_versions.rs`** (new): the tests of 3.4.
-- **`crates/spec-spine-core/tests/fixtures/read-shapes.json`** (new): each document's
+- **`crates/spec-spine-core/tests/fixtures/read-documents/shapes.json`** (new): each document's
   recorded shape and version.
 
-The build also changes files that other specs own: the emitter and its callers, the
-version module, two embedded schemas, the tests that pin the shared version, and three
-documents. A merged draft that claims shared files can hold up other changes to them,
-so those edges come with the build, as in spec 244.
+The change also touches files that other specs own: the emitter and its callers, the
+version module, two embedded schemas, the tests that pin the shared version or compare a
+whole answer, and three documents. Each is an `extends` edge above.
 
 ## 3. Behavior
 
@@ -118,7 +152,9 @@ That is 24 documents. `orphans_json` answers a different shape from `index orpha
 version included.
 
 `registry traceability` already has `traceabilityVersion` (spec 169). It keeps it, and its
-`documentVersion` MUST have the same value, from the same constant.
+`documentVersion` MUST have the same value, from the same constant. When it moves is spec
+169's rule, which is stricter than 3.3 in one row: a new relation kind, target kind or
+state is MAJOR there.
 
 A document that carries a version of its own and not the shared one gains nothing:
 `config show`, `capabilities`, the context packet and its delta, the edit plan, the
@@ -155,13 +191,17 @@ the new version.
   not, when the version differs and the shape record was not updated, and when a
   document has no record. The values are built without defaults, so a member added to a
   type does not compile until the test names it.
-- **The verbs emit it.** The per-document test of 074 3.8 covers each verb and flag in
-  3.2 and asserts its `documentVersion`.
+  A new shape is recorded only together with a new version.
+- **The verbs emit it.** A test runs each verb and flag in 3.2, asserts its
+  `documentVersion`, and checks that the answer holds no member the recorded shape lacks.
+  Some members, such as `contentHash`, are added by the command and not by the library,
+  so only this test sees them.
 
 ### 3.5 What nothing holds
 
-No test can see a changed meaning in an unchanged shape. The last two rows of 3.3 rest on
-the spec that makes the change and on its review.
+No test can see a changed meaning in an unchanged shape. The recorded shape also does not
+hold the values of a closed list, or whether a member is always present. Those changes
+rest on the spec that makes them and on its review.
 
 It does not help a consumer that reads only `schemaVersion`. One that lists its values
 refuses `0.15.0` as it refused `0.14.0`, until it reads the new member.
@@ -205,6 +245,15 @@ member to `scope evaluate` alone would need a rule for which documents have it.
 **D-5 (2026-12-30): an exact list stays a consumer's choice.** statecraft-cli will accept
 `1.0` only and read each later MINOR before it lists it. 3.3 permits a consumer to accept
 any `1.x` and does not require it.
+
+**D-6 (2026-12-30, build): the recorded shape names members and types only.** The draft did
+not say what the record leaves out. Section 3.5 now does. Recording each closed list
+would copy every vocabulary into a second place, and it is the spec that must say whether
+a new value takes over an old one's cases.
+
+**D-7 (2026-12-30, build): the two embedded schemas require the member.** They describe
+what this build writes, as they do for `schemaVersion`. A document that an earlier
+release wrote does not validate against them; it validates against that release's own.
 
 ## Verification
 

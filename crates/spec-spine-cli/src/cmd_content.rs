@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use clap::Subcommand;
-use spec_spine_core::{Versioning, read_document, selected_content};
+use spec_spine_core::{ReadDocument, Versioning, read_document, selected_content};
 use spec_spine_types::{
     ContentDirtyState, ContentRequest, ContentSnapshot, ContentSnapshotBinding, Error, RepoPath,
 };
@@ -59,7 +59,7 @@ fn run_select(
 
     let bound = bind_snapshot(repo, repository, revision)?;
     let response = selected_content(&bound.config, bound.tree(), &request, &bound.snapshot)?;
-    let document = read_document(&response, Versioning::Stamp)?;
+    let document = read_document(&response, Versioning::Stamp(ReadDocument::ContentSelect))?;
     out!("{document}");
     Ok(0)
 }

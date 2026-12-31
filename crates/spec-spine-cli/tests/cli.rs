@@ -1512,6 +1512,7 @@ fn registry_plan_partitions_the_corpus() {
         serde_json::json!({
             // Spec 102: the pick is a ready entry, so it carries status too.
             "next": { "id": "002-now", "status": "approved", "title": "T" },
+            "documentVersion": spec_spine_core::ReadDocument::RegistryPlanNext.version(),
             "schemaVersion": spec_spine_types::READ_SCHEMA_VERSION,
         })
     );
@@ -3170,6 +3171,283 @@ fn every_read_document_is_a_sorted_versioned_object() {
     );
 }
 
+/// Whether `value`'s members are all in a document's recorded shape, at their
+/// recorded types. The record writes a map's keys as `*` (spec 254 §3.4).
+fn assert_recorded(label: &str, recorded: &serde_json::Value, value: &serde_json::Value) {
+    use serde_json::Value;
+    fn walk(label: &str, recorded: &Value, value: &Value, at: &str) {
+        let kinds = |path: &str| recorded[path].as_str();
+        if !at.is_empty() {
+            let kind = match value {
+                Value::Null => "null",
+                Value::Bool(_) => "boolean",
+                Value::Number(_) => "number",
+                Value::String(_) => "string",
+                Value::Array(_) => "array",
+                Value::Object(_) => "object",
+            };
+            let known = kinds(at).unwrap_or_else(|| panic!("{label}: `{at}` is not recorded"));
+            if known == "any" {
+                return;
+            }
+            assert!(
+                known.split('|').any(|k| k == kind),
+                "{label}: `{at}` is {kind}, not {known}"
+            );
+        }
+        match value {
+            Value::Array(items) => {
+                for item in items {
+                    walk(label, recorded, item, &format!("{at}[]"));
+                }
+            }
+            Value::Object(members) => {
+                let prefix = if at.is_empty() {
+                    String::new()
+                } else {
+                    format!("{at}.")
+                };
+                let map = kinds(&format!("{prefix}*")).is_some();
+                for (name, member) in members {
+                    let name = if map { "*" } else { name };
+                    walk(label, recorded, member, &format!("{prefix}{name}"));
+                }
+            }
+            _ => {}
+        }
+    }
+    walk(label, recorded, value, "");
+}
+
+/// Spec 254 §3.4: each command and flag prints the document it names, at that
+/// document's version, and no member the recorded shape lacks. Some members are
+/// added by the command and not by the core, so only this sees them.
+#[test]
+fn each_command_names_its_document() {
+    use spec_spine_core::ReadDocument as Doc;
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    verdict_fixture(root);
+    fs::write(
+        root.join("specs/001-a/spec.md"),
+        "---\nid: \"001-a\"\ntitle: \"A\"\nstatus: approved\ncreated: \"2026-06-09\"\n\
+         summary: \"s\"\nestablishes:\n  - \"crate-a/src/lib.rs\"\n\
+         obligations:\n  - id: \"R-1\"\n    kind: requirement\n    text: \"Holds.\"\n    anchor: \"body\"\n\
+         ---\n# 001-a\n\n## body\n\nText.\n\n## Verification\n\n```verify:cli\ntrue\n```\n",
+    )
+    .unwrap();
+    fs::create_dir_all(root.join("specs/002-b")).unwrap();
+    fs::write(
+        root.join("specs/002-b/spec.md"),
+        "---\nid: \"002-b\"\ntitle: \"B\"\nstatus: draft\ncreated: \"2026-06-10\"\n\
+         summary: \"s\"\ndepends_on: [\"001-a\"]\nestablishes:\n  - \"crate-a/src/gone.rs\"\n\
+         extends:\n  - { spec: \"001-a\", unit: \"crate-a/src/lib.rs\", nature: additive }\n\
+         amends: [\"001-a\"]\namends_verification: [\"001-a\"]\n\
+         impacts:\n  - obligation: \"001-a#R-1\"\n    nature: refines\n\
+         moves:\n  - from: \"old.rs\"\n    to: \"new.rs\"\n    kind: relocated\n\
+         interface_references:\n  - corpus: \"other\"\n    spec: \"009-x\"\n    digest: \"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n    obtained: \"2026-06-10\"\n\
+         traceability:\n  - id: \"t-1\"\n    obligation: \"001-a#R-1\"\n    relation: implemented-by\n    target: { kind: unit, spec: \"001-a\", unit: \"crate-a/src/lib.rs\" }\n\
+         ---\n# 002-b\n\n## Verification\n\n```verify:cli\ntrue\n```\n",
+    )
+    .unwrap();
+    for verb in ["compile", "index"] {
+        let out = run_in(root, &[verb]);
+        assert_eq!(
+            code(&out),
+            0,
+            "{verb}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+
+    let git = |args: &[&str]| {
+        let out = Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["-c", "user.name=t", "-c", "user.email=t@example.invalid"])
+            .args(["-c", "commit.gpgsign=false"])
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    };
+    git(&["init", "-q"]);
+    git(&["add", "-A"]);
+    git(&["commit", "-qm", "one"]);
+    fs::write(root.join("crate-a/src/lib.rs"), "pub fn a() { }\n").unwrap();
+    git(&["commit", "-qam", "two"]);
+
+    // The requests live outside the repository, which stays clean.
+    let requests = tempfile::tempdir().unwrap();
+    let request = |name: &str, body: &str| {
+        let file = requests.path().join(name);
+        fs::write(&file, body).unwrap();
+        file.to_str().unwrap().to_string()
+    };
+    let closure = request(
+        "closure",
+        r#"{"specs":["001-a"],"obligations":["001-a#R-1"]}"#,
+    );
+    let content = request(
+        "content",
+        r#"{"selectors":[{"kind":"file","path":"crate-a/src/lib.rs"},{"kind":"file","path":"none.rs","required":false}]}"#,
+    );
+    let a = request(
+        "a",
+        r#"{"id":"a","ownSpec":"001-a","mutable":["crate-a/src/lib.rs"]}"#,
+    );
+    let b = request(
+        "b",
+        r#"{"ownSpec":"002-b","mutable":["crate-a/src/lib.rs"]}"#,
+    );
+
+    let commands: Vec<(Doc, i32, Vec<&str>)> = vec![
+        (Doc::RegistryList, 0, vec!["registry", "list"]),
+        (
+            Doc::RegistryList,
+            0,
+            vec!["registry", "list", "--has-acceptance"],
+        ),
+        (
+            Doc::RegistryListIds,
+            0,
+            vec!["registry", "list", "--ids-only"],
+        ),
+        (Doc::RegistryShow, 0, vec!["registry", "show", "002-b"]),
+        (
+            Doc::RegistryStatusReport,
+            0,
+            vec!["registry", "status-report"],
+        ),
+        (
+            Doc::RegistryStatusReportNonzero,
+            0,
+            vec!["registry", "status-report", "--nonzero-only"],
+        ),
+        (
+            Doc::RegistryRelationships,
+            0,
+            vec!["registry", "relationships", "001-a"],
+        ),
+        (Doc::RegistryPlan, 0, vec!["registry", "plan"]),
+        (Doc::RegistryPlanNext, 0, vec!["registry", "plan", "--next"]),
+        (
+            Doc::RegistryObligation,
+            0,
+            vec!["registry", "obligation", "001-a#R-1"],
+        ),
+        (
+            Doc::RegistryClosure,
+            0,
+            vec!["registry", "closure", "--request", &closure],
+        ),
+        (Doc::RegistryImpacts, 0, vec!["registry", "impacts"]),
+        (
+            Doc::RegistryMovesLookup,
+            0,
+            vec!["registry", "moves", "old.rs"],
+        ),
+        (Doc::RegistryMoves, 0, vec!["registry", "moves"]),
+        (
+            Doc::RegistryTraceability,
+            0,
+            vec!["registry", "traceability"],
+        ),
+        (
+            Doc::IndexOwner,
+            0,
+            vec!["index", "owner", "crate-a/src/lib.rs"],
+        ),
+        (
+            Doc::IndexOverlap,
+            0,
+            vec!["index", "overlap", "001-a", "002-b"],
+        ),
+        (Doc::IndexCoverage, 0, vec!["index", "coverage"]),
+        (Doc::IndexDiagnostics, 0, vec!["index", "diagnostics"]),
+        (Doc::IndexOrphans, 0, vec!["index", "orphans"]),
+        // The reference has no export here: a finding, with its document.
+        (Doc::InterfaceVerify, 1, vec!["interface", "verify"]),
+        (
+            Doc::ScopeEvaluate,
+            0,
+            vec!["scope", "evaluate", "--scope", &a],
+        ),
+        (Doc::ScopeCompare, 0, vec!["scope", "compare", &a, &b]),
+        (
+            Doc::ContentSelect,
+            0,
+            vec![
+                "content",
+                "select",
+                "--request",
+                &content,
+                "--repository",
+                "r",
+            ],
+        ),
+        (
+            Doc::VerifyAffected,
+            0,
+            vec!["verify", "--affected-by", "HEAD~1", "--plan"],
+        ),
+    ];
+
+    let recorded: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../spec-spine-core/tests/fixtures/read-documents/shapes.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    for (document, exit, command) in &commands {
+        let label = command.join(" ");
+        let mut args = command.clone();
+        args.push("--json");
+        let out = run_in(root, &args);
+        assert_eq!(
+            code(&out),
+            *exit,
+            "{label}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let v = envelope(&out);
+        assert_eq!(v["documentVersion"], document.version(), "{label}: {v}");
+        assert_eq!(
+            v["schemaVersion"],
+            spec_spine_types::READ_SCHEMA_VERSION,
+            "{label}: {v}"
+        );
+        assert_recorded(&label, &recorded[document.name()]["members"], &v);
+    }
+    for document in Doc::ALL {
+        assert!(
+            *document == Doc::OrphansFacade || commands.iter().any(|(d, ..)| d == document),
+            "{} is run by no command here",
+            document.name()
+        );
+    }
+
+    // §3.1: a refusal is a verdict envelope, with no document to version.
+    let refused = run_in(root, &["registry", "show", "009-none", "--json"]);
+    assert_eq!(code(&refused), 1);
+    let v = envelope(&refused);
+    assert!(v.get("documentVersion").is_none(), "{v}");
+    // §3.2: nor does a document with a version of its own gain one.
+    for args in [
+        &["config", "show", "--json"][..],
+        &["capabilities", "--json"][..],
+    ] {
+        let v = envelope(&run_in(root, args));
+        assert!(v.get("documentVersion").is_none(), "{args:?}: {v}");
+    }
+}
+
 /// §3.8: `plan --next --json` on an empty ready set is `next: null` at exit 0,
 /// the same shape as the populated answer, never a bare `null` and never a
 /// missing member.
@@ -3192,6 +3470,7 @@ fn plan_next_on_an_empty_ready_set_is_a_present_null() {
         v,
         serde_json::json!({
             "next": null,
+            "documentVersion": spec_spine_core::ReadDocument::RegistryPlanNext.version(),
             "schemaVersion": spec_spine_types::READ_SCHEMA_VERSION,
         })
     );
