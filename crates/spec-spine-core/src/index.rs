@@ -294,6 +294,7 @@ struct SpecInfo {
     implementation: Option<Implementation>,
     depends_on: Vec<String>,
     amends: Vec<String>,
+    amendment_record: Option<String>,
     /// (source_field, unit, ownership) for every declared unit.
     units: Vec<(SourceField, Unit, bool)>,
 }
@@ -517,7 +518,11 @@ pub fn index(cfg: &spec_spine_types::Config, repo_root: &Path) -> Result<IndexOu
                 .iter()
                 .map(|a| resolve_id(a, &all_ids))
                 .collect(),
-            amendment_record: None,
+            // Spec 258: `couple` widens the owners of this spec's document by it.
+            amendment_record: spec
+                .amendment_record
+                .as_deref()
+                .map(|r| resolve_id(r, &all_ids)),
             implementing_paths,
             resolved_units,
         };
@@ -1303,6 +1308,7 @@ fn discover_specs(
             implementation: fm.implementation,
             depends_on: fm.depends_on,
             amends: fm.amends,
+            amendment_record: fm.amendment_record,
             units,
         });
     }

@@ -1,0 +1,62 @@
+{
+  "record": {
+    "created": "2026-12-31",
+    "declaresAcceptance": true,
+    "dependsOn": [
+      "004-codebase-index",
+      "005-coupling-gate",
+      "255-an-owner-record-names-its-edge"
+    ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-cli/tests/amendment_record.rs"
+      }
+    ],
+    "extends": [
+      {
+        "nature": "corrective",
+        "spec": "004-codebase-index",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/index.rs"
+        }
+      }
+    ],
+    "id": "258-the-index-carries-the-amendment-record",
+    "implementation": "complete",
+    "kind": "tooling",
+    "owner": "The spec-spine Authors",
+    "risk": "low",
+    "sectionDigests": {
+      "1-purpose": "63de2aff5c747ec34dc17a581a925cb105f1369c0072cfc4b032b5dad9b073d7",
+      "2-territory": "53883d1890d05d1f5705237e0f81881f7c3d85f17c9c6d8a918a6df76011450a",
+      "258-the-index-carries-the-amendment-record": "0501bbc403ee450428216d7dd0e1b382815bc40568ff12da4c7eb4a09771b9d7",
+      "3-1-the-value": "bb6f6f6a2549f3413dc4bc8f6671f6589ce7550b1a456123343aa0ec0d320668",
+      "3-2-what-reads-it": "a675af8bbd0f22a081f97f48a17a3b7ae8ad4d4a47fd2c4b649baf4bda00d9c9",
+      "3-3-what-does-not-change": "dd5ef423490cdaa5a0b7b330e3bf72a18ae1ff255d7b006ad5cea98cc38d4729",
+      "3-behavior": "b2a99296988fe330bcece06d812d9e8e5e7fca71c0cc2ceae4f7df7e2ec8af6f",
+      "4-out-of-scope": "9e2e9c3fcac1b3bc3458ae588f34a2da49ddc5a3e36bb28e37ee053a928d9362",
+      "5-resolved-decisions": "99469e3430d2099cb8f89b4e14a32fce8907294d7167ed9b03454b7977697b94",
+      "verification": "87950f444249b98b38963af511d60d02e8d57e55faa864ed2c87fdeb2d279b6f"
+    },
+    "sectionHeadings": [
+      "258: The index carries the amendment record",
+      "1. Purpose",
+      "2. Territory",
+      "3. Behavior",
+      "3.1 The value",
+      "3.2 What reads it",
+      "3.3 What does not change",
+      "4. Out of scope",
+      "5. Resolved decisions",
+      "Verification"
+    ],
+    "specPath": "specs/258-the-index-carries-the-amendment-record/spec.md",
+    "status": "draft",
+    "summary": "A spec can name, in `amendment_record`, the spec that records its amendments. Spec 005 makes that spec an owner of the amended document, and the index never carried the value, so no verb that reads the index saw that owner. The index now carries it.\n",
+    "title": "The index carries the amendment record"
+  },
+  "shardHash": "c7493e37db659090ba3678932d33b67ca612921fd40523bf2a1f3519d50c345a",
+  "specVersion": "1.11.0"
+}

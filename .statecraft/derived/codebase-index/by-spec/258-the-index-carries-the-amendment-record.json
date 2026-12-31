@@ -1,0 +1,51 @@
+{
+  "mapping": {
+    "dependsOn": [
+      "004-codebase-index",
+      "005-coupling-gate",
+      "255-an-owner-record-names-its-edge"
+    ],
+    "implementingPaths": [
+      {
+        "path": "crates/spec-spine-cli/tests/amendment_record.rs",
+        "source": "multiple"
+      },
+      {
+        "path": "crates/spec-spine-core/src/index.rs",
+        "source": "spec-edge"
+      }
+    ],
+    "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-cli/tests/amendment_record.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/amendment_record.rs"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-core/src/index.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "extends",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-core/src/index.rs"
+        }
+      }
+    ],
+    "specId": "258-the-index-carries-the-amendment-record",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "c7493e37db659090ba3678932d33b67ca612921fd40523bf2a1f3519d50c345a"
+}
