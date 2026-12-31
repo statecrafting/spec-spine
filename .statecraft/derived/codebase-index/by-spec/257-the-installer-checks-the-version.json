@@ -43,8 +43,8 @@
       }
     ],
     "specId": "257-the-installer-checks-the-version",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "e18f90aa5a3ccd622fbac919e90d1558f0412500151b862d2022ded52c72be7f"
+  "shardHash": "1dbda2a6d31985c0e93d9066b756096d6ce7448e9fd929026fcfcd21cfeb5bf5"
 }
