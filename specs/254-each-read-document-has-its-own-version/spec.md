@@ -1,7 +1,7 @@
 ---
 id: "254-each-read-document-has-its-own-version"
 title: "Each read document has its own version"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-30"
 implementation: complete
@@ -254,6 +254,13 @@ a new value takes over an old one's cases.
 **D-7 (2026-12-30, build): the two embedded schemas require the member.** They describe
 what this build writes, as they do for `schemaVersion`. A document that an earlier
 release wrote does not validate against them; it validates against that release's own.
+
+**2026-12-30: ratification.** Pull request #665 flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on that pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 
