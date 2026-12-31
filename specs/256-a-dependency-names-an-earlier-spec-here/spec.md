@@ -1,7 +1,7 @@
 ---
 id: "256-a-dependency-names-an-earlier-spec-here"
 title: "A dependency names an earlier spec here"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-30"
 implementation: complete
@@ -83,10 +83,18 @@ exist. What was missing is where this repository asks.
 **D-2 (2026-12-30): no edge needs repair.** `lint` with the setting on reports nothing
 over this repository's 253 specs, and 046's acceptance has held it there.
 
+**2026-12-31: ratification.** Pull request #671 flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on that pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
+
 ## Verification
 
-Both commands fail before the build, because the setting is absent. The second gives two
-specs, the first of which depends on the second, to this repository's own configuration.
+The first two commands fail before the build, because the setting is absent. The second
+gives two specs, the first of which depends on the second, to this repository's own
+configuration. The third checks that this corpus passes with the setting on.
 
 ```verify:cli
 sh -c 'target/release/spec-spine config show --json | python3 -c "import json,sys; assert json.load(sys.stdin)[\"lint\"][\"require_ordinal_monotonic_depends_on\"] is True"'
