@@ -86,7 +86,8 @@ version moves to `0.15.0`.
 074 3.7 says that a document with two version members needs a rule about which one wins.
 The rule: a consumer that knows `documentVersion` decides on it alone when it is present,
 and on `schemaVersion` when it is absent, as in every release before this one. A
-`documentVersion` that is present and not understood is a refusal, not an absence.
+`documentVersion` that is present and not understood, a value that is not a string
+included, is a refusal and not an absence.
 
 A refusal under `--json` is a verdict envelope (spec 034) and MUST NOT carry the member.
 

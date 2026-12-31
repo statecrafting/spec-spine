@@ -30,14 +30,14 @@
     "sectionDigests": {
       "1-purpose": "911a5c4460108c88a39e9456ce6674a4dd3bc67c70ff8ca3260fdba65f64bf54",
       "2-territory": "f6546446e2296cfb37421f578abd3ae9d91613c9961861f50f9c1c772bba0f60",
-      "254-each-read-document-has-its-own-version": "a567439ef4e0b22904d708ffd5a65d371652acbe7a64855c761718fc95c2061a",
-      "3-1-the-member": "86375df0575c7b6082d45cd1c2e5da99248dccaec2d8b97a6e696add65964c3a",
+      "254-each-read-document-has-its-own-version": "945bf4f5468afd57abcdd61e79825183f35e3301617663130cbbd1fc9e279698",
+      "3-1-the-member": "60b966ea3916c84f365081873639dfdd78515d479f76147be5310fcf65a085c9",
       "3-2-the-documents": "adce453bdcbcb3caf75c2f150ae19f3fa60daeb700e244bc1b7a293441430af1",
       "3-3-when-it-moves": "1ddf1ff47d614fe29101eeb05b2583fb210c65d7b3f477281db13dde50548e5e",
       "3-4-what-holds-the-rule": "ff31da4dbbd7921e96c1b34417fdccb4870f756d06cc9fa1e803916e1695da5c",
       "3-5-what-nothing-holds": "17e7d4c5edb656fee108e6c61ee05f49f4f8dc3b2fc6f1ace971df21280539b3",
       "3-6-what-is-said-about-it": "6f208bbec8495d81bab06a7de6c621169b5fce499e81675406083d4f85c0ec61",
-      "3-behavior": "0f6b60e7e42cf6774a1558817a7af931c906cf9abf38e66509941f85327760f7",
+      "3-behavior": "47abf19c909ae888d2992c0358c9412410014d21c31c4c2f21384a19d3001e00",
       "4-out-of-scope": "b6f1a8216e497b81340950b60c45aef6ea04d07c3d0a17cbf945950539f7edbd",
       "5-resolved-decisions": "e857862f12b82083eb7aa92b4f5fcc86a77b9d42b96f01cef65c04623fdc475e",
       "verification": "a799b65270594aab9673dc59638e2e6eb918f300a027085ae554298f6810a0f3"
@@ -62,6 +62,6 @@
     "summary": "Every read document carries one shared `schemaVersion`, so a new document moves the version of all the others. A consumer that lists the versions it reads then refuses an answer that did not change. Each document now also carries `documentVersion`, which moves only when that document does. `schemaVersion` stays as it is.\n",
     "title": "Each read document has its own version"
   },
-  "shardHash": "65e60a5b7578ff348b48075f2ae4862b6548c6e83751731acf3a45371863ee52",
+  "shardHash": "8e796e9ed8c4fed9ff8c0d7367450fc093eacc1f2683c6ccf3a9d90c60d49dfb",
   "specVersion": "1.11.0"
 }
