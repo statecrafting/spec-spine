@@ -11,7 +11,8 @@
 //! - a merge key `<<` is an ordinary key, never expanded;
 //! - a duplicate mapping key, a second document, an unknown tag (`!custom`)
 //!   and a non-finite float are refused;
-//! - anchors and aliases are expanded, under the parser's alias limits.
+//! - anchors and aliases are expanded, under the parser's alias limits;
+//! - a document has at most 250,000 nodes (spec 259).
 //!
 //! The cases where the two parsers still differ are recorded in spec 196's
 //! decisions and pinned by `tests/yaml_parity.rs`.
@@ -187,6 +188,7 @@ impl<'de> de::Deserialize<'de> for YamlValue {
 
 fn options() -> serde_saphyr::Options {
     let mut options = serde_saphyr::Options::default();
+    options.budget = serde_saphyr::budget! { max_nodes: 250_000 };
     options.strict_booleans = true;
     options.lowercase_radix_prefixes_only = true;
     options.duplicate_keys = serde_saphyr::DuplicateKeyPolicy::Error;
