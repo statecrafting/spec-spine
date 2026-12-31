@@ -17,10 +17,12 @@ depends_on:
   - "196-yaml-parsing-moves-off-unsafe-libyaml"
   - "222-the-yaml-reader-takes-serde-saphyr-3"
   - "225-the-cargo-group-moves-serde-saphyr-3-1-and-tree-sitter-0-27-3"
+establishes:
+  # 3.1: the test of the limit.
+  - "crates/spec-spine-types/tests/yaml_limits.rs"
 extends:
-  # 3.1: the limit, and its test.
+  # 3.1: the limit.
   - { spec: "196-yaml-parsing-moves-off-unsafe-libyaml", unit: { kind: file, path: "crates/spec-spine-types/src/yaml.rs" }, nature: additive }
-  - { spec: "196-yaml-parsing-moves-off-unsafe-libyaml", unit: { kind: file, path: "crates/spec-spine-types/tests/yaml_parity.rs" }, nature: additive }
   # 3.2: two exemptions move to the locked versions.
   - { spec: "200-the-dependency-policy-has-an-owner-and-records", unit: { kind: file, path: "supply-chain/config.toml" }, nature: additive }
 references:
@@ -44,7 +46,7 @@ stated a limit.
 ## 2. Territory
 
 - `crates/spec-spine-types/src/yaml.rs` (196's): the limit.
-- `crates/spec-spine-types/tests/yaml_parity.rs` (196's): its test.
+- `crates/spec-spine-types/tests/yaml_limits.rs`: its test, a new file.
 - `supply-chain/config.toml` (200's): two exemption versions.
 - `Cargo.toml` and `Cargo.lock`: #673's change, carried unchanged.
 
@@ -108,11 +110,14 @@ review these versions received.
 **D-4 (2026-12-31): two pull requests.** The policy guard refuses a change to the
 dependency policy together with code. The limit merges first, and the version second.
 
+**D-5 (2026-12-31): the test has a file of its own.** 196's acceptance requires exactly three
+tests in `yaml_parity.rs`, and a fourth there fails it.
+
 ## Verification
 
 Under 3.2.0 the first command fails without the limit of 3.1.
 
 ```verify:cli
-cargo test -p spec-spine-types --test yaml_parity --locked
+cargo test -p spec-spine-types --test yaml_limits --locked
 sh -c 'for c in serde-saphyr granit-parser; do test "$(grep -A1 "^name = \"$c\"$" Cargo.lock | sed -n 2p)" = "$(grep -A1 "^\[\[exemptions\.$c\]\]$" supply-chain/config.toml | sed -n 2p)" || exit 1; done'
 ```

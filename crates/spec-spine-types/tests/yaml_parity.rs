@@ -315,15 +315,6 @@ fn a_byte_order_mark_changes_nothing() {
     }
 }
 
-/// Spec 259 §3.1: the node limit is this reader's own, not the parser's
-/// default. The base has 13 nodes, and the key and its list are two more.
-#[test]
-fn a_document_has_at_most_250_000_nodes() {
-    let list = |items: usize| format!("code_aliases:\n{}", "  - \"x\"\n".repeat(items));
-    assert_eq!(outcome(&list(250_000 - 15), &[], false), "{}");
-    assert_eq!(outcome(&list(250_000 - 14), &[], false), "V-002");
-}
-
 /// Every divergence from the pre-196 reader is one a decision names: the rows
 /// whose columns differ are exactly these.
 #[test]

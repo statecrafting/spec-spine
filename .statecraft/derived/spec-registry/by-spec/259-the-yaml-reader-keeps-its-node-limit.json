@@ -7,6 +7,12 @@
       "222-the-yaml-reader-takes-serde-saphyr-3",
       "225-the-cargo-group-moves-serde-saphyr-3-1-and-tree-sitter-0-27-3"
     ],
+    "establishes": [
+      {
+        "kind": "file",
+        "path": "crates/spec-spine-types/tests/yaml_limits.rs"
+      }
+    ],
     "extends": [
       {
         "nature": "additive",
@@ -14,14 +20,6 @@
         "unit": {
           "kind": "file",
           "path": "crates/spec-spine-types/src/yaml.rs"
-        }
-      },
-      {
-        "nature": "additive",
-        "spec": "196-yaml-parsing-moves-off-unsafe-libyaml",
-        "unit": {
-          "kind": "file",
-          "path": "crates/spec-spine-types/tests/yaml_parity.rs"
         }
       },
       {
@@ -56,15 +54,15 @@
     "risk": "low",
     "sectionDigests": {
       "1-purpose": "f75563f09376852b7f6a0284335476eb281c713e7cfc64968c88dadb879cbbfb",
-      "2-territory": "735b85523fdf098be019a48764344b86db59491a7c649b7fdcacceea9fa184e8",
-      "259-the-yaml-reader-keeps-its-node-limit": "e2aae01f7a0982f7f359e1da0f1e715eb3f4c4b47bdb5b44d156e11444c1b692",
+      "2-territory": "446a7e9d814610ee596313977301837f6b195cff0defa1f54f7b9d03c0ab4d08",
+      "259-the-yaml-reader-keeps-its-node-limit": "78b20b4926d782d8d71d4bf42515685ded2a06263be371f652c21df774151430",
       "3-1-the-limit-is-the-reader-s-own": "c5bc96c7ae5b4605e11c7122cd28f6121404dfbe1043ec03555b27ea82514c63",
       "3-2-the-version-moves": "e7b68c8640c62f498589477c1b8cf70625986e7e1ca84783499ff4c19ef99a6b",
       "3-3-what-else-reads-differently": "72988e8ab63473bd0c740d6585d390333b63ff12bba754084e8ccc85971fe74c",
       "3-behavior": "de4be3023ee39132a9270b23ebcbbc3bbb1c67c001a4343f401f377a425b52cc",
       "4-out-of-scope": "de2931a85ade06fcc1d6cc34529a8c0de2f68d13d2e2e663b3c675b7040ead12",
-      "5-resolved-decisions": "fbeeb527b3caa41b0ad65ca88bc4464df709672cb403f688096b88aa904c96d0",
-      "verification": "19b5e790e4784df6d497d20493941b89c387af81d0640496385a394834f022ea"
+      "5-resolved-decisions": "8bafd6d72b957e33b5ac810587cc974384f454e4fb72a13083067c80679649ef",
+      "verification": "ad01b9f86022a0fe791825fc8d19eb4db7fc5f4652117d82b12e30787cfe95a5"
     },
     "sectionHeadings": [
       "259: The YAML reader keeps its node limit",
@@ -83,6 +81,6 @@
     "summary": "Dependabot's cargo group (#673) moves `serde-saphyr` to 3.2.0 and `granit-parser` to 3.1.1. The new version raises the default limit on the size of a document from 250,000 nodes to 1,000,000. The reader now sets the limit itself, at the old value, before the version moves. The two `cargo vet` exemptions then follow the lock.\n",
     "title": "The YAML reader keeps its node limit"
   },
-  "shardHash": "a1eedb07dbd9908428156507488701ff2329c571f06e0861d409fbdd7da81c9d",
+  "shardHash": "e4b0144837483fcfa293defea6952e91c8e0016df548a7b2a2567e22363b424a",
   "specVersion": "1.11.0"
 }

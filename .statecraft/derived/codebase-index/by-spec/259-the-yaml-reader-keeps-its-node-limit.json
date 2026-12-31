@@ -11,8 +11,8 @@
         "source": "spec-edge"
       },
       {
-        "path": "crates/spec-spine-types/tests/yaml_parity.rs",
-        "source": "spec-edge"
+        "path": "crates/spec-spine-types/tests/yaml_limits.rs",
+        "source": "multiple"
       },
       {
         "path": "supply-chain/config.toml",
@@ -20,6 +20,19 @@
       }
     ],
     "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "crates/spec-spine-types/tests/yaml_limits.rs"
+          }
+        ],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-types/tests/yaml_limits.rs"
+        }
+      },
       {
         "locations": [
           {
@@ -31,19 +44,6 @@
         "unit": {
           "kind": "file",
           "path": "crates/spec-spine-types/src/yaml.rs"
-        }
-      },
-      {
-        "locations": [
-          {
-            "file": "crates/spec-spine-types/tests/yaml_parity.rs"
-          }
-        ],
-        "ownership": true,
-        "sourceField": "extends",
-        "unit": {
-          "kind": "file",
-          "path": "crates/spec-spine-types/tests/yaml_parity.rs"
         }
       },
       {
@@ -90,5 +90,5 @@
     "specStatus": "draft"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "a1eedb07dbd9908428156507488701ff2329c571f06e0861d409fbdd7da81c9d"
+  "shardHash": "e4b0144837483fcfa293defea6952e91c8e0016df548a7b2a2567e22363b424a"
 }
