@@ -55,13 +55,13 @@
     "sectionDigests": {
       "1-purpose": "f75563f09376852b7f6a0284335476eb281c713e7cfc64968c88dadb879cbbfb",
       "2-territory": "446a7e9d814610ee596313977301837f6b195cff0defa1f54f7b9d03c0ab4d08",
-      "259-the-yaml-reader-keeps-its-node-limit": "c25d38a8ba85e7e1ecbeab71e3ca30bc541169df9929583f6ad327800e63a6f5",
+      "259-the-yaml-reader-keeps-its-node-limit": "d80d1dbd43b8c8f122d512104c1bb2bea20be5e1190c18583f77af8eb011bf18",
       "3-1-the-limit-is-the-reader-s-own": "c5bc96c7ae5b4605e11c7122cd28f6121404dfbe1043ec03555b27ea82514c63",
       "3-2-the-version-moves": "89873ba1cb7cf129dae75a9d5d41277e1c98bf3fb4401f742749c924792a7ed5",
       "3-3-what-else-reads-differently": "72988e8ab63473bd0c740d6585d390333b63ff12bba754084e8ccc85971fe74c",
       "3-behavior": "c5b7c68f56d3ae08f168d3c0af59e7c1e317b2230c3fcb6db4585efa780e54af",
       "4-out-of-scope": "de2931a85ade06fcc1d6cc34529a8c0de2f68d13d2e2e663b3c675b7040ead12",
-      "5-resolved-decisions": "8bafd6d72b957e33b5ac810587cc974384f454e4fb72a13083067c80679649ef",
+      "5-resolved-decisions": "2170036af3fbecde66a9872282e51d6987acaca9fab94b0984b63c108cbaaa2b",
       "verification": "ad01b9f86022a0fe791825fc8d19eb4db7fc5f4652117d82b12e30787cfe95a5"
     },
     "sectionHeadings": [
@@ -77,10 +77,10 @@
       "Verification"
     ],
     "specPath": "specs/259-the-yaml-reader-keeps-its-node-limit/spec.md",
-    "status": "draft",
+    "status": "approved",
     "summary": "Dependabot's cargo group (#673) moves `serde-saphyr` to 3.2.0 and `granit-parser` to 3.1.1. The new version raises the default limit on the size of a document from 250,000 nodes to 1,000,000. The reader now sets the limit itself, at the old value, before the version moves. The two `cargo vet` exemptions then follow the lock.\n",
     "title": "The YAML reader keeps its node limit"
   },
-  "shardHash": "03ad6a08fe6f309d06dc8d18d15938c63d46ed76b33ff235cf3a29d2ab5e9d02",
+  "shardHash": "241e8dd2436b4081f11980b6f681e384174b5ad73eca84e82010e9eab49841b6",
   "specVersion": "1.11.0"
 }

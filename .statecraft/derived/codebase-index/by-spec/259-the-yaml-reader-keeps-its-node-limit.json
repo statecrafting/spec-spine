@@ -87,8 +87,8 @@
       }
     ],
     "specId": "259-the-yaml-reader-keeps-its-node-limit",
-    "specStatus": "draft"
+    "specStatus": "approved"
   },
   "schemaVersion": "1.3.0",
-  "shardHash": "03ad6a08fe6f309d06dc8d18d15938c63d46ed76b33ff235cf3a29d2ab5e9d02"
+  "shardHash": "241e8dd2436b4081f11980b6f681e384174b5ad73eca84e82010e9eab49841b6"
 }

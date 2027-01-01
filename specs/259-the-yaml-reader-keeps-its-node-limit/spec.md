@@ -1,7 +1,7 @@
 ---
 id: "259-the-yaml-reader-keeps-its-node-limit"
 title: "The YAML reader keeps its node limit"
-status: draft
+status: approved
 kind: "tooling"
 created: "2026-12-31"
 implementation: complete
@@ -113,6 +113,13 @@ dependency policy together with code. The limit merges first, and the version se
 
 **D-5 (2026-12-31): the test has a file of its own.** 196's acceptance requires exactly three
 tests in `yaml_parity.rs`, and a fourth there fails it.
+
+**2026-12-31: ratification.** Pull request #678 flips the spec from `draft` to
+`approved`. The flip takes effect only through two acts of the owner, which the
+gate enforces and which together are the ratification of record: the approval of
+the `review-exception` environment on that pull request's run, and the owner's
+key signature over its exact head. This entry records that mechanism; it is not
+itself evidence of either act.
 
 ## Verification
 
