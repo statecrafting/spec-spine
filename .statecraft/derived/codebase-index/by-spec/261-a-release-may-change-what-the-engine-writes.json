@@ -1,0 +1,57 @@
+{
+  "mapping": {
+    "amends": [
+      "247-a-version-may-run-ahead-of-its-pin"
+    ],
+    "dependsOn": [
+      "150-a-change-runs-the-acceptance-it-can-break",
+      "247-a-version-may-run-ahead-of-its-pin"
+    ],
+    "implementingPaths": [],
+    "resolvedUnits": [
+      {
+        "locations": [
+          {
+            "file": "docs/releasing.md"
+          }
+        ],
+        "ownership": false,
+        "sourceField": "references",
+        "unit": {
+          "kind": "file",
+          "path": "docs/releasing.md"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "scripts/candidate-view.sh"
+          }
+        ],
+        "ownership": false,
+        "sourceField": "references",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/candidate-view.sh"
+        }
+      },
+      {
+        "locations": [
+          {
+            "file": "scripts/verify-sweep.sh"
+          }
+        ],
+        "ownership": false,
+        "sourceField": "references",
+        "unit": {
+          "kind": "file",
+          "path": "scripts/verify-sweep.sh"
+        }
+      }
+    ],
+    "specId": "261-a-release-may-change-what-the-engine-writes",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "d64501de00bef83cda8c7af376160730eae06b87f5dd8cce05c44efb70960b98"
+}
