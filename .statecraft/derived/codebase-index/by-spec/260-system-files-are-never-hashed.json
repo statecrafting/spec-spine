@@ -1,0 +1,35 @@
+{
+  "mapping": {
+    "amends": [
+      "004-codebase-index",
+      "011-index-hash-slices",
+      "050-claimed-but-unwitnessed",
+      "070-an-authority-snapshot-says-what-it-read",
+      "071-a-change-is-classified-under-the-bases-rules",
+      "141-a-governance-edit-rewrites-one-file"
+    ],
+    "dependsOn": [
+      "011-index-hash-slices",
+      "050-claimed-but-unwitnessed",
+      "070-an-authority-snapshot-says-what-it-read",
+      "071-a-change-is-classified-under-the-bases-rules",
+      "141-a-governance-edit-rewrites-one-file"
+    ],
+    "implementingPaths": [],
+    "resolvedUnits": [
+      {
+        "locations": [],
+        "ownership": true,
+        "sourceField": "establishes",
+        "unit": {
+          "kind": "file",
+          "path": "crates/spec-spine-cli/tests/system_files.rs"
+        }
+      }
+    ],
+    "specId": "260-system-files-are-never-hashed",
+    "specStatus": "draft"
+  },
+  "schemaVersion": "1.3.0",
+  "shardHash": "08a5fbf64b2f239adbf4cce2179eb255e2f98414908982491970c57514837278"
+}
