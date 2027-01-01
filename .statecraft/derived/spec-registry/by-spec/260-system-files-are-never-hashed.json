@@ -16,6 +16,7 @@
     "created": "2027-01-01",
     "declaresAcceptance": true,
     "dependsOn": [
+      "004-codebase-index",
       "011-index-hash-slices",
       "050-claimed-but-unwitnessed",
       "070-an-authority-snapshot-says-what-it-read",
@@ -37,16 +38,16 @@
     "sectionDigests": {
       "1-purpose": "c39f842b5d1452204ee840adffce3a4aa06df6ccb9462c13d81e07cd7ce3c161",
       "2-territory": "94619dd99a2e19a26e2ea845deb458a24cd56c5c8433b29740df72016fce1736",
-      "260-system-files-are-never-hashed": "5e82b698b42d499749cd31d98b75b3e32678ffd4ee5a4038acd876f504ffec2a",
+      "260-system-files-are-never-hashed": "9efcb256a44bd6d0ace50feb2e80ae16285725815bf7171c746860a113348eba",
       "3-1-the-list": "02701665d62f65637bba9a99dfd4533bb4dd3928669b4525ef6f5c36cf36923c",
       "3-2-what-they-are-left-out-of": "e5feb0cddf4c23026f06c460247a1bdf623d00cf72e11c12bfa0561907735cd2",
-      "3-3-a-claimed-system-file-amends-050-3-2": "b33b6fc4ea9e61855bbc0fbe06163b409e7699fab681e8a1ca8c31b175f8f4a9",
+      "3-3-a-claimed-system-file-amends-050-3-2": "a68dc22a5f58a4686f0c6cfad431c0630df99ef36e22651a5efb29f20fbdbc58",
       "3-4-what-does-not-change": "96592a76b50b3e285920c8a667891faa79905e6d7d8aa34adba6d9e28d1ba72c",
-      "3-behavior": "034e4746a002110a7d1836121637bc5ffde6d6271afed91ab5b083de94b5186a",
-      "4-what-an-upgrade-changes": "bdd68da310784ef5beb13630110eeb36a1214bdd48bb99b007fe8ca964b89c62",
+      "3-behavior": "fb8418cfdd32800efa0ca8f9c8a5958d36af678c4bf08d78ce3f989d670ccfa2",
+      "4-what-an-upgrade-changes": "346e898957444b7d9dc67ba80d5caf6a3dd994b4f03ec04e33c3b27bba1432bf",
       "5-out-of-scope": "9327b8f04d0df0127850ee524c711a60948730154eccc1b25d138438834c2bcd",
       "6-resolved-decisions": "3642ad76b6870c8bf4befc022093dfd2c3ce0f6ef7140a742568cf041133f74b",
-      "verification": "8780f67d28dde650e9e138796993cf88edbf7878da0e544cd914cb4838300d2b"
+      "verification": "24ca66ac271ec9ac9dff294168a47adc8fd6e55fa154b7625faa7058a7eb3e96"
     },
     "sectionHeadings": [
       "260: System files are never hashed",
@@ -67,6 +68,6 @@
     "summary": "`[index] extra_hashed_inputs` hashes every file on disk that a pattern matches, tracked by git or not. On macOS and Windows the system writes files of its own into folders that people open, so a wide pattern makes a fresh index read as stale on one machine and not on another. This spec keeps three fixed file names out of the hashes those patterns feed: `.DS_Store`, `Thumbs.db` and `desktop.ini`.\n",
     "title": "System files are never hashed"
   },
-  "shardHash": "08a5fbf64b2f239adbf4cce2179eb255e2f98414908982491970c57514837278",
+  "shardHash": "ba52550658213bb02735624fb04d234d41ee10ec2a5e39b55420237a37275731",
   "specVersion": "1.11.0"
 }

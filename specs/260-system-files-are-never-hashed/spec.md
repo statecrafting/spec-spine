@@ -14,6 +14,7 @@ implementation: pending
 owner: "The spec-spine Authors"
 risk: high
 depends_on:
+  - "004-codebase-index"
   - "011-index-hash-slices"
   - "050-claimed-but-unwitnessed"
   - "070-an-authority-snapshot-says-what-it-read"
@@ -102,9 +103,10 @@ This holds when git tracks the file, and when a pattern names it exactly.
 
 A spec can claim a system file by name. No hash covers such a claim, so spec 050's
 predicate MUST report it as unwitnessed, and `L-008` follows from that. Spec 050 3.2 has
-the message name a pattern as one of its remedies. For a system file the message MUST NOT suggest a pattern in `extra_hashed_inputs`, which would change
-nothing. It MUST say that the file is never hashed, and that the remedies are to drop the
-claim or to list the path in `[lint] unwitnessed_allowed`.
+the message name a pattern as one of its remedies. For a system file the message MUST NOT
+suggest a pattern in `extra_hashed_inputs`, which would change nothing. It MUST say that
+the file is never hashed, and that the remedies are to drop the claim or to list the path
+in `[lint] unwitnessed_allowed`.
 
 ### 3.4 What does not change
 
@@ -136,8 +138,15 @@ without them.
    tree reports a difference. It remains a true record of what it read. Make a new one
    after the upgrade.
 
-The release notes and `docs/adoption-guide.md` MUST say this, and `docs/configuration.md`
-MUST name the three files where it explains `extra_hashed_inputs`.
+**A repository where a spec claims one of the three files by name gets an `L-008`
+warning**, if a pattern hashed that file before. `lint --fail-on-warn` then refuses. The
+two remedies are those of 3.3: drop the claim, or list the path in `[lint]
+unwitnessed_allowed`.
+
+The release notes MUST say all of this. So MUST `docs/adoption-guide.md`, in a section of
+its own with the heading `Upgrading: system files are never hashed`, which names the three
+files and both remedies. `docs/configuration.md` MUST name the three files where it
+explains `extra_hashed_inputs`.
 
 While two machines run different releases, they can still disagree about such a file. An
 exact `required_version` prevents that.
@@ -179,7 +188,7 @@ are committed. This spec acts on that list only.
 sh -c 'cargo test -p spec-spine-cli --locked --test system_files -- --exact a_system_file_leaves_the_index_fresh a_system_file_leaves_a_slice_fresh a_system_file_is_not_a_governance_input a_system_file_is_not_policy a_tracked_or_exactly_named_system_file_is_left_out_too letter_case_is_ignored a_file_with_a_similar_name_is_still_hashed 2>&1 | grep -q "test result: ok. 7 passed; 0 failed"'
 # 3.3, 3.4 and 4: the L-008 remedy, the governed scope, the attestation, and the upgrade of a record that holds an entry.
 sh -c 'cargo test -p spec-spine-cli --locked --test system_files -- --exact l008_offers_no_pattern_for_a_system_file a_system_file_in_the_governed_scope_is_still_judged an_attested_folder_still_covers_a_system_file a_committed_entry_is_reported_as_removed_and_goes_once 2>&1 | grep -q "test result: ok. 4 passed; 0 failed"'
-# 4: the documentation names the three files.
+# 4: the configuration page names the three files; the guide's section names them and both remedies.
 sh -c 'for f in .DS_Store Thumbs.db desktop.ini; do grep -qF "$f" docs/configuration.md || exit 1; done'
-grep -qF 'Thumbs.db' docs/adoption-guide.md
+sh -c 'S=$(awk "/^#+ /{p=0} /^#+ Upgrading: system files are never hashed\$/{p=1} p" docs/adoption-guide.md); for w in .DS_Store Thumbs.db desktop.ini L-008 "drop the claim" unwitnessed_allowed; do printf "%s\n" "$S" | grep -qF "$w" || { echo "missing: $w"; exit 1; }; done'
 ```
