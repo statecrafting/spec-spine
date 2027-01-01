@@ -4,7 +4,7 @@ title: "The YAML reader keeps its node limit"
 status: draft
 kind: "tooling"
 created: "2026-12-31"
-implementation: in-progress
+implementation: complete
 owner: "The spec-spine Authors"
 risk: low
 summary: >
@@ -65,7 +65,8 @@ Under 3.1.0 this changes nothing. It merges before the version moves, so no comm
 
 The workspace pins `serde-saphyr = "=3.2.0"`, with `granit-parser` 3.1.1 under it. Each
 has one exemption, at the locked version and the unchanged `safe-to-deploy` criteria.
-`arraydeque` leaves the lock.
+`arraydeque` leaves the lock. `cargo vet --locked` reports 50 crates fully audited and 124
+exempted.
 
 ### 3.3 What else reads differently
 
