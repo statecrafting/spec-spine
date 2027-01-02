@@ -45,7 +45,7 @@
     "sectionDigests": {
       "1-purpose": "87e27e8681bc67e9ef58c459f48dea1056163a117fb4c77f45bbd91030a6f236",
       "2-territory": "057c60565dc98c1a09754c468fa876856268ce6c5b022f239f3cccb6dedd879f",
-      "261-a-release-may-change-what-the-engine-writes": "343ee9360ec84163489248332db7adfdad4b6be6980001c46bf9e97767b6a389",
+      "261-a-release-may-change-what-the-engine-writes": "6c62f1885beb00df97754d5913ed4f24b57096f79499ba8f6d871263345a1fee",
       "3-1-the-route": "fa66373b40749becadaf2e525a6b70782b78b7fba71e906405aab833bbb11f33",
       "3-2-the-declaration": "1a89c093c75c3d29776efe773ccf47733ab7f9518de2f2c7f8482e9088292c09",
       "3-3-what-the-raised-copy-accepts-amends-247-3-1-and-3-3": "2dbf8c828cd170994642a8bcb08db3e9f7f04db8b01707a3da6ce17d85ef7d69",
@@ -56,7 +56,7 @@
       "4-consequences": "294a9cbad2c36ae0a0d2c712a9dbacc0cad91e66eed651b7ef41da1e46fc35c5",
       "5-out-of-scope": "a85b58d581da03cc8d55e7e0a71187eab4284974e30166156c4ad8bdd5fce3b5",
       "6-resolved-decisions": "0e96607172d8c9d5c41861f876b052daa8d6493e5cdbcc0a27c549b718e9e7b4",
-      "verification": "4fef0b1878908a77967d803e4b967270a653b4e4f6be7d45f57813b6ffcc08e4"
+      "verification": "edbcb824e3410c478f3b33d87849d1af8526934b7751fcbe0b597d4b91c52b29"
     },
     "sectionHeadings": [
       "261: A release may change what the engine writes",
@@ -79,6 +79,6 @@
     "summary": "A change to what `compile` or `index` writes for this repository cannot merge today. The pinned release judges the committed files and wants the old form; the engine built from the tree wants the new one, and spec 247 refuses the difference. This lets such a change declare which derived files it rewrites. The committed files keep the old form until the release is out, and the change that moves the pin brings the new one.\n",
     "title": "A release may change what the engine writes"
   },
-  "shardHash": "d64501de00bef83cda8c7af376160730eae06b87f5dd8cce05c44efb70960b98",
+  "shardHash": "7e130589864c067f8926ea51777c9c410ad11d0c0acaa4031391b768960fceae",
   "specVersion": "1.11.0"
 }
