@@ -135,6 +135,12 @@ owner decided this after 0.34.0 was released. Four pull requests had used it by 
 drafts, so the owner signed each soon after. The case the trial changes, a spec that
 is already approved when it is built and marked complete, had not occurred.
 
+**D-6 (2027-01-02): the trial of D-3 continues, to be looked at again at 0.37.0.** The
+owner decided this after 0.36.0 was released. Eight more pull requests had used it since
+0.34.0 (#637, #642, #645, #652, #664, #666, #667, #677), and no defect in them was known.
+The case that D-5 says had not occurred has now occurred once: #645 completed spec 245,
+which was already approved. One case is too few to settle the trial.
+
 ## Verification
 
 > **Superseded acceptance (2026-11-30).** This block no longer runs.
