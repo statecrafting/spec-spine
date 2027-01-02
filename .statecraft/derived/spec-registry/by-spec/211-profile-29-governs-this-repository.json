@@ -80,12 +80,12 @@
     "sectionDigests": {
       "1-purpose": "73517065f6765ff973abae55656471e37f189a8e115f7759d86fa890f683a942",
       "2-territory": "e04a2aa0642ed564ec19bb0c60213b66df1246e4c5096e063dd85c420be8d2ee",
-      "211-profile-29-governs-this-repository": "02aa854964603eee26d41f0fcd44eeb47a961f8d32bdcca53485ba99016f766a",
+      "211-profile-29-governs-this-repository": "038c8c80f92dff6d73548a88b5cd8becbd54e3e38dfe94b8f7f6879a2fd16a64",
       "3-1-revision-29-is-the-recorded-profile": "1e239ee0c162475731fcd505d3ef510f55b1b701a73dd5c79ad707badc82491b",
       "3-2-acceptance": "c988074b2ce2b7f86e88e9ab11b55c8415b78177a36ad5ac9f615a01167b64fe",
       "3-behavior": "c0add9951d996a13a9b837ed726ee8038c60ae64656ea1b6d1417ba68c2df2ce",
       "4-out-of-scope": "10db6436d452e3a7c210fadc071d0fb03f2a60766b3af276c12e2e4b237774b5",
-      "decisions": "3f7f1d627ecb0d05f185e32fbe09538ef559c0103fa848c0213c1a9235d7c258",
+      "decisions": "d56ca0c9e19b2c6edbbd5b30f1726a38016dfb770892fc84da4e4cb9b434ed99",
       "verification": "23532431c4e5661b193c5f99c8dffd5f7b6908f5a527775083831003cb97fa77"
     },
     "sectionHeadings": [
@@ -104,6 +104,6 @@
     "summary": "The repository runs Statecraft's github-actions-rust profile at revision 28. Revision 29 (statecraft-cli spec 073) gives the policy-isolation guard a new-crate class, so a new workspace crate that adds no dependency lands in one pull request; any registry or git package change stays policy. This spec renders it and carries spec 210's acceptance with the profile at revision 29.\n",
     "title": "Profile 29 governs this repository"
   },
-  "shardHash": "82ab1217981f1dc6cb1c1de287b678dbedc39605dc591a3873e1d1e17d16551b",
+  "shardHash": "12afc4ee11cc9f265acfaf02017db737adeba450ffdb4e9657c38bab565e10ee",
   "specVersion": "1.11.0"
 }
